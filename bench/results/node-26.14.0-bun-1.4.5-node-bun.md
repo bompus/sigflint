@@ -115,7 +115,7 @@ Every workload, metric and library measured on both runtimes, from the raw resul
 | C/D | cpuUs | bench-download | wdl | 85.51 (83.04-87.03) | 70.54 (67.55-71.72) | Bun ahead, ranges disjoint | none needed (Node not ahead) |
 | C/D | cpuUs | bench-download | minio | 14.16 (13.86-14.38) | 8.83 (8.39-8.90) | Bun ahead, ranges disjoint | none needed (Node not ahead) |
 | C/D | cpuUs | bench-download | tiny-oss | 78.79 (76.73-80.48) | 31.46 (30.75-31.58) | Bun ahead, ranges disjoint | none needed (Node not ahead) |
-| C/D | cpuUs | bench-download | lean-s3 | 5.27 (5.22-5.34) | 7.06 (6.83-7.38) | Node ahead, ranges disjoint | no disposition yet: not in the earlier table in the earlier run; nothing filed with oven-sh/bun |
+| C/D | cpuUs | bench-download | lean-s3 | 5.27 (5.22-5.34) | 7.06 (6.83-7.38) | Node ahead, ranges disjoint | no disposition yet: was Node ahead, ranges disjoint in the earlier run; nothing filed with oven-sh/bun |
 | C/D | cpuUs | bench-download | s3-lite-client | 76.47 (72.12-78.50) | 67.03 (59.68-70.29) | Bun ahead, ranges disjoint | none needed (Node not ahead) |
 | C/D | cpuUs | bench-part-put | sigflint-A | 2.24 (2.23-2.28) | 2.00 (1.95-2.04) | Bun ahead, ranges disjoint | none needed (Node not ahead) |
 | C/D | cpuUs | bench-part-put | aws4fetch | 39.56 (39.20-40.90) | 24.49 (23.09-30.14) | Bun ahead, ranges disjoint | none needed (Node not ahead) |
@@ -123,7 +123,7 @@ Every workload, metric and library measured on both runtimes, from the raw resul
 | C/D | cpuUs | bench-part-put | smithy | 13.17 (13.07-13.79) | 10.88 (9.88-12.15) | Bun ahead, ranges disjoint | none needed (Node not ahead) |
 | C/D | cpuUs | bench-part-put | wdl | 74.67 (73.97-81.15) | 68.47 (59.54-74.27) | Bun ahead in median, ranges overlap | none needed (Node not ahead) |
 | C/D | cpuUs | bench-part-put | minio | 12.75 (12.38-12.90) | 5.37 (5.32-5.77) | Bun ahead, ranges disjoint | none needed (Node not ahead) |
-| C/D | cpuUs | bench-part-put | s3mini | 26.88 (26.19-27.81) | 30.30 (27.82-31.68) | Node ahead, ranges disjoint | no disposition yet: not in the earlier table in the earlier run; nothing filed with oven-sh/bun |
+| C/D | cpuUs | bench-part-put | s3mini | 26.88 (26.19-27.81) | 30.30 (27.82-31.68) | Node ahead, ranges disjoint | no disposition yet: was Node ahead, ranges disjoint in the earlier run; nothing filed with oven-sh/bun |
 | C/D | cpuUs | bench-part-put | tiny-oss | 73.69 (64.49-74.50) | 27.89 (27.68-28.22) | Bun ahead, ranges disjoint | none needed (Node not ahead) |
 | C/D | cpuUs | bench-part-put | lean-s3 | 4.53 (4.50-4.58) | 3.16 (2.91-3.26) | Bun ahead, ranges disjoint | none needed (Node not ahead) |
 | C/D | cpuUs | bench-part-put | s3-lite-client | 68.18 (65.73-73.52) | 67.29 (59.62-73.03) | Bun ahead in median, ranges overlap | none needed (Node not ahead) |

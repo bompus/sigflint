@@ -228,7 +228,11 @@ for (const r of rows) {
     disp = `no disposition yet: ${was} in the earlier run; nothing filed with oven-sh/bun`;
     changes.push(`${key}: ${was}, now ${r.verdict}`);
   } else {
-    disp = /** @type {{ disposition: string }} */ (old).disposition; // not flipped, so old is set
+    const carried = /** @type {{ disposition: string }} */ (old).disposition; // not flipped, so old is set
+    // "no disposition yet" texts name the table they were first made against; say what the selected earlier table has
+    disp = carried.startsWith('no disposition yet:')
+      ? `no disposition yet: ${was} in the earlier run; nothing filed with oven-sh/bun`
+      : carried;
   }
   if (DIFFERENT_INSTRUMENT.has(r.metric)) {
     disp = r.klass.startsWith('node')

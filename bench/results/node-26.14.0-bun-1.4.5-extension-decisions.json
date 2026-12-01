@@ -5,5 +5,6 @@
   "B": { "extend": false, "reasons": [] },
   "C": { "extend": true, "reason": "Unsettled after round 2 (memory-summary.json, unsettled-memory.mjs): peak RSS 13 of 20 comparisons; retained heap 62 of 62; GC count 4, GC time 6, allocation 1 and CPU 1 of 62 (all lean-s3). Rounds 3 to 5, cap 5; all twelve arms run." },
   "D": { "extend": true, "reason": "Import plus first signature unsettled in 9 of 20 comparisons after round 2. Rounds 3 to 5, cap 5; all arms run." },
+  "arms": "All arms of parts C and D, including the import arms aws-sig and wdl that were settled after round 2: the part is extended as a whole so the pooled sample has one shape.",
   "command": "ARMS_LIST unset, FROM_ROUND=3, parts C D, rounds 5, RESULTS=<repo>/bench/results/node-26.14.0-bun-1.4.5-extension-1 (an absolute path in the run), same artifacts, WINDOW_S=0.5 WARMUP_MS=200 REPS=5, RETRY_S=15, ATTEMPTS=960, DEADLINE_S=28800"
 }

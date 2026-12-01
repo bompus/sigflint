@@ -264,14 +264,23 @@ for (const [m, byRt] of Object.entries(S)) {
     }
   }
 }
-/** The runtime versions in the raw rows (`runtime` is `node 26.14.0`, `bun 1.4.5`), for the charts and tables that name them. */
+/**
+ * The runtime version of every runtime label (`rt`) in the raw rows (`runtime` is `node 26.14.0`, `bun 1.4.5`), for the charts and tables that name them.
+ * A label that carries more than one version maps to the sorted list of versions, which the chart generator refuses.
+ */
+/** @type {Record<string, Set<string>>} */
+const seen = {};
+for (const r of rows) {
+  const version = typeof r.runtime === 'string' ? r.runtime.split(' ')[1] : undefined;
+  if (typeof r.rt === 'string' && version) {
+    (seen[r.rt] ??= new Set()).add(version);
+  }
+}
 const runtimes = Object.fromEntries(
-  [...new Set(rows.map((r) => r.runtime).filter((x) => /^(node|bun) \S+$/.test(x ?? '')))].map(
-    (x) => {
-      const [name, version] = /** @type {string} */ (x).split(' ');
-      return [name, version];
-    },
-  ),
+  Object.entries(seen).map(([label, versions]) => [
+    label,
+    versions.size === 1 ? [...versions][0] : [...versions].sort(),
+  ]),
 );
 const summary = {
   runtimes,
