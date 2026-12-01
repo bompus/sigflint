@@ -109,13 +109,13 @@ Every workload, metric and library measured on both runtimes, from the raw resul
 | C/D | allocBytes | bench-body-1k | s3-lite-client | 49,916 (49,916-50,107) | 18,472 (18,471-18,937) | Bun ahead, ranges disjoint | no cross-runtime finding: the two runtimes use different instruments, so the direction is not a result |
 | C/D | cpuUs | bench-download | sigflint-A | 2.32 (2.21-2.45) | 2.01 (1.95-2.04) | Bun ahead, ranges disjoint | none needed (Node not ahead) |
 | C/D | cpuUs | bench-download | aws4fetch | 47.34 (46.71-48.69) | 28.07 (26.26-28.58) | Bun ahead, ranges disjoint | none needed (Node not ahead) |
-| C/D | cpuUs | bench-download | aws4 | 8.54 (8.46-8.63) | 11.47 (10.87-11.77) | Node ahead, ranges disjoint | Warm-up CPU observation retained; submission blocked pending current reduced reproduction, issue search and public-text approval. |
+| C/D | cpuUs | bench-download | aws4 | 8.54 (8.46-8.63) | 11.47 (10.87-11.77) | Node ahead, ranges disjoint | reported: [oven-sh/bun#46815](https://github.com/oven-sh/bun/issues/46815) (JIT warm-up; unchanged in Bun 1.4.5) |
 | C/D | cpuUs | bench-download | smithy | 15.03 (14.90-15.07) | 17.05 (14.55-18.27) | Node ahead in median, ranges overlap | no disposition yet: Node ahead in the median, ranges overlap (in band), so not a reproduced gap and not yet confirmed or shown to be noise; it needs alternating samples first; was Node ahead, ranges disjoint in the earlier run; nothing filed with oven-sh/bun |
 | C/D | cpuUs | bench-download | aws-sig | 65.82 (65.23-66.62) | 46.38 (41.78-47.49) | Bun ahead, ranges disjoint | none needed (Node not ahead) |
 | C/D | cpuUs | bench-download | wdl | 85.51 (83.04-87.03) | 70.54 (67.55-71.72) | Bun ahead, ranges disjoint | none needed (Node not ahead) |
 | C/D | cpuUs | bench-download | minio | 14.16 (13.86-14.38) | 8.83 (8.39-8.90) | Bun ahead, ranges disjoint | none needed (Node not ahead) |
 | C/D | cpuUs | bench-download | tiny-oss | 78.79 (76.73-80.48) | 31.46 (30.75-31.58) | Bun ahead, ranges disjoint | none needed (Node not ahead) |
-| C/D | cpuUs | bench-download | lean-s3 | 5.27 (5.22-5.34) | 7.06 (6.83-7.38) | Node ahead, ranges disjoint | no disposition yet: was Node ahead, ranges disjoint in the earlier run; nothing filed with oven-sh/bun |
+| C/D | cpuUs | bench-download | lean-s3 | 5.27 (5.22-5.34) | 7.06 (6.83-7.38) | Node ahead, ranges disjoint | same JIT warm-up pattern likely, untested, not reported |
 | C/D | cpuUs | bench-download | s3-lite-client | 76.47 (72.12-78.50) | 67.03 (59.68-70.29) | Bun ahead, ranges disjoint | none needed (Node not ahead) |
 | C/D | cpuUs | bench-part-put | sigflint-A | 2.24 (2.23-2.28) | 2.00 (1.95-2.04) | Bun ahead, ranges disjoint | none needed (Node not ahead) |
 | C/D | cpuUs | bench-part-put | aws4fetch | 39.56 (39.20-40.90) | 24.49 (23.09-30.14) | Bun ahead, ranges disjoint | none needed (Node not ahead) |
@@ -123,11 +123,11 @@ Every workload, metric and library measured on both runtimes, from the raw resul
 | C/D | cpuUs | bench-part-put | smithy | 13.17 (13.07-13.79) | 10.88 (9.88-12.15) | Bun ahead, ranges disjoint | none needed (Node not ahead) |
 | C/D | cpuUs | bench-part-put | wdl | 74.67 (73.97-81.15) | 68.47 (59.54-74.27) | Bun ahead in median, ranges overlap | none needed (Node not ahead) |
 | C/D | cpuUs | bench-part-put | minio | 12.75 (12.38-12.90) | 5.37 (5.32-5.77) | Bun ahead, ranges disjoint | none needed (Node not ahead) |
-| C/D | cpuUs | bench-part-put | s3mini | 26.88 (26.19-27.81) | 30.30 (27.82-31.68) | Node ahead, ranges disjoint | no disposition yet: was Node ahead, ranges disjoint in the earlier run; nothing filed with oven-sh/bun |
+| C/D | cpuUs | bench-part-put | s3mini | 26.88 (26.19-27.81) | 30.30 (27.82-31.68) | Node ahead, ranges disjoint | same JIT warm-up pattern likely, untested, not reported |
 | C/D | cpuUs | bench-part-put | tiny-oss | 73.69 (64.49-74.50) | 27.89 (27.68-28.22) | Bun ahead, ranges disjoint | none needed (Node not ahead) |
 | C/D | cpuUs | bench-part-put | lean-s3 | 4.53 (4.50-4.58) | 3.16 (2.91-3.26) | Bun ahead, ranges disjoint | none needed (Node not ahead) |
 | C/D | cpuUs | bench-part-put | s3-lite-client | 68.18 (65.73-73.52) | 67.29 (59.62-73.03) | Bun ahead in median, ranges overlap | none needed (Node not ahead) |
-| C/D | cpuUs | bench-encode | sigflint-A | 2.83 (2.64-2.87) | 3.72 (3.63-3.87) | Node ahead, ranges disjoint | Warm-up CPU observation retained; submission blocked pending current reduced reproduction, issue search and public-text approval. |
+| C/D | cpuUs | bench-encode | sigflint-A | 2.83 (2.64-2.87) | 3.72 (3.63-3.87) | Node ahead, ranges disjoint | same JIT warm-up pattern likely, untested, not reported |
 | C/D | cpuUs | bench-encode | aws4fetch | 38.25 (37.17-38.60) | 24.07 (22.20-30.38) | Bun ahead, ranges disjoint | none needed (Node not ahead) |
 | C/D | cpuUs | bench-encode | aws4 | 10.12 (10.09-10.15) | 8.75 (8.37-8.84) | Bun ahead, ranges disjoint | none needed (Node not ahead) |
 | C/D | cpuUs | bench-encode | wdl | 78.30 (74.18-81.02) | 67.57 (62.94-72.35) | Bun ahead, ranges disjoint | none needed (Node not ahead) |
