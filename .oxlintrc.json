@@ -156,7 +156,7 @@
   "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "promise"],
   "overrides": [
     {
-      // The type tests write `void value;` to mark a binding used without running anything; tsrs 7.1.0-beta.tsrs6 reports that on non-call operands. The rule stays on for src/ and the other tests.
+      // The type tests write `void value;` to mark a binding used without running anything; tsrs 7.1.0-beta.tsrs7 reports that on non-call operands. The rule stays on for src/ and the other tests.
       "files": ["test/types/**/*.ts"],
       "rules": {
         "typescript/no-meaningless-void-operator": "off"
