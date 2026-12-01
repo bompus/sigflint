@@ -2,7 +2,7 @@
 // Usage: bun compare-pairings.mjs <earlier table.md> <later table.md>  (prints Markdown)
 import { readFileSync } from 'node:fs';
 
-/** @typedef {{ node: string, bun: string, verdict: string }} Row */
+/** @typedef {{ node: string, bun: string, verdict: string, note: string }} Row */
 
 /**
  * @param {string} file
@@ -20,6 +20,9 @@ const parse = (file) => {
       node: c[5] ?? '',
       bun: c[6] ?? '',
       verdict: c[7] ?? '',
+      note: (c[8] ?? '').includes('different instruments')
+        ? ' (the two runtimes use different instruments, so the direction is not a result)'
+        : '',
     });
   }
   return rows;
@@ -37,7 +40,7 @@ for (const [key, now] of later) {
   const was = earlier.get(key);
   if (was && was.verdict !== now.verdict) {
     changed.push(
-      `| ${key} | ${was.verdict} | ${now.verdict} | ${was.node} → ${now.node} | ${was.bun} → ${now.bun} |`,
+      `| ${key} | ${was.verdict}${was.note} | ${now.verdict}${now.note} | ${was.node} → ${now.node} | ${was.bun} → ${now.bun} |`,
     );
   }
 }

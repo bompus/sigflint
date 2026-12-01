@@ -18,9 +18,14 @@ mkdirSync(outDir, { recursive: true });
 const summary = JSON.parse(readFileSync(summaryPath, 'utf8'));
 // The runtime versions the tables name come from the summary (analyze-memory.mjs records them); a summary without them stops here, before any file is written.
 const runtimes = summary.runtimes ?? {};
-if (typeof runtimes.node !== 'string' || typeof runtimes.bun !== 'string') {
+const labels = Object.keys(runtimes).sort().join(' ');
+if (
+  labels !== 'bun node' ||
+  typeof runtimes.node !== 'string' ||
+  typeof runtimes.bun !== 'string'
+) {
   throw new Error(
-    `${summaryPath} does not name exactly one node and one bun version in "runtimes" (analyze-memory.mjs writes it from the raw rows; a summary made before that, or one that mixes versions under one label, cannot be charted)`,
+    `${summaryPath} does not name exactly one node and one bun version in "runtimes", and no other runtime label (analyze-memory.mjs writes it from the raw rows; a summary made before that, one that mixes versions under one label or one with a third runtime, such as bun144, cannot be charted: split it with split-runtimes.mjs first)`,
   );
 }
 /**
