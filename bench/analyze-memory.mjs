@@ -264,7 +264,17 @@ for (const [m, byRt] of Object.entries(S)) {
     }
   }
 }
+/** The runtime versions in the raw rows (`runtime` is `node 26.14.0`, `bun 1.4.5`), for the charts and tables that name them. */
+const runtimes = Object.fromEntries(
+  [...new Set(rows.map((r) => r.runtime).filter((x) => /^(node|bun) \S+$/.test(x ?? '')))].map(
+    (x) => {
+      const [name, version] = /** @type {string} */ (x).split(' ');
+      return [name, version];
+    },
+  ),
+);
 const summary = {
+  runtimes,
   rejectedRows: rejected,
   counts: { rows: rows.length, accepted: ok.length, rejectedOrError: rejected.length },
   cells,

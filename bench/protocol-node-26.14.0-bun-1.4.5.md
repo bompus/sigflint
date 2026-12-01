@@ -24,6 +24,7 @@ As in the 1.0.4 protocol: native Linux, 24 logical CPUs, shared with other work;
 - **Runtimes**, as above.
 - **No freeze record.** `bench/check-freeze.mjs` still reads `bench/package-lock.json`, which was deleted when the lock files moved to `bench/bun.lock`, so the run did not pass `FREEZE`. The commit, the artifact hashes and the hashes of `bench/package.json` and `bench/bun.lock` above stand in for it. The compiled client bundles (`bench/compat/compiled`) were rebuilt for this run and their bytes differ from the 1.0.4 build, as that protocol's reproduction section says.
 - **Controller settings.** The first controller run stopped after 30 one-minute attempts at the lock: another measurement on the same host held it in short repeated phases. Three units of part A (round 1: sigflint-A, aws4fetch, aws4) had been admitted before that and were kept. The controller was started again in the same result directory with `RETRY_S=15`, `ATTEMPTS=960` and `DEADLINE_S=28800` (the 15-second polling the host rules allow for a directed run; nothing is held between attempts). Parts A and B then finished, after 62 and 56 attempts of that second controller run (the other measurement held the lock in between). A restart of a host service that owned the controller's session then ended the controller at the start of part C; it was started again for parts C and D only, and the part C unit that was running was dropped and measured again by the driver's resume rule. No unit used all four of its attempts, and no unit is missing: `DONE gaps: none` in both result directories' `campaign-progress.log`.
+- **Dispositions.** `pair-node-bun.mjs` carries a row's disposition text forward from the earlier table when its verdict class did not change, so phrases such as "not in the earlier table" describe the table that row was first compared with, and a row whose verdict moved within a class (for example Bun ahead with disjoint ranges to Bun ahead with overlapping ranges) keeps its carried text. `results/node-26.14.0-bun-1.4.5-verdict-changes.md` (made by `compare-pairings.mjs`) lists every row whose verdict text differs from the 1.0.4 pairing: 18 of 231. A CPU warm-up disposition is carried only to CPU rows.
 - **Refused units** were kept in `rerun-3-not-admitted.jsonl` (host not quiet, observer pressure) and measured again; none was loosened.
 
 ## Results
@@ -32,6 +33,14 @@ As in the 1.0.4 protocol: native Linux, 24 logical CPUs, shared with other work;
 - The top-level `results/speed-raw.jsonl`, `speed-more.jsonl`, `memory-raw.jsonl`, `memory-calibration-final.jsonl`, `rerun-3-admission.jsonl`, `rerun-3-not-admitted.jsonl` and the three summary files are this run's, pooled over both directories as the analyzers read them. The 1.0.4 run's copies stay in `results/release-1.0.4/` and `results/release-1.0.4-extension-1/`.
 - `results/node-26.14.0-bun-1.4.5-memory-report.md` is the memory and import report; `results/node-26.14.0-bun-1.4.5-node-bun.md` pairs every workload, metric and library across the two runtimes and marks the rows that changed class since `results/release-1.0.4-node-bun.md`.
 - Nothing was filed, edited or commented on at oven-sh/bun from this run. Node-ahead rows that are new or changed class are marked "no disposition yet" in the pairing and stay open.
+
+## Reproduction
+
+From a clean checkout of commit `e74bea1` (`bun install --frozen-lockfile` in the repository and in `bench/`, `bun bench/compat/build-clients.mjs`, Hyperfine 2 on `PATH`), stage the two artifact files with their `SHA256SUMS` in a fresh directory (their hashes must equal `results/release-1.0.4-artifacts.sha256`), then, from the repository root and with absolute paths for `RESULTS` (a fresh directory) and the artifact directory, because `run-campaign.sh` runs the driver from `bench/`:
+
+`RESULTS=<abs fresh dir> WINDOW_S=0.5 WARMUP_MS=200 REPS=5 DEADLINE_S=28800 RETRY_S=15 ATTEMPTS=960 ADMIT="python3 <repo>/bench/admit-native-linux.py" OBSERVER="python3 <repo>/bench/observe-unit.py --workload-cgroup auto" bash bench/run-campaign.sh <abs artifact dir> 2 "A B C D"`
+
+The extension is the same command with `RESULTS` a second fresh directory, `FROM_ROUND=3`, rounds `5` and parts `"C D"`. `FREEZE` stays unset (see above). Then run the analyzers in the order of `docs/benchmarks.md` (Methodology and limits, Reproduce): `analyze.mjs`, `analyze-more.mjs`, `analyze-memory.mjs`, `pair-node-bun.mjs`, `sizes.mjs`, `tiers.mjs`, `make-assets.mjs`, `make-memory-assets.mjs`.
 
 ## Limits
 

@@ -14,8 +14,13 @@ mkdirSync(outDir, { recursive: true });
  * @typedef {{ n: number, median: number, min: number, max: number, ratio: number | null, verdict: string }} ArmStats
  */
 /** @typedef {{ metric: string, runtime: string, workload: string, unit: string, baseMedian: number, bandPct: number, arms: Record<string, ArmStats> }} Cell */
-/** @type {{ cells: Cell[] }} */
+/** @type {{ cells: Cell[], runtimes?: Record<string, string> }} */
 const summary = JSON.parse(readFileSync(summaryPath, 'utf8'));
+// The runtime versions the tables name come from the summary (analyze-memory.mjs records them); a summary without them stops here, before any file is written.
+if (!summary.runtimes?.node || !summary.runtimes.bun) {
+  throw new Error(`${summaryPath} has no runtime versions: run analyze-memory.mjs again`);
+}
+const runtimes = summary.runtimes;
 /**
  * The rounds behind the cells shown: one number, or a range when they differ.
  * @param {...[string, string]} shown pairs of metric and workload
@@ -295,19 +300,8 @@ const FULL = {
   wdl: '@wdl-dev/aws-sigv4',
   'sigflint-A': '**sigflint**',
 };
-// The runtime versions come from the raw rows beside the summary ("runtime":"node 26.14.0"), not from this file.
-const rawText = readFileSync(
-  summaryPath.replace(/memory-summary\.json$/, 'memory-raw.jsonl'),
-  'utf8',
-);
-/** @param {string} rt `node` or `bun` */
-const runtimeLabel = (rt) => {
-  const found = rawText.match(new RegExp(`"runtime":"${rt} ([^"]+)"`));
-  if (!found) {
-    throw new Error(`no ${rt} version in memory-raw.jsonl`);
-  }
-  return `${rt === 'node' ? 'Node' : 'Bun'} ${found[1]}`;
-};
+/** @param {string} rt */
+const runtimeLabel = (rt) => `${rt === 'node' ? 'Node' : 'Bun'} ${runtimes[rt]}`;
 let md = '';
 for (const rt of ['node', 'bun']) {
   md += `\n**${runtimeLabel(rt)}**, plain GET of one key:\n\n| Library | ${COLS.map((c) => c[0]).join(' | ')} |\n|---|${COLS.map(() => '--:').join('|')}|\n`;

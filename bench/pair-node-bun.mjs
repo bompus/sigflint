@@ -210,7 +210,10 @@ for (const r of rows) {
     ? `was ${old.verdict}${old.disposition.includes('confirmed by alternating') ? ', confirmed by alternating samples' : ''}`
     : 'not in the earlier table';
   const flipped =
-    !old || old.klass !== r.klass || old.disposition.includes('confirmed by alternating');
+    !old ||
+    old.klass !== r.klass ||
+    old.disposition.includes('confirmed by alternating') ||
+    (old.disposition.startsWith('Warm-up CPU') && r.metric !== 'cpuUs'); // that text is about CPU rows only
   if (r.klass.startsWith('bun')) {
     disp = NOT_AHEAD + (key === 'B|speed ns|sigv4a-presign|sigflint' ? ENC : '');
     if (old?.klass.startsWith('node')) {
