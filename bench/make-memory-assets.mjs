@@ -295,9 +295,22 @@ const FULL = {
   wdl: '@wdl-dev/aws-sigv4',
   'sigflint-A': '**sigflint**',
 };
+// The runtime versions come from the raw rows beside the summary ("runtime":"node 26.14.0"), not from this file.
+const rawText = readFileSync(
+  summaryPath.replace(/memory-summary\.json$/, 'memory-raw.jsonl'),
+  'utf8',
+);
+/** @param {string} rt `node` or `bun` */
+const runtimeLabel = (rt) => {
+  const found = rawText.match(new RegExp(`"runtime":"${rt} ([^"]+)"`));
+  if (!found) {
+    throw new Error(`no ${rt} version in memory-raw.jsonl`);
+  }
+  return `${rt === 'node' ? 'Node' : 'Bun'} ${found[1]}`;
+};
 let md = '';
 for (const rt of ['node', 'bun']) {
-  md += `\n**${rt === 'node' ? 'Node 26.13.0' : 'Bun 1.4.4'}**, plain GET of one key:\n\n| Library | ${COLS.map((c) => c[0]).join(' | ')} |\n|---|${COLS.map(() => '--:').join('|')}|\n`;
+  md += `\n**${runtimeLabel(rt)}**, plain GET of one key:\n\n| Library | ${COLS.map((c) => c[0]).join(' | ')} |\n|---|${COLS.map(() => '--:').join('|')}|\n`;
   for (const arm of ORDER) {
     md += `| ${FULL[arm] ?? arm} | ${COLS.map(([, m, wl]) => fmtCell(cell(m, rt, wl), arm, cell(m, rt, wl)?.unit ?? '')).join(' | ')} |\n`;
   }
@@ -350,7 +363,7 @@ const block = `<picture>
   <img alt="Bar chart: garbage-collection pause per 10,000 signatures on Node.js and Bun" src="memory-gc-light.svg">
 </picture>
 ${md}
-Median of ${roundsOf(['allocBytes', 'bench-download'], ['gcCount', 'bench-download'], ['gcMs', 'bench-download'], ['maxRss', '-'], ['firstMs', '-'])} rounds, one fresh process per library, runtime and round (for import, each round is the median of 5 timed fresh processes). “(×)” is the library's value divided by sigflint's; “no clear change” means the gap is inside the reporting band, the ranges over the rounds overlap, or the gap is within twice the band (a comparison still unsettled at the cap is shown this way even where its median gap is outside the band, as with most retained-heap comparisons). In the ${ratios.length} allocation comparisons with a clear increase, the libraries that sign the workload correctly allocate ${Math.min(...ratios).toFixed(1)} to ${Math.max(...ratios).toFixed(0)} times as much heap per call as sigflint${allocUnclear.length ? `; ${allocUnclear.length} measured comparison${allocUnclear.length === 1 ? '' : 's'} without a clear increase ${allocUnclear.length === 1 ? 'is' : 'are'} left out of that range: ${allocUnclear.join(', ')}` : ''}. Peak memory of the process is the peak across every workload that library signs correctly, which are not the same four for every library (one that signs a workload wrongly, or cannot, skips it), so it is not a plain-GET figure. s3mini cannot sign the plain GET, so it has no heap, collection or pause cell, and its import-plus-first-signature cell comes from signing a part upload instead. Reporting bands (the larger of the metric's floor and twice the larger spread of the two sigflint control arms): ${bands}. A multiplier followed by “no clear change” is the ratio of medians only; every other multiplier is more than twice its band, with ranges that do not overlap.`;
+Median of ${roundsOf(['allocBytes', 'bench-download'], ['gcCount', 'bench-download'], ['gcMs', 'bench-download'], ['maxRss', '-'], ['firstMs', '-'])} rounds, one fresh process per library, runtime and round (for import, each round is the median of 5 timed fresh processes). “(×)” is the library's value divided by sigflint's; “no clear change” means the gap is inside the reporting band, the ranges over the rounds overlap, or the gap is within twice the band (a comparison still unsettled at the cap is shown this way even where its median gap is outside the band, as with the retained-heap comparisons). In the ${ratios.length} allocation comparisons with a clear increase, the libraries that sign the workload correctly allocate ${Math.min(...ratios).toFixed(1)} to ${Math.max(...ratios).toFixed(0)} times as much heap per call as sigflint${allocUnclear.length ? `; ${allocUnclear.length} measured comparison${allocUnclear.length === 1 ? '' : 's'} without a clear increase ${allocUnclear.length === 1 ? 'is' : 'are'} left out of that range: ${allocUnclear.join(', ')}` : ''}. Peak memory of the process is the peak across every workload that library signs correctly, which are not the same four for every library (one that signs a workload wrongly, or cannot, skips it), so it is not a plain-GET figure. s3mini cannot sign the plain GET, so it has no heap, collection or pause cell, and its import-plus-first-signature cell comes from signing a part upload instead. Reporting bands (the larger of the metric's floor and twice the larger spread of the two sigflint control arms): ${bands}. A multiplier followed by “no clear change” is the ratio of medians only; every other multiplier is more than twice its band, with ranges that do not overlap.`;
 const readmePath = `${here}../docs/benchmarks.md`;
 const readme = readFileSync(readmePath, 'utf8');
 if (!readme.includes('<!-- BEGIN memory -->')) {

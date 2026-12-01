@@ -21,39 +21,39 @@ Matches against botocore with the same key and clock. Compare libraries within a
 
 Microseconds per signature, median of 2 processes. “wrong signature” means the library’s result differed from botocore’s for that request, so it was not timed; a blank means the library does not offer that API.
 
-**Node 26.13.0**
+**Node 26.14.0**
 
 | Library | GET, plain key | part upload (query, headers) | GET, key and query to encode | PUT, 1 KiB body |
 |---|--:|--:|--:|--:|
-| **sigflint** | **0.99** | **1.27** | **1.71** | **1.68** |
-| aws4 | 4.88 | 5.80 | 7.08 | 5.19 |
-| aws4fetch | 26.03 | 27.49 | 26.69 | 27.28 |
-| aws-sig | 49.27 | wrong signature | wrong signature | 58.05 |
-| lean-s3 | 3.44 | 3.32 | 4.44 | wrong signature |
-| minio | 10.64 | 10.00 | wrong signature | 11.06 |
-| s3-lite-client | 65.81 | 67.06 | 73.56 | 63.25 |
-| s3mini | cannot sign | 26.93 | cannot sign | cannot sign |
-| @smithy/signature-v4 | 8.73 | 8.88 | wrong signature | 9.22 |
-| tiny-oss | 51.77 | 46.72 | wrong signature | 49.78 |
-| @wdl-dev/aws-sigv4 | 72.98 | 64.14 | 81.84 | 73.95 |
+| **sigflint** | **1.00** | **1.29** | **1.72** | **1.69** |
+| aws4 | 4.90 | 5.93 | 7.13 | 5.16 |
+| aws4fetch | 26.76 | 27.18 | 27.67 | 27.33 |
+| aws-sig | 50.31 | wrong signature | wrong signature | 60.12 |
+| lean-s3 | 3.35 | 3.23 | 4.40 | wrong signature |
+| minio | 9.83 | 9.55 | wrong signature | 10.46 |
+| s3-lite-client | 69.22 | 69.58 | 66.33 | 64.69 |
+| s3mini | cannot sign | 22.97 | cannot sign | cannot sign |
+| @smithy/signature-v4 | 8.61 | 8.84 | wrong signature | 9.58 |
+| tiny-oss | 50.59 | 46.65 | wrong signature | 48.44 |
+| @wdl-dev/aws-sigv4 | 72.37 | 68.14 | 74.51 | 73.40 |
 
-**Bun 1.4.4**
+**Bun 1.4.5**
 
 | Library | GET, plain key | part upload (query, headers) | GET, key and query to encode | PUT, 1 KiB body |
 |---|--:|--:|--:|--:|
-| **sigflint** | **0.65** | **0.92** | **1.51** | **1.33** |
-| aws4 | 3.43 | 4.31 | 5.42 | 3.68 |
-| aws4fetch | 17.18 | 18.74 | 19.52 | 19.38 |
-| aws-sig | 30.22 | wrong signature | wrong signature | 42.07 |
-| lean-s3 | 1.92 | 2.04 | 2.98 | wrong signature |
-| minio | 3.62 | 3.74 | wrong signature | 4.35 |
-| s3-lite-client | 50.28 | 54.34 | 55.74 | 54.30 |
-| s3mini | cannot sign | 19.14 | cannot sign | cannot sign |
-| @smithy/signature-v4 | 5.17 | 6.09 | wrong signature | 6.24 |
-| tiny-oss | 22.93 | 22.08 | wrong signature | 22.94 |
-| @wdl-dev/aws-sigv4 | 56.41 | 58.55 | 60.83 | 65.38 |
+| **sigflint** | **0.65** | **0.92** | **1.54** | **1.24** |
+| aws4 | 3.44 | 4.31 | 5.51 | 3.79 |
+| aws4fetch | 19.50 | 18.75 | 20.42 | 19.27 |
+| aws-sig | 30.08 | wrong signature | wrong signature | 41.62 |
+| lean-s3 | 1.93 | 2.06 | 3.04 | wrong signature |
+| minio | 3.48 | 3.60 | wrong signature | 4.24 |
+| s3-lite-client | 52.47 | 49.95 | 48.94 | 48.74 |
+| s3mini | cannot sign | 18.98 | cannot sign | cannot sign |
+| @smithy/signature-v4 | 5.24 | 6.13 | wrong signature | 6.09 |
+| tiny-oss | 21.75 | 21.66 | wrong signature | 22.48 |
+| @wdl-dev/aws-sigv4 | 46.32 | 45.26 | 49.10 | 53.92 |
 
-Reporting band (the larger of 3% and twice the larger run-to-run range of the two sigflint control arms): node 26.13.0 bench-download: 6%; node 26.13.0 bench-part-put: 3%; node 26.13.0 bench-encode: 5%; node 26.13.0 bench-body-1k: 3%; bun 1.4.4 bench-download: 5%; bun 1.4.4 bench-part-put: 6%; bun 1.4.4 bench-encode: 8%; bun 1.4.4 bench-body-1k: 11%. Every gap between sigflint and another library is far outside its band.
+Reporting band (the larger of 3% and twice the larger run-to-run range of the two sigflint control arms): node 26.14.0 bench-download: 3%; node 26.14.0 bench-part-put: 3%; node 26.14.0 bench-encode: 5%; node 26.14.0 bench-body-1k: 3%; bun 1.4.5 bench-download: 3%; bun 1.4.5 bench-part-put: 7%; bun 1.4.5 bench-encode: 9%; bun 1.4.5 bench-body-1k: 18%. Every gap between sigflint and another library is far outside its band.
 
 
 ### Size

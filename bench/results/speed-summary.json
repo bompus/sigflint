@@ -2,113 +2,113 @@
  "rejected": 0,
  "rejectedRows": [],
  "cells": {
-  "node 26.13.0|bench-download": {
+  "node 26.14.0|bench-download": {
    "arms": {
     "sigflint-A": {
      "status": "ok",
      "n": 2,
-     "medianNs": 990,
-     "minNs": 983,
-     "maxNs": 997,
-     "rangePct": 1.4141414141414141,
+     "medianNs": 998,
+     "minNs": 992,
+     "maxNs": 1004,
+     "rangePct": 1.2024048096192386,
      "values": [
-      997,
-      983
+      1004,
+      992
      ]
     },
     "aws4fetch": {
      "status": "ok",
      "n": 2,
-     "medianNs": 26028.5,
-     "minNs": 24643,
-     "maxNs": 27414,
-     "rangePct": 10.646022629041243,
+     "medianNs": 26763.5,
+     "minNs": 26069,
+     "maxNs": 27458,
+     "rangePct": 5.1899041605171226,
      "values": [
-      27414,
-      24643
+      27458,
+      26069
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.03803523061259773,
+      "timesFasterThanBaseline": 0.03728959216843836,
       "clear": true
      }
     },
     "aws4": {
      "status": "ok",
      "n": 2,
-     "medianNs": 4879,
-     "minNs": 4870,
-     "maxNs": 4888,
-     "rangePct": 0.36892805902848946,
+     "medianNs": 4898.5,
+     "minNs": 4898,
+     "maxNs": 4899,
+     "rangePct": 0.020414412575278148,
      "values": [
-      4888,
-      4870
+      4899,
+      4898
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.2029104324656692,
+      "timesFasterThanBaseline": 0.2037358375012759,
       "clear": true
      }
     },
     "smithy": {
      "status": "ok",
      "n": 2,
-     "medianNs": 8726.5,
-     "minNs": 8547,
-     "maxNs": 8906,
-     "rangePct": 4.113905918753223,
+     "medianNs": 8608.5,
+     "minNs": 8551,
+     "maxNs": 8666,
+     "rangePct": 1.3358889469710171,
      "values": [
-      8547,
-      8906
+      8666,
+      8551
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.1134475448346989,
+      "timesFasterThanBaseline": 0.11593192774583261,
       "clear": true
      }
     },
     "aws-sig": {
      "status": "ok",
      "n": 2,
-     "medianNs": 49271.5,
-     "minNs": 49038,
-     "maxNs": 49505,
-     "rangePct": 0.9478095856631116,
+     "medianNs": 50308,
+     "minNs": 49668,
+     "maxNs": 50948,
+     "rangePct": 2.544326946012563,
      "values": [
-      49038,
-      49505
+      49668,
+      50948
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.020092751387719068,
+      "timesFasterThanBaseline": 0.0198377991571917,
       "clear": true
      }
     },
     "wdl": {
      "status": "ok",
      "n": 2,
-     "medianNs": 72982.5,
-     "minNs": 71261,
-     "maxNs": 74704,
-     "rangePct": 4.717569280306923,
+     "medianNs": 72373.5,
+     "minNs": 71686,
+     "maxNs": 73061,
+     "rangePct": 1.8998666639032242,
      "values": [
-      74704,
-      71261
+      71686,
+      73061
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.013564895694173261,
+      "timesFasterThanBaseline": 0.01378957767691213,
       "clear": true
      }
     },
     "minio": {
      "status": "ok",
      "n": 2,
-     "medianNs": 10635.5,
-     "minNs": 10563,
-     "maxNs": 10708,
-     "rangePct": 1.3633585633021486,
+     "medianNs": 9833.5,
+     "minNs": 9808,
+     "maxNs": 9859,
+     "rangePct": 0.5186352773681802,
      "values": [
-      10563,
-      10708
+      9859,
+      9808
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.09308448121856049,
+      "timesFasterThanBaseline": 0.10148980525753801,
       "clear": true
      }
     },
@@ -118,300 +118,132 @@
     "tiny-oss": {
      "status": "ok",
      "n": 2,
-     "medianNs": 51773,
-     "minNs": 51521,
-     "maxNs": 52025,
-     "rangePct": 0.9734803855291368,
+     "medianNs": 50586,
+     "minNs": 49794,
+     "maxNs": 51378,
+     "rangePct": 3.131301150515953,
      "values": [
-      52025,
-      51521
+      49794,
+      51378
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.01912193614432233,
+      "timesFasterThanBaseline": 0.019728778713478036,
       "clear": true
      }
     },
     "lean-s3": {
      "status": "ok",
      "n": 2,
-     "medianNs": 3442.5,
-     "minNs": 3428,
-     "maxNs": 3457,
-     "rangePct": 0.8424110384894699,
+     "medianNs": 3346.5,
+     "minNs": 3314,
+     "maxNs": 3379,
+     "rangePct": 1.9423278051695803,
      "values": [
-      3428,
-      3457
+      3379,
+      3314
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.2875816993464052,
+      "timesFasterThanBaseline": 0.298222023009114,
       "clear": true
      }
     },
     "s3-lite-client": {
      "status": "ok",
      "n": 2,
-     "medianNs": 65813,
-     "minNs": 64238,
-     "maxNs": 67388,
-     "rangePct": 4.786288423259842,
+     "medianNs": 69218,
+     "minNs": 68744,
+     "maxNs": 69692,
+     "rangePct": 1.369585945852235,
      "values": [
-      64238,
-      67388
+      68744,
+      69692
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.015042620758816648,
+      "timesFasterThanBaseline": 0.01441821491519547,
       "clear": true
      }
     },
     "sigflint-B": {
      "status": "ok",
      "n": 2,
-     "medianNs": 963,
-     "minNs": 958,
-     "maxNs": 968,
-     "rangePct": 1.0384215991692627,
+     "medianNs": 988,
+     "minNs": 982,
+     "maxNs": 994,
+     "rangePct": 1.214574898785425,
      "values": [
-      958,
-      968
+      982,
+      994
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 1.02803738317757,
+      "timesFasterThanBaseline": 1.0101214574898785,
       "clear": false
      }
     }
    },
-   "aaGapPct": 2.803738317757009,
-   "bandPct": 5.607476635514018
-  },
-  "node 26.13.0|bench-part-put": {
-   "arms": {
-    "sigflint-A": {
-     "status": "ok",
-     "n": 2,
-     "medianNs": 1269,
-     "minNs": 1267,
-     "maxNs": 1271,
-     "rangePct": 0.31520882584712373,
-     "values": [
-      1267,
-      1271
-     ]
-    },
-    "aws4fetch": {
-     "status": "ok",
-     "n": 2,
-     "medianNs": 27486.5,
-     "minNs": 25736,
-     "maxNs": 29237,
-     "rangePct": 12.737161879468102,
-     "values": [
-      29237,
-      25736
-     ],
-     "vsSigflint": {
-      "timesFasterThanBaseline": 0.04616811889473014,
-      "clear": true
-     }
-    },
-    "aws4": {
-     "status": "ok",
-     "n": 2,
-     "medianNs": 5802,
-     "minNs": 5775,
-     "maxNs": 5829,
-     "rangePct": 0.9307135470527405,
-     "values": [
-      5829,
-      5775
-     ],
-     "vsSigflint": {
-      "timesFasterThanBaseline": 0.21871768355739402,
-      "clear": true
-     }
-    },
-    "smithy": {
-     "status": "ok",
-     "n": 2,
-     "medianNs": 8882,
-     "minNs": 8837,
-     "maxNs": 8927,
-     "rangePct": 1.013285296104481,
-     "values": [
-      8837,
-      8927
-     ],
-     "vsSigflint": {
-      "timesFasterThanBaseline": 0.14287322675073183,
-      "clear": true
-     }
-    },
-    "aws-sig": {
-     "status": "wrong-result"
-    },
-    "wdl": {
-     "status": "ok",
-     "n": 2,
-     "medianNs": 64143,
-     "minNs": 62673,
-     "maxNs": 65613,
-     "rangePct": 4.583508722697722,
-     "values": [
-      65613,
-      62673
-     ],
-     "vsSigflint": {
-      "timesFasterThanBaseline": 0.01978392030307282,
-      "clear": true
-     }
-    },
-    "minio": {
-     "status": "ok",
-     "n": 2,
-     "medianNs": 10004.5,
-     "minNs": 9844,
-     "maxNs": 10165,
-     "rangePct": 3.2085561497326203,
-     "values": [
-      9844,
-      10165
-     ],
-     "vsSigflint": {
-      "timesFasterThanBaseline": 0.12684292068569145,
-      "clear": true
-     }
-    },
-    "s3mini": {
-     "status": "ok",
-     "n": 2,
-     "medianNs": 26925.5,
-     "minNs": 23215,
-     "maxNs": 30636,
-     "rangePct": 27.561233774674566,
-     "values": [
-      30636,
-      23215
-     ],
-     "vsSigflint": {
-      "timesFasterThanBaseline": 0.047130044010324786,
-      "clear": true
-     }
-    },
-    "tiny-oss": {
-     "status": "ok",
-     "n": 2,
-     "medianNs": 46715,
-     "minNs": 46298,
-     "maxNs": 47132,
-     "rangePct": 1.7852938028470513,
-     "values": [
-      46298,
-      47132
-     ],
-     "vsSigflint": {
-      "timesFasterThanBaseline": 0.027164722251953335,
-      "clear": true
-     }
-    },
-    "lean-s3": {
-     "status": "ok",
-     "n": 2,
-     "medianNs": 3320,
-     "minNs": 3262,
-     "maxNs": 3378,
-     "rangePct": 3.4939759036144578,
-     "values": [
-      3262,
-      3378
-     ],
-     "vsSigflint": {
-      "timesFasterThanBaseline": 0.3822289156626506,
-      "clear": true
-     }
-    },
-    "s3-lite-client": {
-     "status": "ok",
-     "n": 2,
-     "medianNs": 67060.5,
-     "minNs": 65491,
-     "maxNs": 68630,
-     "rangePct": 4.680847891083425,
-     "values": [
-      68630,
-      65491
-     ],
-     "vsSigflint": {
-      "timesFasterThanBaseline": 0.01892321113024806,
-      "clear": true
-     }
-    },
-    "sigflint-B": {
-     "status": "ok",
-     "n": 2,
-     "medianNs": 1271,
-     "minNs": 1265,
-     "maxNs": 1277,
-     "rangePct": 0.9441384736428009,
-     "values": [
-      1265,
-      1277
-     ],
-     "vsSigflint": {
-      "timesFasterThanBaseline": 0.998426435877262,
-      "clear": false
-     }
-    }
-   },
-   "aaGapPct": 0.15760441292356187,
+   "aaGapPct": 1.0121457489878543,
    "bandPct": 3
   },
-  "node 26.13.0|bench-encode": {
+  "node 26.14.0|bench-part-put": {
    "arms": {
     "sigflint-A": {
      "status": "ok",
      "n": 2,
-     "medianNs": 1710,
-     "minNs": 1706,
-     "maxNs": 1714,
-     "rangePct": 0.4678362573099415,
+     "medianNs": 1288.5,
+     "minNs": 1288,
+     "maxNs": 1289,
+     "rangePct": 0.07760962359332557,
      "values": [
-      1706,
-      1714
+      1288,
+      1289
      ]
     },
     "aws4fetch": {
      "status": "ok",
      "n": 2,
-     "medianNs": 26687,
-     "minNs": 26263,
-     "maxNs": 27111,
-     "rangePct": 3.1775770974631845,
+     "medianNs": 27176.5,
+     "minNs": 25490,
+     "maxNs": 28863,
+     "rangePct": 12.411458429157545,
      "values": [
-      26263,
-      27111
+      28863,
+      25490
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.0640761419417694,
+      "timesFasterThanBaseline": 0.04741228635033945,
       "clear": true
      }
     },
     "aws4": {
      "status": "ok",
      "n": 2,
-     "medianNs": 7076.5,
-     "minNs": 7039,
-     "maxNs": 7114,
-     "rangePct": 1.0598459690524977,
+     "medianNs": 5931.5,
+     "minNs": 5915,
+     "maxNs": 5948,
+     "rangePct": 0.5563516816994015,
      "values": [
-      7114,
-      7039
+      5915,
+      5948
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.24164488094396946,
+      "timesFasterThanBaseline": 0.21723004299081178,
       "clear": true
      }
     },
     "smithy": {
-     "status": "wrong-result"
+     "status": "ok",
+     "n": 2,
+     "medianNs": 8841.5,
+     "minNs": 8780,
+     "maxNs": 8903,
+     "rangePct": 1.3911666572414183,
+     "values": [
+      8780,
+      8903
+     ],
+     "vsSigflint": {
+      "timesFasterThanBaseline": 0.14573319006955834,
+      "clear": true
+     }
     },
     "aws-sig": {
      "status": "wrong-result"
@@ -419,187 +251,355 @@
     "wdl": {
      "status": "ok",
      "n": 2,
-     "medianNs": 81838.5,
-     "minNs": 71442,
-     "maxNs": 92235,
-     "rangePct": 25.407357172968712,
+     "medianNs": 68138.5,
+     "minNs": 66087,
+     "maxNs": 70190,
+     "rangePct": 6.021559030504047,
      "values": [
-      92235,
-      71442
+      70190,
+      66087
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.02089481112190473,
+      "timesFasterThanBaseline": 0.018910014162331134,
       "clear": true
      }
     },
     "minio": {
-     "status": "wrong-result"
+     "status": "ok",
+     "n": 2,
+     "medianNs": 9545.5,
+     "minNs": 9517,
+     "maxNs": 9574,
+     "rangePct": 0.5971400136189827,
+     "values": [
+      9574,
+      9517
+     ],
+     "vsSigflint": {
+      "timesFasterThanBaseline": 0.13498507149965952,
+      "clear": true
+     }
     },
     "s3mini": {
-     "status": "unsupported"
+     "status": "ok",
+     "n": 2,
+     "medianNs": 22968.5,
+     "minNs": 22748,
+     "maxNs": 23189,
+     "rangePct": 1.920020898186647,
+     "values": [
+      22748,
+      23189
+     ],
+     "vsSigflint": {
+      "timesFasterThanBaseline": 0.056098569780351354,
+      "clear": true
+     }
     },
     "tiny-oss": {
-     "status": "wrong-result"
+     "status": "ok",
+     "n": 2,
+     "medianNs": 46653.5,
+     "minNs": 45310,
+     "maxNs": 47997,
+     "rangePct": 5.759482139603674,
+     "values": [
+      45310,
+      47997
+     ],
+     "vsSigflint": {
+      "timesFasterThanBaseline": 0.027618506650090562,
+      "clear": true
+     }
     },
     "lean-s3": {
      "status": "ok",
      "n": 2,
-     "medianNs": 4441,
-     "minNs": 4415,
-     "maxNs": 4467,
-     "rangePct": 1.170907453276289,
+     "medianNs": 3230,
+     "minNs": 3222,
+     "maxNs": 3238,
+     "rangePct": 0.4953560371517028,
      "values": [
-      4415,
-      4467
+      3238,
+      3222
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.3850484125197028,
+      "timesFasterThanBaseline": 0.3989164086687306,
       "clear": true
      }
     },
     "s3-lite-client": {
      "status": "ok",
      "n": 2,
-     "medianNs": 73561,
-     "minNs": 64391,
-     "maxNs": 82731,
-     "rangePct": 24.93168934625685,
+     "medianNs": 69585,
+     "minNs": 68582,
+     "maxNs": 70588,
+     "rangePct": 2.882805202270604,
      "values": [
-      64391,
-      82731
+      70588,
+      68582
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.02324601351259499,
+      "timesFasterThanBaseline": 0.018516921750377238,
       "clear": true
      }
     },
     "sigflint-B": {
      "status": "ok",
      "n": 2,
-     "medianNs": 1706.5,
-     "minNs": 1687,
+     "medianNs": 1291,
+     "minNs": 1282,
+     "maxNs": 1300,
+     "rangePct": 1.39426800929512,
+     "values": [
+      1300,
+      1282
+     ],
+     "vsSigflint": {
+      "timesFasterThanBaseline": 0.9980635166537568,
+      "clear": false
+     }
+    }
+   },
+   "aaGapPct": 0.19402405898331393,
+   "bandPct": 3
+  },
+  "node 26.14.0|bench-encode": {
+   "arms": {
+    "sigflint-A": {
+     "status": "ok",
+     "n": 2,
+     "medianNs": 1724,
+     "minNs": 1722,
      "maxNs": 1726,
-     "rangePct": 2.285379431585116,
+     "rangePct": 0.23201856148491878,
      "values": [
-      1687,
-      1726
-     ],
-     "vsSigflint": {
-      "timesFasterThanBaseline": 1.0020509815411662,
-      "clear": false
-     }
-    }
-   },
-   "aaGapPct": 0.20509815411661295,
-   "bandPct": 4.570758863170232
-  },
-  "node 26.13.0|bench-body-1k": {
-   "arms": {
-    "sigflint-A": {
-     "status": "ok",
-     "n": 2,
-     "medianNs": 1677.5,
-     "minNs": 1669,
-     "maxNs": 1686,
-     "rangePct": 1.0134128166915053,
-     "values": [
-      1686,
-      1669
+      1726,
+      1722
      ]
     },
     "aws4fetch": {
      "status": "ok",
      "n": 2,
-     "medianNs": 27281,
-     "minNs": 25268,
-     "maxNs": 29294,
-     "rangePct": 14.757523551189472,
+     "medianNs": 27673,
+     "minNs": 26957,
+     "maxNs": 28389,
+     "rangePct": 5.174719040219709,
      "values": [
-      29294,
-      25268
+      28389,
+      26957
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.06148968146328947,
+      "timesFasterThanBaseline": 0.06229899179705851,
       "clear": true
      }
     },
     "aws4": {
      "status": "ok",
      "n": 2,
-     "medianNs": 5192.5,
-     "minNs": 5156,
-     "maxNs": 5229,
-     "rangePct": 1.4058738565238325,
+     "medianNs": 7132,
+     "minNs": 7110,
+     "maxNs": 7154,
+     "rangePct": 0.6169377453729669,
      "values": [
-      5229,
-      5156
+      7110,
+      7154
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.3230621088107848,
+      "timesFasterThanBaseline": 0.2417274256870443,
+      "clear": true
+     }
+    },
+    "smithy": {
+     "status": "wrong-result"
+    },
+    "aws-sig": {
+     "status": "wrong-result"
+    },
+    "wdl": {
+     "status": "ok",
+     "n": 2,
+     "medianNs": 74512,
+     "minNs": 74228,
+     "maxNs": 74796,
+     "rangePct": 0.7622933218810393,
+     "values": [
+      74796,
+      74228
+     ],
+     "vsSigflint": {
+      "timesFasterThanBaseline": 0.023137212797938587,
+      "clear": true
+     }
+    },
+    "minio": {
+     "status": "wrong-result"
+    },
+    "s3mini": {
+     "status": "unsupported"
+    },
+    "tiny-oss": {
+     "status": "wrong-result"
+    },
+    "lean-s3": {
+     "status": "ok",
+     "n": 2,
+     "medianNs": 4397.5,
+     "minNs": 4362,
+     "maxNs": 4433,
+     "rangePct": 1.6145537237066514,
+     "values": [
+      4433,
+      4362
+     ],
+     "vsSigflint": {
+      "timesFasterThanBaseline": 0.392040932347925,
+      "clear": true
+     }
+    },
+    "s3-lite-client": {
+     "status": "ok",
+     "n": 2,
+     "medianNs": 66325.5,
+     "minNs": 64052,
+     "maxNs": 68599,
+     "rangePct": 6.855583448296658,
+     "values": [
+      64052,
+      68599
+     ],
+     "vsSigflint": {
+      "timesFasterThanBaseline": 0.025993019276145675,
+      "clear": true
+     }
+    },
+    "sigflint-B": {
+     "status": "ok",
+     "n": 2,
+     "medianNs": 1734,
+     "minNs": 1714,
+     "maxNs": 1754,
+     "rangePct": 2.306805074971165,
+     "values": [
+      1714,
+      1754
+     ],
+     "vsSigflint": {
+      "timesFasterThanBaseline": 0.994232987312572,
+      "clear": false
+     }
+    }
+   },
+   "aaGapPct": 0.580046403712297,
+   "bandPct": 4.61361014994233
+  },
+  "node 26.14.0|bench-body-1k": {
+   "arms": {
+    "sigflint-A": {
+     "status": "ok",
+     "n": 2,
+     "medianNs": 1690,
+     "minNs": 1683,
+     "maxNs": 1697,
+     "rangePct": 0.8284023668639053,
+     "values": [
+      1697,
+      1683
+     ]
+    },
+    "aws4fetch": {
+     "status": "ok",
+     "n": 2,
+     "medianNs": 27330.5,
+     "minNs": 25478,
+     "maxNs": 29183,
+     "rangePct": 13.556283273266132,
+     "values": [
+      29183,
+      25478
+     ],
+     "vsSigflint": {
+      "timesFasterThanBaseline": 0.061835678088582355,
+      "clear": true
+     }
+    },
+    "aws4": {
+     "status": "ok",
+     "n": 2,
+     "medianNs": 5156,
+     "minNs": 5149,
+     "maxNs": 5163,
+     "rangePct": 0.27152831652443754,
+     "values": [
+      5149,
+      5163
+     ],
+     "vsSigflint": {
+      "timesFasterThanBaseline": 0.3277734678044996,
       "clear": true
      }
     },
     "smithy": {
      "status": "ok",
      "n": 2,
-     "medianNs": 9220.5,
-     "minNs": 9062,
-     "maxNs": 9379,
-     "rangePct": 3.437991432134917,
+     "medianNs": 9584,
+     "minNs": 9440,
+     "maxNs": 9728,
+     "rangePct": 3.005008347245409,
      "values": [
-      9062,
-      9379
+      9440,
+      9728
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.1819315655333225,
+      "timesFasterThanBaseline": 0.1763355592654424,
       "clear": true
      }
     },
     "aws-sig": {
      "status": "ok",
      "n": 2,
-     "medianNs": 58055,
-     "minNs": 57673,
-     "maxNs": 58437,
-     "rangePct": 1.315993454482818,
+     "medianNs": 60123.5,
+     "minNs": 59037,
+     "maxNs": 61210,
+     "rangePct": 3.6142273819721074,
      "values": [
-      57673,
-      58437
+      59037,
+      61210
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.028895013349410043,
+      "timesFasterThanBaseline": 0.028108809367385464,
       "clear": true
      }
     },
     "wdl": {
      "status": "ok",
      "n": 2,
-     "medianNs": 73951.5,
-     "minNs": 70354,
-     "maxNs": 77549,
-     "rangePct": 9.729349641318972,
+     "medianNs": 73404.5,
+     "minNs": 73044,
+     "maxNs": 73765,
+     "rangePct": 0.9822286099626045,
      "values": [
-      77549,
-      70354
+      73044,
+      73765
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.02268378599487502,
+      "timesFasterThanBaseline": 0.02302311166209156,
       "clear": true
      }
     },
     "minio": {
      "status": "ok",
      "n": 2,
-     "medianNs": 11060,
-     "minNs": 10967,
-     "maxNs": 11153,
-     "rangePct": 1.681735985533454,
+     "medianNs": 10458,
+     "minNs": 10409,
+     "maxNs": 10507,
+     "rangePct": 0.9370816599732262,
      "values": [
-      11153,
-      10967
+      10507,
+      10409
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.15167269439421338,
+      "timesFasterThanBaseline": 0.16159877605660738,
       "clear": true
      }
     },
@@ -609,16 +609,16 @@
     "tiny-oss": {
      "status": "ok",
      "n": 2,
-     "medianNs": 49778,
-     "minNs": 49651,
-     "maxNs": 49905,
-     "rangePct": 0.5102655791715216,
+     "medianNs": 48440.5,
+     "minNs": 48142,
+     "maxNs": 48739,
+     "rangePct": 1.232439797277072,
      "values": [
-      49905,
-      49651
+      48142,
+      48739
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.03369962634095384,
+      "timesFasterThanBaseline": 0.03488816176546485,
       "clear": true
      }
     },
@@ -628,146 +628,146 @@
     "s3-lite-client": {
      "status": "ok",
      "n": 2,
-     "medianNs": 63249,
-     "minNs": 59617,
-     "maxNs": 66881,
-     "rangePct": 11.484766557574034,
+     "medianNs": 64690,
+     "minNs": 62122,
+     "maxNs": 67258,
+     "rangePct": 7.939403308084712,
      "values": [
-      66881,
-      59617
+      62122,
+      67258
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.026522158453098073,
+      "timesFasterThanBaseline": 0.026124594218580925,
       "clear": true
      }
     },
     "sigflint-B": {
      "status": "ok",
      "n": 2,
-     "medianNs": 1673.5,
-     "minNs": 1670,
-     "maxNs": 1677,
-     "rangePct": 0.41828503137137735,
+     "medianNs": 1694,
+     "minNs": 1691,
+     "maxNs": 1697,
+     "rangePct": 0.3541912632821724,
      "values": [
-      1677,
-      1670
+      1697,
+      1691
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 1.002390200179265,
+      "timesFasterThanBaseline": 0.9976387249114522,
       "clear": false
      }
     }
    },
-   "aaGapPct": 0.23902001792650135,
+   "aaGapPct": 0.23668639053254437,
    "bandPct": 3
   },
-  "bun 1.4.4|bench-download": {
+  "bun 1.4.5|bench-download": {
    "arms": {
     "sigflint-A": {
      "status": "ok",
      "n": 2,
-     "medianNs": 649,
-     "minNs": 644,
-     "maxNs": 654,
-     "rangePct": 1.5408320493066257,
+     "medianNs": 653.5,
+     "minNs": 652,
+     "maxNs": 655,
+     "rangePct": 0.4590665646518745,
      "values": [
-      654,
-      644
+      655,
+      652
      ]
     },
     "aws4fetch": {
      "status": "ok",
      "n": 2,
-     "medianNs": 17179,
-     "minNs": 16408,
-     "maxNs": 17950,
-     "rangePct": 8.97607544094534,
+     "medianNs": 19504.5,
+     "minNs": 19424,
+     "maxNs": 19585,
+     "rangePct": 0.8254505370555513,
      "values": [
-      17950,
-      16408
+      19585,
+      19424
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.037778683276092906,
+      "timesFasterThanBaseline": 0.03350508856930452,
       "clear": true
      }
     },
     "aws4": {
      "status": "ok",
      "n": 2,
-     "medianNs": 3428,
-     "minNs": 3369,
+     "medianNs": 3441.5,
+     "minNs": 3396,
      "maxNs": 3487,
-     "rangePct": 3.442240373395566,
+     "rangePct": 2.644195844835101,
      "values": [
       3487,
-      3369
+      3396
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.18932322053675613,
+      "timesFasterThanBaseline": 0.18988813017579545,
       "clear": true
      }
     },
     "smithy": {
      "status": "ok",
      "n": 2,
-     "medianNs": 5166,
-     "minNs": 5124,
-     "maxNs": 5208,
-     "rangePct": 1.6260162601626016,
+     "medianNs": 5235.5,
+     "minNs": 5104,
+     "maxNs": 5367,
+     "rangePct": 5.023397956260147,
      "values": [
-      5208,
-      5124
+      5104,
+      5367
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.1256291134339915,
+      "timesFasterThanBaseline": 0.12482093400821316,
       "clear": true
      }
     },
     "aws-sig": {
      "status": "ok",
      "n": 2,
-     "medianNs": 30220,
-     "minNs": 30058,
-     "maxNs": 30382,
-     "rangePct": 1.072137657180675,
+     "medianNs": 30079.5,
+     "minNs": 29884,
+     "maxNs": 30275,
+     "rangePct": 1.2998886284678934,
      "values": [
-      30382,
-      30058
+      30275,
+      29884
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.021475843812045002,
+      "timesFasterThanBaseline": 0.021725760069150085,
       "clear": true
      }
     },
     "wdl": {
      "status": "ok",
      "n": 2,
-     "medianNs": 56409.5,
-     "minNs": 51409,
-     "maxNs": 61410,
-     "rangePct": 17.729283188115478,
+     "medianNs": 46316.5,
+     "minNs": 44728,
+     "maxNs": 47905,
+     "rangePct": 6.859326589876178,
      "values": [
-      51409,
-      61410
+      47905,
+      44728
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.01150515427365958,
+      "timesFasterThanBaseline": 0.01410944263923224,
       "clear": true
      }
     },
     "minio": {
      "status": "ok",
      "n": 2,
-     "medianNs": 3622,
-     "minNs": 3621,
-     "maxNs": 3623,
-     "rangePct": 0.05521811154058531,
+     "medianNs": 3476.5,
+     "minNs": 3431,
+     "maxNs": 3522,
+     "rangePct": 2.6175751474183806,
      "values": [
-      3623,
-      3621
+      3431,
+      3522
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.17918277194919935,
+      "timesFasterThanBaseline": 0.18797641305911117,
       "clear": true
      }
     },
@@ -777,130 +777,130 @@
     "tiny-oss": {
      "status": "ok",
      "n": 2,
-     "medianNs": 22930,
-     "minNs": 22673,
-     "maxNs": 23187,
-     "rangePct": 2.2416048844308767,
+     "medianNs": 21752.5,
+     "minNs": 21705,
+     "maxNs": 21800,
+     "rangePct": 0.4367314101827376,
      "values": [
-      22673,
-      23187
+      21705,
+      21800
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.02830353249018753,
+      "timesFasterThanBaseline": 0.030042523847833583,
       "clear": true
      }
     },
     "lean-s3": {
      "status": "ok",
      "n": 2,
-     "medianNs": 1916.5,
-     "minNs": 1916,
-     "maxNs": 1917,
-     "rangePct": 0.05217845030002609,
+     "medianNs": 1931.5,
+     "minNs": 1930,
+     "maxNs": 1933,
+     "rangePct": 0.15531969971524723,
      "values": [
-      1916,
-      1917
+      1930,
+      1933
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.33863814244716933,
+      "timesFasterThanBaseline": 0.33833807921304687,
       "clear": true
      }
     },
     "s3-lite-client": {
      "status": "ok",
      "n": 2,
-     "medianNs": 50281,
-     "minNs": 50083,
-     "maxNs": 50479,
-     "rangePct": 0.7875738350470357,
+     "medianNs": 52470.5,
+     "minNs": 52085,
+     "maxNs": 52856,
+     "rangePct": 1.4693970897933124,
      "values": [
-      50083,
-      50479
+      52856,
+      52085
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.012907460074381974,
+      "timesFasterThanBaseline": 0.01245461735641932,
       "clear": true
      }
     },
     "sigflint-B": {
      "status": "ok",
      "n": 2,
-     "medianNs": 650,
-     "minNs": 642,
-     "maxNs": 658,
-     "rangePct": 2.4615384615384617,
+     "medianNs": 652,
+     "minNs": 647,
+     "maxNs": 657,
+     "rangePct": 1.5337423312883436,
      "values": [
-      658,
-      642
+      647,
+      657
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.9984615384615385,
+      "timesFasterThanBaseline": 1.0023006134969326,
       "clear": false
      }
     }
    },
-   "aaGapPct": 0.15408320493066255,
-   "bandPct": 4.923076923076923
+   "aaGapPct": 0.23006134969325154,
+   "bandPct": 3.067484662576687
   },
-  "bun 1.4.4|bench-part-put": {
+  "bun 1.4.5|bench-part-put": {
    "arms": {
     "sigflint-A": {
      "status": "ok",
      "n": 2,
-     "medianNs": 920.5,
-     "minNs": 908,
-     "maxNs": 933,
-     "rangePct": 2.7159152634437804,
+     "medianNs": 917,
+     "minNs": 907,
+     "maxNs": 927,
+     "rangePct": 2.1810250817884405,
      "values": [
-      933,
-      908
+      927,
+      907
      ]
     },
     "aws4fetch": {
      "status": "ok",
      "n": 2,
-     "medianNs": 18742.5,
-     "minNs": 17236,
-     "maxNs": 20249,
-     "rangePct": 16.07576363878885,
+     "medianNs": 18745.5,
+     "minNs": 16824,
+     "maxNs": 20667,
+     "rangePct": 20.500920220853004,
      "values": [
-      20249,
-      17236
+      20667,
+      16824
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.04911297852474323,
+      "timesFasterThanBaseline": 0.04891840708436691,
       "clear": true
      }
     },
     "aws4": {
      "status": "ok",
      "n": 2,
-     "medianNs": 4307.5,
-     "minNs": 4299,
-     "maxNs": 4316,
-     "rangePct": 0.3946604759141033,
+     "medianNs": 4314,
+     "minNs": 4311,
+     "maxNs": 4317,
+     "rangePct": 0.13908205841446453,
      "values": [
-      4316,
-      4299
+      4311,
+      4317
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.21369704004643064,
+      "timesFasterThanBaseline": 0.21256374594343996,
       "clear": true
      }
     },
     "smithy": {
      "status": "ok",
      "n": 2,
-     "medianNs": 6087,
-     "minNs": 6065,
-     "maxNs": 6109,
-     "rangePct": 0.722851979628717,
+     "medianNs": 6125,
+     "minNs": 6072,
+     "maxNs": 6178,
+     "rangePct": 1.7306122448979593,
      "values": [
-      6109,
-      6065
+      6072,
+      6178
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.15122391982914407,
+      "timesFasterThanBaseline": 0.14971428571428572,
       "clear": true
      }
     },
@@ -910,162 +910,162 @@
     "wdl": {
      "status": "ok",
      "n": 2,
-     "medianNs": 58553.5,
-     "minNs": 57178,
-     "maxNs": 59929,
-     "rangePct": 4.6982673964835575,
+     "medianNs": 45259,
+     "minNs": 44995,
+     "maxNs": 45523,
+     "rangePct": 1.1666187940520119,
      "values": [
-      59929,
-      57178
+      44995,
+      45523
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.015720665715969157,
+      "timesFasterThanBaseline": 0.020261163525486642,
       "clear": true
      }
     },
     "minio": {
      "status": "ok",
      "n": 2,
-     "medianNs": 3739,
-     "minNs": 3729,
-     "maxNs": 3749,
-     "rangePct": 0.5349023803155925,
+     "medianNs": 3597,
+     "minNs": 3567,
+     "maxNs": 3627,
+     "rangePct": 1.6680567139282736,
      "values": [
-      3749,
-      3729
+      3567,
+      3627
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.2461888205402514,
+      "timesFasterThanBaseline": 0.2549346677787045,
       "clear": true
      }
     },
     "s3mini": {
      "status": "ok",
      "n": 2,
-     "medianNs": 19136,
-     "minNs": 19120,
-     "maxNs": 19152,
-     "rangePct": 0.16722408026755853,
+     "medianNs": 18980.5,
+     "minNs": 18818,
+     "maxNs": 19143,
+     "rangePct": 1.7122836595453228,
      "values": [
-      19152,
-      19120
+      18818,
+      19143
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.04810305183946488,
+      "timesFasterThanBaseline": 0.04831274202470957,
       "clear": true
      }
     },
     "tiny-oss": {
      "status": "ok",
      "n": 2,
-     "medianNs": 22080.5,
-     "minNs": 21814,
-     "maxNs": 22347,
-     "rangePct": 2.41389461289373,
+     "medianNs": 21660,
+     "minNs": 21565,
+     "maxNs": 21755,
+     "rangePct": 0.8771929824561403,
      "values": [
-      22347,
-      21814
+      21565,
+      21755
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.04168836756414031,
+      "timesFasterThanBaseline": 0.04233610341643582,
       "clear": true
      }
     },
     "lean-s3": {
      "status": "ok",
      "n": 2,
-     "medianNs": 2044.5,
-     "minNs": 2043,
-     "maxNs": 2046,
-     "rangePct": 0.1467351430667645,
+     "medianNs": 2061,
+     "minNs": 2032,
+     "maxNs": 2090,
+     "rangePct": 2.814167879670063,
      "values": [
-      2046,
-      2043
+      2032,
+      2090
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.45023233064318907,
+      "timesFasterThanBaseline": 0.44492964580300826,
       "clear": true
      }
     },
     "s3-lite-client": {
      "status": "ok",
      "n": 2,
-     "medianNs": 54338,
-     "minNs": 53125,
-     "maxNs": 55551,
-     "rangePct": 4.464647208215245,
+     "medianNs": 49946,
+     "minNs": 48689,
+     "maxNs": 51203,
+     "rangePct": 5.0334361109998795,
      "values": [
-      55551,
-      53125
+      51203,
+      48689
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.016940262799514154,
+      "timesFasterThanBaseline": 0.018359828614904098,
       "clear": true
      }
     },
     "sigflint-B": {
      "status": "ok",
      "n": 2,
-     "medianNs": 921,
-     "minNs": 908,
-     "maxNs": 934,
-     "rangePct": 2.823018458197611,
+     "medianNs": 936,
+     "minNs": 920,
+     "maxNs": 952,
+     "rangePct": 3.4188034188034186,
      "values": [
-      934,
-      908
+      920,
+      952
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.999457111834962,
+      "timesFasterThanBaseline": 0.9797008547008547,
       "clear": false
      }
     }
    },
-   "aaGapPct": 0.054318305268875614,
-   "bandPct": 5.646036916395222
+   "aaGapPct": 2.0719738276990185,
+   "bandPct": 6.837606837606837
   },
-  "bun 1.4.4|bench-encode": {
+  "bun 1.4.5|bench-encode": {
    "arms": {
     "sigflint-A": {
      "status": "ok",
      "n": 2,
-     "medianNs": 1511,
-     "minNs": 1508,
-     "maxNs": 1514,
-     "rangePct": 0.3970880211780278,
+     "medianNs": 1544.5,
+     "minNs": 1536,
+     "maxNs": 1553,
+     "rangePct": 1.1006798316607316,
      "values": [
-      1508,
-      1514
+      1553,
+      1536
      ]
     },
     "aws4fetch": {
      "status": "ok",
      "n": 2,
-     "medianNs": 19522,
-     "minNs": 18409,
-     "maxNs": 20635,
-     "rangePct": 11.402520233582624,
+     "medianNs": 20422.5,
+     "minNs": 20142,
+     "maxNs": 20703,
+     "rangePct": 2.7469702533969884,
      "values": [
-      20635,
-      18409
+      20703,
+      20142
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.07739985657207253,
+      "timesFasterThanBaseline": 0.07562737177133064,
       "clear": true
      }
     },
     "aws4": {
      "status": "ok",
      "n": 2,
-     "medianNs": 5425,
-     "minNs": 5413,
-     "maxNs": 5437,
-     "rangePct": 0.4423963133640553,
+     "medianNs": 5515,
+     "minNs": 5503,
+     "maxNs": 5527,
+     "rangePct": 0.43517679057116954,
      "values": [
-      5437,
-      5413
+      5527,
+      5503
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.27852534562211984,
+      "timesFasterThanBaseline": 0.2800543970988214,
       "clear": true
      }
     },
@@ -1078,206 +1078,206 @@
     "wdl": {
      "status": "ok",
      "n": 2,
-     "medianNs": 60831,
-     "minNs": 60462,
-     "maxNs": 61200,
-     "rangePct": 1.2131972185234503,
+     "medianNs": 49096.5,
+     "minNs": 47178,
+     "maxNs": 51015,
+     "rangePct": 7.815221044269959,
      "values": [
-      61200,
-      60462
+      47178,
+      51015
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.024839308904999097,
+      "timesFasterThanBaseline": 0.03145845426863422,
       "clear": true
      }
     },
     "minio": {
      "status": "wrong-result"
-    },
-    "s3mini": {
-     "status": "unsupported"
-    },
-    "tiny-oss": {
-     "status": "wrong-result"
-    },
-    "lean-s3": {
-     "status": "ok",
-     "n": 2,
-     "medianNs": 2982,
-     "minNs": 2978,
-     "maxNs": 2986,
-     "rangePct": 0.2682763246143528,
-     "values": [
-      2978,
-      2986
-     ],
-     "vsSigflint": {
-      "timesFasterThanBaseline": 0.5067069081153588,
-      "clear": true
-     }
-    },
-    "s3-lite-client": {
-     "status": "ok",
-     "n": 2,
-     "medianNs": 55739.5,
-     "minNs": 54040,
-     "maxNs": 57439,
-     "rangePct": 6.0980094905767,
-     "values": [
-      57439,
-      54040
-     ],
-     "vsSigflint": {
-      "timesFasterThanBaseline": 0.027108244602122373,
-      "clear": true
-     }
-    },
-    "sigflint-B": {
-     "status": "ok",
-     "n": 2,
-     "medianNs": 1571,
-     "minNs": 1559,
-     "maxNs": 1583,
-     "rangePct": 1.5276893698281349,
-     "values": [
-      1583,
-      1559
-     ],
-     "vsSigflint": {
-      "timesFasterThanBaseline": 0.9618077657542966,
-      "clear": false
-     }
-    }
-   },
-   "aaGapPct": 3.970880211780278,
-   "bandPct": 7.941760423560556
-  },
-  "bun 1.4.4|bench-body-1k": {
-   "arms": {
-    "sigflint-A": {
-     "status": "ok",
-     "n": 2,
-     "medianNs": 1325.5,
-     "minNs": 1299,
-     "maxNs": 1352,
-     "rangePct": 3.998491135420596,
-     "values": [
-      1352,
-      1299
-     ]
-    },
-    "aws4fetch": {
-     "status": "ok",
-     "n": 2,
-     "medianNs": 19381.5,
-     "minNs": 17431,
-     "maxNs": 21332,
-     "rangePct": 20.127441116528647,
-     "values": [
-      21332,
-      17431
-     ],
-     "vsSigflint": {
-      "timesFasterThanBaseline": 0.06838995949745892,
-      "clear": true
-     }
-    },
-    "aws4": {
-     "status": "ok",
-     "n": 2,
-     "medianNs": 3678.5,
-     "minNs": 3635,
-     "maxNs": 3722,
-     "rangePct": 2.3650944678537447,
-     "values": [
-      3722,
-      3635
-     ],
-     "vsSigflint": {
-      "timesFasterThanBaseline": 0.36033709392415386,
-      "clear": true
-     }
-    },
-    "smithy": {
-     "status": "ok",
-     "n": 2,
-     "medianNs": 6243,
-     "minNs": 6130,
-     "maxNs": 6356,
-     "rangePct": 3.620054460996316,
-     "values": [
-      6356,
-      6130
-     ],
-     "vsSigflint": {
-      "timesFasterThanBaseline": 0.2123177959314432,
-      "clear": true
-     }
-    },
-    "aws-sig": {
-     "status": "ok",
-     "n": 2,
-     "medianNs": 42066,
-     "minNs": 41685,
-     "maxNs": 42447,
-     "rangePct": 1.8114391670232493,
-     "values": [
-      41685,
-      42447
-     ],
-     "vsSigflint": {
-      "timesFasterThanBaseline": 0.03151000808253696,
-      "clear": true
-     }
-    },
-    "wdl": {
-     "status": "ok",
-     "n": 2,
-     "medianNs": 65383.5,
-     "minNs": 62894,
-     "maxNs": 67873,
-     "rangePct": 7.6150710806243165,
-     "values": [
-      62894,
-      67873
-     ],
-     "vsSigflint": {
-      "timesFasterThanBaseline": 0.020272698769567245,
-      "clear": true
-     }
-    },
-    "minio": {
-     "status": "ok",
-     "n": 2,
-     "medianNs": 4350.5,
-     "minNs": 4271,
-     "maxNs": 4430,
-     "rangePct": 3.654752327318699,
-     "values": [
-      4430,
-      4271
-     ],
-     "vsSigflint": {
-      "timesFasterThanBaseline": 0.30467762326169406,
-      "clear": true
-     }
     },
     "s3mini": {
      "status": "unsupported"
     },
     "tiny-oss": {
+     "status": "wrong-result"
+    },
+    "lean-s3": {
      "status": "ok",
      "n": 2,
-     "medianNs": 22939.5,
-     "minNs": 22483,
-     "maxNs": 23396,
-     "rangePct": 3.9800344384140893,
+     "medianNs": 3039,
+     "minNs": 3035,
+     "maxNs": 3043,
+     "rangePct": 0.2632444883185258,
      "values": [
-      23396,
-      22483
+      3043,
+      3035
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.05778242769022864,
+      "timesFasterThanBaseline": 0.508226390259954,
+      "clear": true
+     }
+    },
+    "s3-lite-client": {
+     "status": "ok",
+     "n": 2,
+     "medianNs": 48942.5,
+     "minNs": 46357,
+     "maxNs": 51528,
+     "rangePct": 10.565459467742759,
+     "values": [
+      51528,
+      46357
+     ],
+     "vsSigflint": {
+      "timesFasterThanBaseline": 0.03155743985288859,
+      "clear": true
+     }
+    },
+    "sigflint-B": {
+     "status": "ok",
+     "n": 2,
+     "medianNs": 1568.5,
+     "minNs": 1533,
+     "maxNs": 1604,
+     "rangePct": 4.52661778769525,
+     "values": [
+      1533,
+      1604
+     ],
+     "vsSigflint": {
+      "timesFasterThanBaseline": 0.9846987567739879,
+      "clear": false
+     }
+    }
+   },
+   "aaGapPct": 1.5539009388151506,
+   "bandPct": 9.0532355753905
+  },
+  "bun 1.4.5|bench-body-1k": {
+   "arms": {
+    "sigflint-A": {
+     "status": "ok",
+     "n": 2,
+     "medianNs": 1242.5,
+     "minNs": 1238,
+     "maxNs": 1247,
+     "rangePct": 0.7243460764587525,
+     "values": [
+      1247,
+      1238
+     ]
+    },
+    "aws4fetch": {
+     "status": "ok",
+     "n": 2,
+     "medianNs": 19265.5,
+     "minNs": 19087,
+     "maxNs": 19444,
+     "rangePct": 1.8530533855856324,
+     "values": [
+      19444,
+      19087
+     ],
+     "vsSigflint": {
+      "timesFasterThanBaseline": 0.06449352469440191,
+      "clear": true
+     }
+    },
+    "aws4": {
+     "status": "ok",
+     "n": 2,
+     "medianNs": 3786,
+     "minNs": 3715,
+     "maxNs": 3857,
+     "rangePct": 3.7506603275224513,
+     "values": [
+      3857,
+      3715
+     ],
+     "vsSigflint": {
+      "timesFasterThanBaseline": 0.3281827786582145,
+      "clear": true
+     }
+    },
+    "smithy": {
+     "status": "ok",
+     "n": 2,
+     "medianNs": 6094.5,
+     "minNs": 6005,
+     "maxNs": 6184,
+     "rangePct": 2.9370744113544998,
+     "values": [
+      6005,
+      6184
+     ],
+     "vsSigflint": {
+      "timesFasterThanBaseline": 0.20387234391664616,
+      "clear": true
+     }
+    },
+    "aws-sig": {
+     "status": "ok",
+     "n": 2,
+     "medianNs": 41617,
+     "minNs": 41578,
+     "maxNs": 41656,
+     "rangePct": 0.18742340870317417,
+     "values": [
+      41578,
+      41656
+     ],
+     "vsSigflint": {
+      "timesFasterThanBaseline": 0.02985558786072999,
+      "clear": true
+     }
+    },
+    "wdl": {
+     "status": "ok",
+     "n": 2,
+     "medianNs": 53918,
+     "minNs": 50495,
+     "maxNs": 57341,
+     "rangePct": 12.697058496235023,
+     "values": [
+      50495,
+      57341
+     ],
+     "vsSigflint": {
+      "timesFasterThanBaseline": 0.023044252383248635,
+      "clear": true
+     }
+    },
+    "minio": {
+     "status": "ok",
+     "n": 2,
+     "medianNs": 4239,
+     "minNs": 4216,
+     "maxNs": 4262,
+     "rangePct": 1.085161594715735,
+     "values": [
+      4216,
+      4262
+     ],
+     "vsSigflint": {
+      "timesFasterThanBaseline": 0.2931115829205001,
+      "clear": true
+     }
+    },
+    "s3mini": {
+     "status": "unsupported"
+    },
+    "tiny-oss": {
+     "status": "ok",
+     "n": 2,
+     "medianNs": 22480,
+     "minNs": 22466,
+     "maxNs": 22494,
+     "rangePct": 0.12455516014234876,
+     "values": [
+      22466,
+      22494
+     ],
+     "vsSigflint": {
+      "timesFasterThanBaseline": 0.05527135231316726,
       "clear": true
      }
     },
@@ -1287,38 +1287,38 @@
     "s3-lite-client": {
      "status": "ok",
      "n": 2,
-     "medianNs": 54297.5,
-     "minNs": 53357,
-     "maxNs": 55238,
-     "rangePct": 3.4642478935494267,
+     "medianNs": 48738,
+     "minNs": 48652,
+     "maxNs": 48824,
+     "rangePct": 0.35290738233000946,
      "values": [
-      55238,
-      53357
+      48824,
+      48652
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 0.024411805331737188,
+      "timesFasterThanBaseline": 0.025493454799130042,
       "clear": true
      }
     },
     "sigflint-B": {
      "status": "ok",
      "n": 2,
-     "medianNs": 1255,
-     "minNs": 1246,
-     "maxNs": 1264,
-     "rangePct": 1.4342629482071714,
+     "medianNs": 1316,
+     "minNs": 1256,
+     "maxNs": 1376,
+     "rangePct": 9.118541033434651,
      "values": [
-      1264,
-      1246
+      1256,
+      1376
      ],
      "vsSigflint": {
-      "timesFasterThanBaseline": 1.0561752988047808,
+      "timesFasterThanBaseline": 0.9441489361702128,
       "clear": false
      }
     }
    },
-   "aaGapPct": 5.617529880478088,
-   "bandPct": 11.235059760956176
+   "aaGapPct": 5.915492957746479,
+   "bandPct": 18.237082066869302
   }
  }
 }

@@ -1,0 +1,30 @@
+lock held 2026-12-01T17:32:05Z
+calibration done 2026-12-01T17:32:26Z
+C-r1-sigflint-A admitted (attempt 1) 2026-12-01T17:32:59Z
+C-r1-aws4fetch admitted (attempt 1) 2026-12-01T17:33:38Z
+C-r1-aws4 admitted (attempt 1) 2026-12-01T17:34:10Z
+C-r1-smithy admitted (attempt 1) 2026-12-01T17:34:42Z
+C-r1-aws-sig admitted (attempt 1) 2026-12-01T17:35:19Z
+C-r1-wdl admitted (attempt 1) 2026-12-01T17:36:09Z
+C-r1-minio admitted (attempt 1) 2026-12-01T17:36:41Z
+C-r1-s3mini admitted (attempt 1) 2026-12-01T17:37:13Z
+C-r1-tiny-oss admitted (attempt 1) 2026-12-01T17:37:50Z
+lock held 2026-12-01T17:38:36Z
+C-r1-lean-s3 admitted (attempt 2) 2026-12-01T17:39:07Z
+C-r1-s3-lite-client admitted (attempt 1) 2026-12-01T17:39:54Z
+C-r1-sigflint-B admitted (attempt 1) 2026-12-01T17:40:28Z
+part C round 1/2 done 2026-12-01T17:40:28Z
+C-r2-sigflint-B admitted (attempt 1) 2026-12-01T17:41:01Z
+C-r2-s3-lite-client admitted (attempt 1) 2026-12-01T17:41:48Z
+C-r2-lean-s3 admitted (attempt 1) 2026-12-01T17:42:19Z
+C-r2-tiny-oss admitted (attempt 1) 2026-12-01T17:42:56Z
+C-r2-s3mini admitted (attempt 1) 2026-12-01T17:43:28Z
+C-r2-minio admitted (attempt 1) 2026-12-01T17:44:00Z
+C-r2-wdl admitted (attempt 1) 2026-12-01T17:44:49Z
+C-r2-aws-sig admitted (attempt 1) 2026-12-01T17:45:25Z
+C-r2-smithy admitted (attempt 1) 2026-12-01T17:45:58Z
+C-r2-aws4 admitted (attempt 1) 2026-12-01T17:46:30Z
+C-r2-aws4fetch admitted (attempt 1) 2026-12-01T17:47:08Z
+C-r2-sigflint-A admitted (attempt 1) 2026-12-01T17:47:42Z
+part C round 2/2 done 2026-12-01T17:47:42Z
+part C finished 2026-12-01T17:47:42Z

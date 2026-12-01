@@ -75,39 +75,39 @@
  },
  "web": {
   "headers": {
-   "minifiedBytes": 5257,
-   "gzipBytes": 2605,
-   "brotliBytes": 2419
+   "minifiedBytes": 5235,
+   "gzipBytes": 2593,
+   "brotliBytes": 2404
   },
   "headers + presign": {
-   "minifiedBytes": 6800,
-   "gzipBytes": 3174,
-   "brotliBytes": 2891
+   "minifiedBytes": 6778,
+   "gzipBytes": 3159,
+   "brotliBytes": 2876
   },
   "SigV4a headers": {
-   "minifiedBytes": 6409,
-   "gzipBytes": 3057,
-   "brotliBytes": 2833
+   "minifiedBytes": 6387,
+   "gzipBytes": 3042,
+   "brotliBytes": 2821
   },
   "SigV4a presign": {
-   "minifiedBytes": 6433,
-   "gzipBytes": 3101,
-   "brotliBytes": 2837
+   "minifiedBytes": 6411,
+   "gzipBytes": 3087,
+   "brotliBytes": 2824
   },
   "chunked uploads": {
    "minifiedBytes": 2863,
-   "gzipBytes": 1484,
-   "brotliBytes": 1345
-  },
-  "event streams": {
-   "minifiedBytes": 2878,
-   "gzipBytes": 1506,
+   "gzipBytes": 1486,
    "brotliBytes": 1369
   },
+  "event streams": {
+   "minifiedBytes": 2856,
+   "gzipBytes": 1493,
+   "brotliBytes": 1352
+  },
   "everything": {
-   "minifiedBytes": 12197,
-   "gzipBytes": 5094,
-   "brotliBytes": 4630
+   "minifiedBytes": 12194,
+   "gzipBytes": 5087,
+   "brotliBytes": 4623
   }
  }
 }
