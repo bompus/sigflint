@@ -371,7 +371,7 @@ out.speed = (t) => {
       x0,
       plotW,
       top: y + 14,
-      lo: 1,
+      lo: 0.1,
       hi: 1000,
       unit: 'microseconds per signature (log scale)',
     });
@@ -834,7 +834,7 @@ const speedMore = (runtime) => (/** @type {Theme} */ t) => {
   const x0 = 190,
     plotW = 470,
     rowH = 22,
-    lo = 1,
+    lo = 0.1,
     hi = 1000;
   /** @param {number} v */
   const gx = (v) => x0 + (plotW * Math.log10(v / lo)) / Math.log10(hi / lo);
@@ -875,7 +875,7 @@ const speedMore = (runtime) => (/** @type {Theme} */ t) => {
     y += 18;
   }
   let grid = '';
-  for (let d = 0; d <= 3; d++) {
+  for (let d = -1; d <= 3; d++) {
     grid +=
       `<line x1="${gx(10 ** d)}" y1="${top - 12}" x2="${gx(10 ** d)}" y2="${y - 14}" stroke="${t.grid}"/>` +
       text(gx(10 ** d), y - 2, (10 ** d).toLocaleString('en-US'), {
