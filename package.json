@@ -83,7 +83,7 @@
     "oxfmt": "0.81.0",
     "oxlint": "1.96.0",
     "publint": "^0.3.25",
-    "tsrs": "7.1.0-beta.tsrs8",
+    "tsrs": "7.1.0-beta.tsrs9",
     "typescript": "7.1.0-beta"
   },
   "engines": {
