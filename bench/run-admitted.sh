@@ -92,7 +92,7 @@ for rt in "${RUNTIME_LIST[@]}"; do
   esac
 done
 # rtart <label>: the built file of a runtime label
-rtart() { case $1 in node*) echo node.js ;; *) echo bun.js ;; esac }
+rtart() { case $1 in node*) echo node.js ;; *) echo bun.js ;; esac; }
 # rtseq <round>: the runtime labels in this round's order
 rtseq() {
   if (($1 % 2 == 0)); then printf '%s\n' "${RUNTIME_LIST[@]}" | tac; else printf '%s\n' "${RUNTIME_LIST[@]}"; fi
@@ -164,7 +164,7 @@ emit() {
   fi
   printf '%s\n' "$text" | while IFS= read -r l; do case "$l" in
     \{*) echo "${l%\}},$tag,\"preBusyPct\":$PRE,\"postBusyPct\":$post,\"load1\":$LOAD,\"swapFreeDeltaKb\":$sd,\"unit\":\"$UNIT\"}" >>"$TMP" ;;
-    "") ;; *) case "$l" in *arn* | *eparsing* | *liminate*) ;; *) echo "{$et,\"status\":\"error\",\"msg\":\"$(printf '%s' "$l" | tr '\\"' "  " | cut -c1-120)\"}" >>"$TMP" ;; esac ;; esac done
+    "") ;; *) case "$l" in *arn* | *eparsing* | *liminate*) ;; *) echo "{$et,\"status\":\"error\",\"msg\":\"$(printf '%s' "$l" | tr '\\"' "  " | cut -c1-120)\"}" >>"$TMP" ;; esac ;; esac; done
 }
 # speedproc <arm> <runtime> <round> <cmd...>: gate, run, record (speed.mjs, speed-more.mjs print their own arm and runtime; failures get them from here)
 speedproc() {
@@ -266,7 +266,7 @@ run_unit() { # run_unit <round> <arm> : measures the unit under both runtimes in
         ;;
       esac
       ;;
-  esac done
+  esac; done
 }
 run_import_round() { # part D: one unit is a whole round; Hyperfine times REPS cold starts of each arm and of the control `none` (the harness without a library) for each runtime
   local round=$1 rt arm hf

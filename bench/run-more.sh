@@ -47,7 +47,7 @@ record() { # out arm runtime round; stdin = the process output
   post=$(busy)
   swap1=$(awk '/SwapFree/{print $2}' /proc/meminfo)
   while IFS= read -r l; do case "$l" in \{*) echo "${l%\}},\"round\":$round,\"preBusyPct\":$pre,\"postBusyPct\":$post,\"load1\":$load,\"swapFreeDeltaKb\":$((swap1 - swap0))}" >>"$out" ;;
-  *) case "$l" in *arn* | *eparsing* | *liminate* | "") ;; *) echo "{\"arm\":\"$arm\",\"runtime\":\"$rt\",\"round\":$round,\"status\":\"error\",\"msg\":\"$(printf '%s' "$l" | tr '\\"' "  " | cut -c1-120)\"}" >>"$out" ;; esac ;; esac done
+    *) case "$l" in *arn* | *eparsing* | *liminate* | "") ;; *) echo "{\"arm\":\"$arm\",\"runtime\":\"$rt\",\"round\":$round,\"status\":\"error\",\"msg\":\"$(printf '%s' "$l" | tr '\\"' "  " | cut -c1-120)\"}" >>"$out" ;; esac ;; esac; done
 }
 ((FROM == 1)) && {
   : >"$OUT_A"

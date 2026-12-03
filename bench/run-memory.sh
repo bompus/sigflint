@@ -132,7 +132,7 @@ for round in $(seq "$FROM" "$ROUNDS"); do
       LOAD=-1
       gate "\"round\":$round,\"kind\":\"cache\",\"armTag\":\"$arm\",\"rt\":\"$rt\"" && shortproc cache "$arm" "$rt" "$round" 1
       ;;
-    esac done
+    esac; done
     # import time: REPS fresh processes per arm, the control `none` included, interleaved
     IORDER=("none" "${ORDER[@]}")
     want import && for rep in $(seq 1 "$REPS"); do
