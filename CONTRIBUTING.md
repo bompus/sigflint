@@ -17,7 +17,7 @@ bun run check:package
 bun run check       # format, lint and all of the above (`bun fmt`, oxlint; `bun run format` fixes the format)
 ```
 
-`bun run check` also checks the Python and shell scripts with [ruff](https://docs.astral.sh/ruff/) 0.17.1, [ShellCheck](https://www.shellcheck.net/) 0.11.0 and [shfmt](https://github.com/mvdan/sh) 3.14.1, which are not packages in `bun.lock`: install those versions and put them on your `PATH`. CI installs the same versions.
+`bun run check` also checks the Python and shell scripts with [ruff](https://docs.astral.sh/ruff/) 0.17.1, [ShellCheck](https://www.shellcheck.net/) 0.11.0 and [shfmt](https://github.com/mvdan/sh) 3.15.0, which are not packages in `bun.lock`: install those versions and put them on your `PATH`. CI installs the same versions.
 
 `bench/` and `conformance/streams/` are not part of the published package and have their own `package.json` and `bun.lock`; `bun run types:bench` and `bun run types:streams` install them with `bun install --frozen-lockfile --cwd <folder>`. `bench/` depends on this repository as `link:..`, so it always measures the checkout it sits in.
 
