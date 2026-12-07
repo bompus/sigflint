@@ -5,7 +5,11 @@ updates:
     schedule:
       interval: monthly
   - package-ecosystem: bun
-    directory: /
+    # the root package and the two private packages with their own bun.lock: the benchmark comparison and the stream oracle
+    directories:
+      - /
+      - /bench
+      - /conformance/streams
     schedule:
       interval: monthly
     ignore:
