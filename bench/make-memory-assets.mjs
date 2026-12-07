@@ -110,20 +110,6 @@ const CHARTS = [
     title: 'Garbage-collection pause per 10,000 signatures',
     sub: 'Plain GET, stop-the-world time, lower is better',
   },
-  {
-    file: 'memory-rss',
-    metric: 'maxRss',
-    workload: '-',
-    title: 'Peak memory of the whole process',
-    sub: 'Peak RSS with only that library loaded, includes the runtime itself, lower is better',
-  },
-  {
-    file: 'memory-start',
-    metric: 'firstMs',
-    workload: '-',
-    title: 'Start-up: import and first signature',
-    sub: 'Fresh process, command time minus the same process without the library, lower is better',
-  },
 ];
 
 // Round tick positions: a step of 1, 2 or 5 times a power of ten in the unit shown on the axis (KiB and MiB for bytes).

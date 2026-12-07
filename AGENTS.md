@@ -8,9 +8,10 @@ in CONTRIBUTING.md; run `bun run check` before landing.
 The maintainer lands pull requests; contributors' commits keep their author
 (see CONTRIBUTING.md). When you land for the maintainer, open a pull request
 for the record, then fast-forward `main` to the branch head with
-`git push origin <branch>:main` and delete the branch. GitHub's merge buttons
-and any CLI or script merge are off limits, because they write the account's
-profile name into the public history.
+`git push origin <branch>:main` and delete the branch; a script that runs that
+fast-forward push is fine. GitHub's merge buttons and any command that merges
+through GitHub (`gh pr merge`, the merge API) are off limits, because they write
+the account's profile name into the public history.
 
 Commits you write on `main` carry `bompus <bompus@users.noreply.github.com>`
 as author and committer, set per commit with

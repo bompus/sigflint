@@ -5,6 +5,13 @@ Declared 2026-11-01, before the first measured process of this plan. The frozen 
 by `npm run build` with Bun 1.4.4) into an untracked `results/release-1.0.4/artifacts/` with a
 `SHA256SUMS`, and their hashes are in `results/release-1.0.4-artifacts.sha256`.
 
+> Note added 2026-12-07 (the plan below is unchanged). This protocol was written when `bench/` and the repository root
+> used npm's `package-lock.json`, and every mention of `package-lock.json` below means that file as it was in the 1.0.4
+> run (`git show 224a5c1:bench/package-lock.json`, or `v1.0.3:package-lock.json` for the root one). Since 2026-11-05 the
+> locks are `bun.lock` files ([lockfile-change-20261105.md](results/lockfile-change-20261105.md)), and
+> `check-freeze.mjs` still reads `bench/package-lock.json`, so a later run cannot pass the 1.0.4 freeze record's checks;
+> [protocol-node-26.14.0-bun-1.4.5.md](protocol-node-26.14.0-bun-1.4.5.md) records how the 2026-12-01 run replaced them.
+
 ## Two earlier plans were stopped
 
 A first plan (12 arms, 3 rounds, 99 units, 824 counted processes; commit `88737dd`) started on 2026-10-31

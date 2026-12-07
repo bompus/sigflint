@@ -1,7 +1,7 @@
-// Draws the README charts as static SVG (a dark and a light file for each) and writes the Markdown tables, all from the
-// files in results/. Usage: node make-assets.mjs  ->  ../docs/*.svg and ../docs/tables.md
+// Draws the README charts as static SVG (a dark and a light file for each) and fills the Markdown tables of
+// docs/benchmarks.md, all from the files in results/. Usage: node make-assets.mjs  ->  ../docs/*.svg and ../docs/benchmarks.md
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { compareLibraries, sortComparisonTables } from './comparison-order.mjs';
+import { compareLibraries } from './comparison-order.mjs';
 import { fillBenchmarksDoc } from './fill-benchmarks-doc.mjs';
 import { fillMoreTables } from './fill-more-tables.mjs';
 import {
@@ -980,7 +980,6 @@ for (const [id, draw] of Object.entries(out)) {
     writeFileSync(`${docs}${id}-${mode}.svg`, draw(t));
   }
 }
-writeFileSync(`${docs}tables.md`, sortComparisonTables(tables.join('\n\n') + '\n'));
 
 fillBenchmarksDoc(`${here}../docs/benchmarks.md`, tables, moreTable);
 fillMoreTables(`${here}../docs/benchmarks.md`, more);
@@ -989,5 +988,4 @@ console.log(
   Object.keys(out)
     .map((id) => `${id}-{dark,light}.svg`)
     .join(', '),
-  'and tables.md',
 );
