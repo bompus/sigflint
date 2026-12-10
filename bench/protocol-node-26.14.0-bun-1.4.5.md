@@ -13,7 +13,7 @@ Node 26.14.0 reuses HMAC contexts and caches digests (nodejs/node#67109), and Bu
 - **Runtimes:** Node v26.14.0 and Bun 1.4.5 (`1.4.5+a7733435c`), both from `PATH` and recorded in every raw row. Hyperfine 2.0.0, Tinybench 6.2.2.
 - **Libraries:** `bench/package.json` (sha256 `4cbd3601…`) and `bench/bun.lock` (sha256 `565dc9f1…`) at commit `e74bea1` of this repository; `@smithy/signature-v4` is 5.7.5, as in the 1.0.4 run.
 - **Parts and rounds:** parts A (S3 header speed), B (other services and presigned URLs), C (memory) and D (import and first signature), two rounds each, then rounds 3 to 5 for parts C and D only, because the analyzers left comparisons in them unsettled after round 2 (`results/node-26.14.0-bun-1.4.5-extension-decisions.json`). Parts A and B settled after two rounds and were not extended. `WINDOW_S=0.5`, `WARMUP_MS=200`, `REPS=5`.
-- **Size:** `bench/sizes.mjs` and `bench/tiers.mjs` were run again with Bun 1.4.5's bundler. The library sizes did not change. The minified size of the WebCrypto entry did, because `src/web.js` already differs from the 1.0.5 release (see `CHANGELOG.md`, Unreleased), not because of the Bun version.
+- **Size:** `bench/sizes.mjs` and `bench/tiers.mjs` were run again with Bun 1.4.5's bundler. The library sizes did not change. The minified size of the WebCrypto entry did, because `src/web.js` already differs from the 1.0.5 release (see `CHANGELOG.md`, 1.0.6), not because of the Bun version.
 
 ## Host, admission and the lock
 

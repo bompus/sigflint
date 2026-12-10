@@ -40,7 +40,7 @@ A change to the signing code must keep every case passing. A bug fix needs a cas
 
 sigflint signs requests for every AWS service with SigV4, as headers or presigned URLs, plus SigV4a, chunked uploads and event streams. Anything else is not in 1.0; an issue describing the use case is the place to start.
 
-The package has no dependencies and uses only what the runtime provides. A change that adds a dependency, or that makes any workload slower, needs a measurement (`bench/`) that shows why it is worth it. Each signer stays in its own module and export, with no work at import time, so a bundle holds only what it imports.
+The package has no dependencies and uses only what the runtime provides. A change that adds a dependency, or that makes any workload slower, needs a measurement (`bench/`) that shows why it is worth it. Each signer stays in its own module and export, with no side effects at import time (shared top-level helpers in the WebCrypto entry are marked `/* @__PURE__ */`), so a bundle holds only what it imports.
 
 ## Releases
 

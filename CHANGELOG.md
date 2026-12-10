@@ -1,9 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.0.6 - 2026-12-10
 
-- Speed, memory and import were measured again for all twelve comparison arms on Node 26.14.0 and Bun 1.4.5 (the 1.0.4 figures were on Node 26.13.0 and Bun 1.4.4), and the charts, tables and README figures were regenerated. The Node and Bun builds are the same bytes. sigflint's speed barely moved (an S3 GET takes 1.00 µs on Node, 0.99 before, and 0.65 µs on Bun, as before; some other libraries moved more, for example the median time per signature of `@wdl-dev/aws-sigv4` on Bun fell by 17% to 23% on the four S3 header workloads, and by 8% and 0.5% on its API Gateway and SQS ones). Memory and import did: sigflint's peak memory fell from 111.8 to 82.9 MiB on Node and rose from 73.8 to 81.5 MiB on Bun, so Bun is no longer clearly below Node (the ranges overlap); import plus first signature fell from 2.12 to 1.35 ms on Node and rose from 1.43 to 1.80 ms on Bun. `bench/results/node-26.14.0-bun-1.4.5-node-bun.md` pairs every row.
 - The WebCrypto entry no longer builds a 64-character constant when it is imported, so a bundle that imports only `getAuthHeaders` is 22 bytes smaller again: 5,235 bytes minified, as in 1.0.4 (1.0.5 was 5,257).
+- Speed, memory and import were measured again for all twelve comparison arms on Node 26.14.0 and Bun 1.4.5 (the 1.0.4 figures were on Node 26.13.0 and Bun 1.4.4), and the charts, tables and README figures were regenerated. Each runtime's build is byte-identical to its 1.0.4 build. sigflint's speed barely moved (an S3 GET takes 1.00 µs on Node, 0.99 before, and 0.65 µs on Bun, as before; some other libraries moved more, for example the median time per signature of `@wdl-dev/aws-sigv4` on Bun fell by 17% to 23% on the four S3 header workloads, and by 8% and 0.5% on its API Gateway and SQS ones). Memory and import did: sigflint's peak memory fell from 111.8 to 82.9 MiB on Node and rose from 73.8 to 81.5 MiB on Bun, so Bun is no longer clearly below Node (the ranges overlap); import plus first signature fell from 2.12 to 1.35 ms on Node and rose from 1.43 to 1.80 ms on Bun. `bench/results/node-26.14.0-bun-1.4.5-node-bun.md` pairs every row.
 
 ## 1.0.5 - 2026-11-06
 
