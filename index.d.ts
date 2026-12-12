@@ -1,9 +1,6 @@
-import type { SignRequest, Credentials, AuthHeaders } from './types/base.js';
+import type { SignRequest, SignRequestV4a, Credentials, AuthHeaders } from './types/base.js';
 
-export type { SignRequest, Credentials, AuthHeaders };
-
-/** A SigV4a request: a SignRequest whose `regionSet` is required, for example 'us-east-1,us-west-2' or '*'. */
-export type SignRequestV4a = SignRequest & { regionSet: string };
+export type { SignRequest, SignRequestV4a, Credentials, AuthHeaders };
 
 /** A value that is a promise on Cloudflare Workers and in browsers (WebCrypto has only promises) and the value itself on Node.js, Bun and Deno. Always `await` it. */
 export type MaybePromise<T> = T | Promise<T>;

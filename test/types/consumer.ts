@@ -10,6 +10,8 @@ import {
 import {
   getAuthHeaders as getAuthHeadersWeb,
   presign as presignWeb,
+  getAuthHeadersV4a as getAuthHeadersV4aWeb,
+  presignV4a as presignV4aWeb,
   chunkSigner as chunkSignerWeb,
 } from 'sigflint/web';
 
@@ -70,19 +72,53 @@ const request = {
   expires: 60,
 };
 const link: string = await presign(request, credentials);
-const multi: Record<string, string> = await getAuthHeadersV4a(
-  { ...request, regionSet: '*' },
+const allRegions = { ...request, regionSet: '*' };
+const twoRegions = { ...request, regionSet: 'us-east-1,us-west-2' };
+const multi: Record<string, string> = await getAuthHeadersV4a(allRegions, credentials);
+const multiLink: string = await presignV4a(twoRegions, credentials);
+const multiWeb: Promise<Record<string, string>> = getAuthHeadersV4aWeb(allRegions, credentials);
+const multiLinkWeb: Promise<string> = presignV4aWeb(twoRegions, credentials);
+void [multi, multiLink, multiWeb, multiLinkWeb];
+// @ts-expect-error SigV4a headers require a region set
+void getAuthHeadersV4a(request, credentials);
+// @ts-expect-error SigV4a presigning requires a region set
+void presignV4a(request, credentials);
+// @ts-expect-error WebCrypto SigV4a headers require a region set
+void getAuthHeadersV4aWeb(request, credentials);
+// @ts-expect-error WebCrypto SigV4a presigning requires a region set
+void presignV4aWeb(request, credentials);
+
+const uploadHeaders = await getAuthHeaders(
+  {
+    method: 'PUT',
+    url: new URL('https://bucket.s3.us-east-1.amazonaws.com/key'),
+    region: 'us-east-1',
+    signHeaders: {
+      'content-encoding': 'aws-chunked',
+      'x-amz-content-sha256': 'STREAMING-AWS4-HMAC-SHA256-PAYLOAD-TRAILER',
+      'x-amz-decoded-content-length': '3',
+      'x-amz-trailer': 'x-amz-checksum-crc32c',
+    },
+  },
   credentials,
 );
-const multiLink: string = await presignV4a(
-  { ...request, regionSet: 'us-east-1,us-west-2' },
-  credentials,
-);
-const chunks = chunkSigner(multi, credentials);
+const chunks = chunkSigner(uploadHeaders, credentials);
 const frame: Uint8Array = await chunks.chunk(new Uint8Array(3));
-const last: Uint8Array = await chunks.end({ 'x-amz-checksum-crc32c': 'sOO8/Q==' });
-const event: Uint8Array = await eventSigner(multi, credentials).sign(new Uint8Array(3), Date.now());
-void [link, multiLink, frame, last, event];
+const last: Uint8Array = await chunks.end({ 'x-amz-checksum-crc32c': 'YGSjeg==' });
+const eventHeaders = await getAuthHeaders(
+  {
+    method: 'POST',
+    url: new URL('https://transcribestreaming.us-east-1.amazonaws.com/stream-transcription'),
+    service: 'transcribe',
+    region: 'us-east-1',
+  },
+  credentials,
+);
+const event: Uint8Array = await eventSigner(eventHeaders, credentials).sign(
+  new Uint8Array(3),
+  Date.now(),
+);
+void [link, frame, last, event];
 // @ts-expect-error the service must be a string
 void presign({ ...request, service: 1 }, credentials);
 // @ts-expect-error the trailers are a record of strings
@@ -90,7 +126,7 @@ void chunks.end({ 'x-amz-checksum-crc32c': 1 });
 
 // the WebCrypto entry: presigned URLs are promises, and so are the chunk signer's methods
 const pendingLink: Promise<string> = presignWeb(request, credentials);
-const pendingFrame: Promise<Uint8Array> = chunkSignerWeb(multi, credentials).chunk(
+const pendingFrame: Promise<Uint8Array> = chunkSignerWeb(uploadHeaders, credentials).chunk(
   new Uint8Array(3),
 );
 void [pendingLink, pendingFrame];

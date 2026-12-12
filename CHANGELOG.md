@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The TypeScript declarations for `getAuthHeadersV4a` and `presignV4a` from `sigflint/web` now require `regionSet`, matching `sigflint` and the runtime checks.
+
 ## 1.0.6 - 2026-12-10
 
 - The WebCrypto entry no longer builds a 64-character constant when it is imported, so a bundle that imports only `getAuthHeaders` is 22 bytes smaller again: 5,235 bytes minified, as in 1.0.4 (1.0.5 was 5,257).

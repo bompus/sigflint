@@ -318,6 +318,8 @@ export function amzDatetime(now) {
  * @property {string} [regionSet] - SigV4a: the regions the signature is valid for, 'us-east-1,us-west-2' or '*'
  */
 
+/** @typedef {SignRequest & { regionSet: string }} SignRequestV4a A SigV4a request requires a region set, for example 'us-east-1,us-west-2' or '*'. */
+
 /**
  * @typedef {Object} Credentials
  * @property {string} accessKeyId

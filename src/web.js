@@ -205,7 +205,7 @@ export async function getAuthHeaders(request, credentials) {
 
 /**
  * SigV4a: the same, signed with ECDSA for the regions in `request.regionSet` ('us-east-1,us-west-2' or '*').
- * @param {import('./base.js').SignRequest} request
+ * @param {import('./base.js').SignRequestV4a} request
  * @param {import('./base.js').Credentials} credentials
  * @returns {Promise<import('./base.js').AuthHeaders>}
  */
@@ -246,7 +246,7 @@ export async function presign(request, credentials) {
 
 /**
  * SigV4a presigned URL for the regions in `request.regionSet`.
- * @param {import('./base.js').SignRequest} request
+ * @param {import('./base.js').SignRequestV4a} request
  * @param {import('./base.js').Credentials} credentials
  * @returns {Promise<string>}
  */
