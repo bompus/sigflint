@@ -13,9 +13,11 @@ bun run build       # dist/node.js and dist/bun.js, the one-file builds Node and
 bun run types       # emits the .d.ts files, then type-checks src/, test/ and conformance/ (not conformance/streams/) and the consumer type test
 bun run types:streams  # installs conformance/streams/'s dependencies, then type-checks it
 bun run types:bench    # installs bench/'s dependencies, then type-checks it
-bun run check:package
+bun run check:package  # builds declarations and bundles, then checks the package
 bun run check       # format, lint and all of the above (`bun fmt`, oxlint; `bun run format` fixes the format)
 ```
+
+`bun run check` reuses the declarations emitted by `lint` during `check:style` and the bundles built before `test`. Its internal steps `types:check` and `check:artifacts` expect those outputs. For standalone checks, use `bun run types` and `bun run check:package`. The package check disables lifecycle scripts for `attw` so its internal `npm pack` checks the existing files. Ordinary packing still runs `prepack`.
 
 `bun run check` also checks the Python and shell scripts with [ruff](https://docs.astral.sh/ruff/) 0.17.1, [ShellCheck](https://www.shellcheck.net/) 0.11.0 and [shfmt](https://github.com/mvdan/sh) 3.15.0, which are not packages in `bun.lock`: install those versions and put them on your `PATH`. CI installs the same versions.
 
