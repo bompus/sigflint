@@ -3,7 +3,7 @@
 import { CREDS } from './adapters.mjs';
 import { createHash } from 'node:crypto';
 import { tinyIgnored } from './adapters-clients.mjs';
-/** @typedef {import('./adapters-more.mjs').MCase & { canonical: string }} PresignCase */
+/** @typedef {import('./request-more.mjs').MCase & { canonical: string }} PresignCase */
 const source = (/** @type {string} */ path) =>
   new URL(`node_modules/${path}`, import.meta.url).href;
 /** @param {PresignCase} c */

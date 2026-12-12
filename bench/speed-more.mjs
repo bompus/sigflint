@@ -2,7 +2,7 @@
 // Each workload: validate the signature against botocore with a frozen clock (outside the timed region), warm up, then time ~50 ms batches with the real clock.
 import { readFileSync } from 'node:fs';
 import { timeOperation } from './timing.mjs';
-/** @typedef {import('./adapters-more.mjs').MCase} MCase */
+/** @typedef {import('./request-more.mjs').MCase} MCase */
 const [candidate, secsArg = '1'] = process.argv.slice(2);
 const secs = Number(secsArg);
 const arm = process.env.ARM ?? candidate;

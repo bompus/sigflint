@@ -1,51 +1,18 @@
-// node compat-others.mjs : how many of the any-service header cases and presigned-URL cases each library signs the same as botocore.
-// Each library is called through its normal public API with natural inputs (the URL, method, headers, body, dates, service, region). A throw is counted as
-// "cannot express"; a different signature as "differs". Run from this directory (node_modules is a link to the benchmark install).
+// Timed adapters use the current clock and reuse clients across calls.
 import { createRequire } from 'node:module';
+import {
+  CREDS,
+  creds,
+  hdrs,
+  sigFromUrl,
+  withExpires,
+  smithyFor,
+  smithyReq,
+} from './request-more.mjs';
+/** @typedef {import('./request-more.mjs').MCase} MCase */
+/** @typedef {import('./request-more.mjs').Signer} Signer */
 const require = createRequire(import.meta.url);
-const CREDS = {
-  accessKeyId: 'AKIAIOSFODNN7EXAMPLE',
-  secretAccessKey: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY',
-};
-/**
- * A case of test/corpus-general.json (header signing) or test/corpus-presign.json (presigned URLs).
- * @typedef {object} MCase
- * @property {string} id
- * @property {string} service
- * @property {string} region
- * @property {string} method
- * @property {string} href
- * @property {Record<string, string>} headers
- * @property {string | null} [body]
- * @property {boolean} [unsigned]
- * @property {string | null} [token]
- * @property {string} stamp
- * @property {number} [expires]
- * @property {string} [kind]
- * @property {string} [mode]
- * @property {string} sig
- * @property {URL} [url] the parsed href, cached by speed-more.mjs
- */
-/** @typedef {(c: MCase) => string | null | Promise<string | null>} Signer returns the signature, or throws when the library cannot express the case */
-/** @param {MCase} c */
-const creds = (c) => (c.token ? { ...CREDS, sessionToken: c.token } : CREDS);
-/** @param {MCase} c */
-const hdrs = (c) => ({
-  ...c.headers,
-  ...(c.unsigned ? { 'x-amz-content-sha256': 'UNSIGNED-PAYLOAD' } : {}),
-});
 const amz = () => new Date().toISOString().replace(/[-:]|\.\d{3}/g, '');
-/** @param {string} u */
-const sigFromUrl = (u) => new URL(u, 'https://x').searchParams.get('X-Amz-Signature');
-/**
- * @param {string} href
- * @param {number | undefined} n
- */
-const withExpires = (href, n) => {
-  const u = new URL(href);
-  u.searchParams.set('X-Amz-Expires', String(n));
-  return u;
-};
 
 const fetchClients = new Map();
 /** @param {MCase} c */
@@ -58,58 +25,9 @@ const fetchClient = (c) => {
 };
 const aws4 = (await import('aws4')).default;
 const { AwsClient } = await import('aws4fetch');
-const { SignatureV4 } = await import('@smithy/signature-v4');
-const { HttpRequest } = await import('@smithy/protocol-http');
-const { Hash } = await import('@smithy/hash-node');
 const { signedHeaders, signedQuery } = await import('aws-sig');
 const { signAwsRequest } = await import('@wdl-dev/aws-sigv4');
 const minio = require('minio/dist/main/signing.js');
-
-const smithyCache = new Map();
-/** @param {MCase} c */
-const smithyFor = (c) => {
-  const k = `${c.service}|${c.region}|${c.token ?? ''}`;
-  if (!smithyCache.has(k)) {
-    smithyCache.set(
-      k,
-      new SignatureV4({
-        credentials: creds(c),
-        region: c.region,
-        service: c.service,
-        sha256: Hash.bind(null, 'sha256'),
-        applyChecksum: c.service === 's3',
-        uriEscapePath: c.service !== 's3',
-      }),
-    );
-  }
-  return smithyCache.get(k);
-};
-/**
- * @param {MCase} c
- * @param {URL} u
- * @param {{ headers?: Record<string, string> }} [extra]
- */
-const smithyReq = (c, u, extra = {}) => {
-  /** @type {Record<string, string | string[]>} */
-  const query = {};
-  for (const [k, v] of u.searchParams) {
-    query[k] =
-      k in query
-        ? /** @type {string[]} */ ([]).concat(/** @type {string | string[]} */ (query[k]), v)
-        : v;
-  }
-  return new HttpRequest({
-    method: c.method,
-    protocol: u.protocol,
-    hostname: u.hostname,
-    port: u.port ? Number(u.port) : undefined,
-    path: u.pathname,
-    query,
-    headers: { host: u.host, ...hdrs(c) },
-    body: c.body ?? undefined,
-    ...extra,
-  });
-};
 
 // header signing: returns the 64-hex signature
 /** @type {Record<string, Signer>} */
@@ -206,19 +124,18 @@ const header = {
 const presign = {
   aws4(c) {
     const u = withExpires(c.href, c.expires);
-    const o = (() =>
-      aws4.sign(
-        {
-          host: u.host,
-          path: u.pathname + u.search,
-          method: c.method,
-          headers: hdrs(c),
-          service: c.service,
-          region: c.region,
-          signQuery: true,
-        },
-        creds(c),
-      ))();
+    const o = aws4.sign(
+      {
+        host: u.host,
+        path: u.pathname + u.search,
+        method: c.method,
+        headers: hdrs(c),
+        service: c.service,
+        region: c.region,
+        signQuery: true,
+      },
+      creds(c),
+    );
     return sigFromUrl(o.path);
   },
   async aws4fetch(c) {
@@ -249,17 +166,16 @@ const presign = {
     return r.query['X-Amz-Signature'];
   },
   'aws-sig'(c) {
-    const s = (() =>
-      signedQuery(
-        {
-          method: c.method,
-          url: withExpires(c.href, c.expires).href,
-          region: c.region,
-          service: c.service,
-          headers: hdrs(c),
-        },
-        { ...creds(c), region: c.region, service: c.service },
-      ))();
+    const s = signedQuery(
+      {
+        method: c.method,
+        url: withExpires(c.href, c.expires).href,
+        region: c.region,
+        service: c.service,
+        headers: hdrs(c),
+      },
+      { ...creds(c), region: c.region, service: c.service },
+    );
     return sigFromUrl(s.url);
   },
   wdl() {
