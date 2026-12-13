@@ -60,28 +60,21 @@ const cellOf = (rt, w) => {
   // measured in at least two rounds nothing is called clear
   cell.bandPct = Math.max(3, 2 * Math.max(A?.rangePct ?? 0, B?.rangePct ?? 0, cell.aaGapPct ?? 0));
   const controlsOk = A?.status === 'ok' && B?.status === 'ok' && A.n >= 2 && B.n >= 2;
-  const ref = cell.arms['sigflint-A'];
   for (const [arm, s] of Object.entries(cell.arms)) {
-    if (s.status !== 'ok') {
+    if (s.status !== 'ok' || A?.status !== 'ok' || arm === 'sigflint-A') {
       continue;
     }
-    for (const [name, base] of /** @type {[string, any][]} */ ([['vsSigflint', ref]])) {
-      if (base?.status !== 'ok' || arm === 'sigflint-A') {
-        continue;
-      }
-      const overlap = !(s.maxNs < base.minNs || s.minNs > base.maxNs);
-      s[name] = {
-        timesFasterThanBaseline: base.medianNs / s.medianNs,
-        // fewer than two processes behind the arm or the baseline never support a clear verdict (protocol-release-1.0.4.md)
-        clear:
-          // a gap within twice the band stays unsettled (protocol-rerun-3.md), as in analyze-more.mjs and analyze-memory.mjs
-          Math.abs((100 * (s.medianNs - base.medianNs)) / base.medianNs) > 2 * cell.bandPct &&
-          !overlap &&
-          s.n >= 2 &&
-          base.n >= 2 &&
-          controlsOk,
-      };
-    }
+    const overlap = !(s.maxNs < A.minNs || s.minNs > A.maxNs);
+    s.vsSigflint = {
+      timesFasterThanBaseline: A.medianNs / s.medianNs,
+      // A clear verdict needs two rounds for both controls and the arm (protocol-release-1.0.4.md)
+      // and a gap beyond twice the band (protocol-rerun-3.md).
+      clear:
+        Math.abs((100 * (s.medianNs - A.medianNs)) / A.medianNs) > 2 * cell.bandPct &&
+        !overlap &&
+        s.n >= 2 &&
+        controlsOk,
+    };
   }
   return cell;
 };
