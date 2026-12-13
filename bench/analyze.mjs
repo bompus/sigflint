@@ -54,12 +54,14 @@ const cellOf = (rt, w) => {
   }
   const A = cell.arms['sigflint-A'],
     B = cell.arms['sigflint-B'];
-  cell.aaGapPct =
-    A && B ? (100 * Math.abs(A.medianNs - B.medianNs)) / Math.min(A.medianNs, B.medianNs) : null;
+  const bothOk = A?.status === 'ok' && B?.status === 'ok';
+  cell.aaGapPct = bothOk
+    ? (100 * Math.abs(A.medianNs - B.medianNs)) / Math.min(A.medianNs, B.medianNs)
+    : null;
   // the band is twice the larger of the controls' run-to-run range and their median gap (as in analyze-more.mjs); without both controls
   // measured in at least two rounds nothing is called clear
   cell.bandPct = Math.max(3, 2 * Math.max(A?.rangePct ?? 0, B?.rangePct ?? 0, cell.aaGapPct ?? 0));
-  const controlsOk = A?.status === 'ok' && B?.status === 'ok' && A.n >= 2 && B.n >= 2;
+  const controlsOk = bothOk && A.n >= 2 && B.n >= 2;
   for (const [arm, s] of Object.entries(cell.arms)) {
     if (s.status !== 'ok' || A?.status !== 'ok' || arm === 'sigflint-A') {
       continue;
@@ -85,10 +87,21 @@ for (const rt of runtimes) {
 }
 writeFileSync(new URL('results/speed-summary.json', import.meta.url), JSON.stringify(out, null, 1));
 for (const [k, c] of Object.entries(out.cells)) {
-  console.log(`\n== ${k}   band ${c.bandPct.toFixed(1)}%   A/A gap ${c.aaGapPct?.toFixed(1)}%`);
+  const gap = c.aaGapPct === null ? 'n/a' : `${c.aaGapPct.toFixed(1)}%`;
+  console.log(`\n== ${k}   band ${c.bandPct.toFixed(1)}%   A/A gap ${gap}`);
+  const baseline = c.arms['sigflint-A'];
   for (const [arm, s] of Object.entries(c.arms)) {
+    const label = `  ${arm.padEnd(12)} `;
+    if (s.status !== 'ok') {
+      console.log(label + s.status);
+      continue;
+    }
+    const comparison =
+      baseline?.status === 'ok'
+        ? `this arm takes ${(s.medianNs / baseline.medianNs).toFixed(2)}x the time of ours-new`
+        : 'n/a';
     console.log(
-      `  ${arm.padEnd(12)} ${s.status === 'ok' ? `${(s.medianNs / 1000).toFixed(2).padStart(9)} us/op  range ${s.rangePct.toFixed(1)}%  n=${s.n}   this arm takes ${(s.medianNs / c.arms['sigflint-A'].medianNs).toFixed(2)}x the time of ours-new` : s.status}`,
+      `${label}${(s.medianNs / 1000).toFixed(2).padStart(9)} us/op  range ${s.rangePct.toFixed(1)}%  n=${s.n}   ${comparison}`,
     );
   }
 }

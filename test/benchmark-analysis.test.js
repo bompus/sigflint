@@ -1,7 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -106,3 +114,49 @@ test('admission reports accept native and combined receipts without losing zero'
     rmSync(dir, { recursive: true });
   }
 });
+
+/** @param {object[]} samples */
+function analyzeSpeed(samples) {
+  const dir = mkdtempSync(join(tmpdir(), 'sigflint-speed-'));
+  try {
+    const script = join(dir, 'analyze.mjs');
+    copyFileSync(new URL('bench/analyze.mjs', root), script);
+    mkdirSync(join(dir, 'results'));
+    const rows = samples.map((sample) =>
+      JSON.stringify({ runtime: 'node', workload: 'bench-download', ...sample }),
+    );
+    writeFileSync(join(dir, 'results/speed-raw.jsonl'), rows.join('\n'));
+    const table = execFileSync(process.execPath, [script], { encoding: 'utf8' });
+    const summary = JSON.parse(readFileSync(join(dir, 'results/speed-summary.json'), 'utf8'));
+    return { cell: summary.cells['node|bench-download'], table };
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
+}
+
+test('a rejected second control leaves the band based on the first control alone', { skip }, () => {
+  const { cell, table } = analyzeSpeed([
+    { arm: 'sigflint-A', status: 'ok', nsPerOp: 90 },
+    { arm: 'sigflint-A', status: 'ok', nsPerOp: 110 },
+    { arm: 'sigflint-B', status: 'rejected-load' },
+    { arm: 'other', status: 'ok', nsPerOp: 300 },
+    { arm: 'other', status: 'ok', nsPerOp: 300 },
+  ]);
+  assert.equal(cell.bandPct, 40);
+  assert.equal(cell.aaGapPct, null);
+  assert.equal(cell.arms.other.vsSigflint.clear, false);
+  assert.match(table, /band 40\.0% +A\/A gap n\/a/);
+});
+
+for (const baseline of ['missing', 'error']) {
+  test(`${baseline} baseline leaves timings available without a ratio`, { skip }, () => {
+    const { cell, table } = analyzeSpeed([
+      ...(baseline === 'missing' ? [] : [{ arm: 'sigflint-A', status: 'error' }]),
+      { arm: 'sigflint-B', status: 'ok', nsPerOp: 1000 },
+    ]);
+    assert.equal(cell.bandPct, 3);
+    assert.equal(cell.arms['sigflint-B'].vsSigflint, undefined);
+    assert.match(table, /sigflint-B +1\.00 us\/op .*n\/a/);
+    assert.doesNotMatch(table, /NaN|undefined/);
+  });
+}
