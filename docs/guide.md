@@ -29,7 +29,17 @@ const link = await presign(
 );
 ```
 
-`expires` is the lifetime in seconds (default 3600). Only the host and `signHeaders` are signed. S3 links use `UNSIGNED-PAYLOAD`; other services sign the body hash. The URL's own query parameters are kept.
+`expires` is the lifetime in seconds (default 3600). The signed headers are `host` and any headers you list in `signHeaders`. The URL's own query parameters are kept. For services other than S3, sigflint signs the body hash by default.
+
+S3 presigned URLs always use `UNSIGNED-PAYLOAD`. To avoid computing a hash that S3 presigning discards, omit `body` from the request you pass to `presign` or `presignV4a`. If the request already includes a string body, set `unsignedPayload: true` to skip hashing it. Either way, send the body with the upload.
+
+```js
+const uploadUrl = await presign(
+  { method: 'PUT', url: new URL('https://my-bucket.s3.us-east-1.amazonaws.com/notes.txt'), region: 'us-east-1' },
+  credentials,
+);
+await fetch(uploadUrl, { method: 'PUT', body: 'Hello from sigflint!' });
+```
 
 ### SigV4a (multi-region)
 
