@@ -1,5 +1,5 @@
 // <node|bun|deno> run.mjs : signs one S3 GET with every library in this runtime; one JSON line per library.
-import { EXPECTED, IDS } from './common.mjs';
+import { IDS, signatureResult } from './common.mjs';
 const runtime =
   typeof Bun !== 'undefined'
     ? `bun ${Bun.version}`
@@ -10,16 +10,8 @@ for (const id of IDS) {
   let mod;
   try {
     mod = await import(`./libs/${id}.mjs`);
-    const sig = await mod.sign();
-    const matches = sig === (mod.expected ?? EXPECTED);
-    console.log(
-      JSON.stringify({
-        runtime,
-        lib: id,
-        status: matches ? 'ok' : 'wrong',
-        ...(matches ? {} : { detail: sig }),
-      }),
-    );
+    const result = signatureResult(await mod.sign(), mod.expected);
+    console.log(JSON.stringify({ runtime, lib: id, ...result }));
   } catch (e) {
     console.log(
       JSON.stringify({

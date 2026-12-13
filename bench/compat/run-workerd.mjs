@@ -20,7 +20,7 @@ for (const flag of process.argv[2] ? [process.argv[2]] : ['nodejs_compat', 'no-f
     );
     writeFileSync(
       `${dir}/index.mjs`,
-      `import * as probe from '../../libs/${id}.mjs';\nimport { EXPECTED } from '../../common.mjs';\nexport default { async fetch() { try { const s = await probe.sign(); return Response.json({ status: s === (probe.expected ?? EXPECTED) ? 'ok' : 'wrong', detail: s === (probe.expected ?? EXPECTED) ? undefined : s }); } catch (e) { return Response.json({ status: 'error', detail: String(e && e.message || e).slice(0, 160) }); } } };\n`,
+      `import * as probe from '../../libs/${id}.mjs';\nimport { signatureResult } from '../../common.mjs';\nexport default { async fetch() { try { return Response.json(signatureResult(await probe.sign(), probe.expected)); } catch (e) { return Response.json({ status: 'error', detail: String(e && e.message || e).slice(0, 160) }); } } };\n`,
     );
     const p = port++;
     /** @type {string[]} */
