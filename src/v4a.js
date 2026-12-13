@@ -61,7 +61,7 @@ export function scalarFrom(k) {
 }
 
 /** The SigV4a private key: the P-256 scalar derived from the secret key by the counter-mode HMAC construction in the AWS documentation (32 bytes, big-endian).
- * @param {AsymmetricPrimitives['hmac']} hmac
+ * @param {import('./base.js').Primitives['hmac']} hmac
  * @param {string} accessKeyId
  * @param {string} secretAccessKey
  */
@@ -75,51 +75,8 @@ export function deriveP256(hmac, accessKeyId, secretAccessKey) {
   throw new Error('no SigV4a key for these credentials');
 }
 
-/** @type {WeakMap<AsymmetricPrimitives['ecdsa'], (credentials: import('./base.js').Credentials, text: string) => string>} */
-const signers = /* @__PURE__ */ new WeakMap(); // ecdsa -> its signer, so the header and presign functions of one entry share one key cache
-
-/** A signer from the string to sign to a hex DER ECDSA signature, with a cache of the keys built from credentials. Asking again for the same `ecdsa` returns the same signer.
- * @param {AsymmetricPrimitives['hmac']} hmac
- * @param {AsymmetricPrimitives['ecdsa']} ecdsa
- */
-export function createAsymmetric(hmac, ecdsa) {
-  let sign = signers.get(ecdsa);
-  if (sign === undefined) {
-    signers.set(ecdsa, (sign = signerFor(hmac, ecdsa)));
-  }
-  return sign;
-}
-
 /**
- * @param {AsymmetricPrimitives['hmac']} hmac
- * @param {AsymmetricPrimitives['ecdsa']} ecdsa
- */
-function signerFor(hmac, ecdsa) {
-  /** @type {Map<string, unknown>} */
-  const keys = new Map();
-  /**
-   * @param {import('./base.js').Credentials} credentials
-   * @param {string} text
-   */
-  return function sign(credentials, text) {
-    const id = `${credentials.accessKeyId}/${credentials.secretAccessKey}`;
-    let key = keys.get(id);
-    if (key === undefined) {
-      key = ecdsa.key(deriveP256(hmac, credentials.accessKeyId, credentials.secretAccessKey));
-      if (keys.size >= 1000) {
-        keys.delete(/** @type {string} */ (keys.keys().next().value));
-      }
-      keys.set(id, key);
-    }
-    return ecdsa.sign(key, text);
-  };
-}
-
-/**
- * @typedef {Object} AsymmetricPrimitives
- * @property {(data: string | Uint8Array) => string} hexHash - SHA-256 as lowercase hex
- * @property {(key: string | Uint8Array, data: string) => Uint8Array} hmac - HMAC-SHA-256 as bytes
- * @property {{ key: (scalar: Uint8Array) => unknown, sign: (key: any, text: string) => string }} ecdsa - the entry's ECDSA P-256 primitive; built here rather than in the entry so a bundle without SigV4a does not carry it
+ * @typedef {Pick<import('./base.js').Primitives, 'hexHash' | 'hmac'> & { ecdsa: typeof import('./ecdsa-node.js').ecdsa }} AsymmetricPrimitives
  */
 
 /**
@@ -128,7 +85,6 @@ function signerFor(hmac, ecdsa) {
  * @returns {(request: import('./base.js').SignRequest, credentials: import('./base.js').Credentials) => import('./base.js').AuthHeaders}
  */
 export function createSignerV4a({ hexHash, hmac, ecdsa }) {
-  const sign = createAsymmetric(hmac, ecdsa);
   return function getAuthHeadersV4a(request, credentials) {
     const prepared = prepare(
       withRegionSet(request),
@@ -139,7 +95,7 @@ export function createSignerV4a({ hexHash, hmac, ecdsa }) {
     return authorize(
       prepared,
       credentials.accessKeyId,
-      sign(credentials, stringToSign(prepared, hexHash(prepared.canonicalRequest))),
+      ecdsa(credentials, stringToSign(prepared, hexHash(prepared.canonicalRequest)), hmac),
     );
   };
 }
@@ -149,7 +105,6 @@ export function createSignerV4a({ hexHash, hmac, ecdsa }) {
  * @returns {(request: import('./base.js').SignRequest, credentials: import('./base.js').Credentials) => string}
  */
 export function createPresignerV4a({ hexHash, hmac, ecdsa }) {
-  const sign = createAsymmetric(hmac, ecdsa);
   return function presignV4a(request, credentials) {
     const prepared = preparePresign(
       request,
@@ -160,7 +115,7 @@ export function createPresignerV4a({ hexHash, hmac, ecdsa }) {
     );
     return presignedUrl(
       prepared,
-      sign(credentials, stringToSign(prepared, hexHash(prepared.canonicalRequest))),
+      ecdsa(credentials, stringToSign(prepared, hexHash(prepared.canonicalRequest)), hmac),
     );
   };
 }

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The Node and Bun builds are each 424 bytes smaller after simplifying how SigV4a signers share keys. With Bun 1.4.4, the full WebCrypto bundle grew by 2 bytes with gzip and 3 bytes with Brotli. Its minified size stayed the same.
 - The TypeScript declarations for `getAuthHeadersV4a` and `presignV4a` from `sigflint/web` now require `regionSet`, matching `sigflint` and the runtime checks.
 
 ## 1.0.6 - 2026-12-10

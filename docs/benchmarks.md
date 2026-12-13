@@ -2,7 +2,7 @@
 
 How sigflint compares with the other libraries, and how it is checked. The summary is in the [README](../README.md). Library comparisons put sigflint first as the reference, then alternatives alphabetically by displayed name. Correctness rows stay grouped by input method.
 
-The speed, memory and import figures below describe the unminified Node and Bun builds of sigflint 1.0.2 to 1.0.6, where each runtime's build is byte-identical across those versions: the source of 1.0.2 to 1.0.4 is one tree, and 1.0.5 and 1.0.6 change only the WebCrypto entry (`src/web.js`), whose sizes were measured again ([1.0.5 release note](../bench/results/release-1.0.5.md); the 1.0.6 sizes are in `bench/results/tiers.json`). Speed, memory, import and size were measured again on 2026-12-01 on Node.js 26.14.0 and Bun 1.4.5, with the same Tinybench and Hyperfine runners as the 2026-11-01 run on Node.js 26.13.0 and Bun 1.4.4 (whose records stay in `bench/results/release-1.0.4*`); the minified sizes were measured with Bun 1.4.5's bundler. Those runners replaced the hand-written timers used for releases before 1.0.4, so these figures are not comparable with those of the earlier releases. The current unminified Node and Bun builds match the measured artifact hashes byte for byte. Builds, checks and publishing use Bun 1.4.4.
+The speed, memory and import figures below describe the unminified Node and Bun builds of sigflint 1.0.2 to 1.0.6, where each runtime's build is byte-identical across those versions: the source of 1.0.2 to 1.0.4 is one tree, and 1.0.5 and 1.0.6 change only the WebCrypto entry (`src/web.js`), whose sizes were measured again ([1.0.5 release note](../bench/results/release-1.0.5.md); the 1.0.6 sizes are in `bench/results/tiers.json`). Speed, memory, import and size were measured again on 2026-12-01 on Node.js 26.14.0 and Bun 1.4.5, with the same Tinybench and Hyperfine runners as the 2026-11-01 run on Node.js 26.13.0 and Bun 1.4.4 (whose records stay in `bench/results/release-1.0.4*`); the minified sizes were measured with Bun 1.4.5's bundler. Those runners replaced the hand-written timers used for releases before 1.0.4, so these figures are not comparable with those of the earlier releases. The unminified Node and Bun builds of 1.0.6 match the measured artifact hashes byte for byte. Builds, checks and publishing use Bun 1.4.4.
 
 The speed matrices use two fresh processes per library and runtime; memory and import use five rounds. A/A controls and reporting bands accompany the results. Raw evidence and reproducible protocols are linked under Methodology and limits.
 
@@ -356,7 +356,7 @@ All figures use five rounds on the shipped built files with five timed fresh imp
 lean-s3: signing core from the pinned source, as compiled by compat/build-clients.mjs. s3-lite-client: signing function only, as compiled by compat/build-clients.mjs. s3mini: the whole client class: its signer is not exported. tiny-oss: signing core from the pinned source, as compiled by compat/build-clients.mjs.
 <!-- END size -->
 
-What a bundle contains depends on what it imports. Minified size of the `node` entry with only the named signers imported (`bench/tiers.mjs`, `bun build --minify`; the other libraries' rows above are the header signer only):
+What a bundle contains depends on what it imports. Minified size of the sigflint 1.0.6 `node` entry with only the named signers imported (`bench/tiers.mjs`, `bun build --minify`; the other libraries' rows above are the header signer only):
 
 <!-- BEGIN pic-size-tiers -->
 <picture>
