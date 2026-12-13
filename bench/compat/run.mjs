@@ -10,28 +10,14 @@ for (const id of IDS) {
   let mod;
   try {
     mod = await import(`./libs/${id}.mjs`);
-  } catch (e) {
-    console.log(
-      JSON.stringify({
-        runtime,
-        lib: id,
-        status: 'load-error',
-        // e is whatever was thrown; split() always returns at least one element
-        detail: /** @type {string} */ (
-          String(/** @type {{ message?: string }} */ (e).message ?? e).split('\n')[0]
-        ).slice(0, 160),
-      }),
-    );
-    continue;
-  }
-  try {
     const sig = await mod.sign();
+    const matches = sig === (mod.expected ?? EXPECTED);
     console.log(
       JSON.stringify({
         runtime,
         lib: id,
-        status: sig === (mod.expected ?? EXPECTED) ? 'ok' : 'wrong',
-        ...(sig === (mod.expected ?? EXPECTED) ? {} : { detail: sig }),
+        status: matches ? 'ok' : 'wrong',
+        ...(matches ? {} : { detail: sig }),
       }),
     );
   } catch (e) {
@@ -39,7 +25,7 @@ for (const id of IDS) {
       JSON.stringify({
         runtime,
         lib: id,
-        status: 'error',
+        status: mod ? 'error' : 'load-error',
         // e is whatever was thrown; split() always returns at least one element
         detail: /** @type {string} */ (
           String(/** @type {{ message?: string }} */ (e).message ?? e).split('\n')[0]
