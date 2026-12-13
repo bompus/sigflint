@@ -76,24 +76,23 @@ function canonicalEncode(string, table) {
   for (let i = 0; i < string.length; i++) {
     const code = string.charCodeAt(i);
     const same = /** @type {string} */ (table[code]);
-    if (same.length === 1 && code !== 43) {
+    if (same.length === 1) {
       continue;
     }
     out += string.slice(start, i);
-    start = i + 1;
     if (code === 37) {
       const hi = hexValue(string.charCodeAt(i + 1));
       const lo = hexValue(string.charCodeAt(i + 2));
       if (hi >= 0 && lo >= 0) {
         out += table[(hi << 4) | lo];
         i += 2;
-        start = i + 1;
       } else {
         out += '%25';
       }
     } else {
       out += code === 43 ? '%20' : same;
     }
+    start = i + 1;
   }
   return start === 0 ? string : out + string.slice(start);
 }
