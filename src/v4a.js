@@ -82,7 +82,7 @@ export function deriveP256(hmac, accessKeyId, secretAccessKey) {
 /**
  * The synchronous entries' SigV4a header signer.
  * @param {AsymmetricPrimitives} primitives
- * @returns {(request: import('./base.js').SignRequest, credentials: import('./base.js').Credentials) => import('./base.js').AuthHeaders}
+ * @returns {(request: import('./base.js').SignRequest, credentials: import('./base.js').Credentials) => import('./base.js').SigV4aHeaders}
  */
 export function createSignerV4a({ hexHash, hmac, ecdsa }) {
   return function getAuthHeadersV4a(request, credentials) {

@@ -13,6 +13,7 @@ import {
   getAuthHeadersV4a as getAuthHeadersV4aWeb,
   presignV4a as presignV4aWeb,
   chunkSigner as chunkSignerWeb,
+  eventSigner as eventSignerWeb,
 } from 'sigflint/web';
 
 const headers: Record<string, string> = await getAuthHeaders(
@@ -74,9 +75,11 @@ const request = {
 const link: string = await presign(request, credentials);
 const allRegions = { ...request, regionSet: '*' };
 const twoRegions = { ...request, regionSet: 'us-east-1,us-west-2' };
-const multi: Record<string, string> = await getAuthHeadersV4a(allRegions, credentials);
+const multi = (await getAuthHeadersV4a(allRegions, credentials)) satisfies Record<string, string>;
 const multiLink: string = await presignV4a(twoRegions, credentials);
-const multiWeb: Promise<Record<string, string>> = getAuthHeadersV4aWeb(allRegions, credentials);
+const multiWeb = getAuthHeadersV4aWeb(allRegions, credentials) satisfies Promise<
+  Record<string, string>
+>;
 const multiLinkWeb: Promise<string> = presignV4aWeb(twoRegions, credentials);
 void [multi, multiLink, multiWeb, multiLinkWeb];
 // @ts-expect-error SigV4a headers require a region set
@@ -87,6 +90,24 @@ void presignV4a(request, credentials);
 void getAuthHeadersV4aWeb(request, credentials);
 // @ts-expect-error WebCrypto SigV4a presigning requires a region set
 void presignV4aWeb(request, credentials);
+
+const webHeaders = await multiWeb;
+// @ts-expect-error SigV4a headers cannot start a stream
+chunkSigner(multi, credentials);
+// @ts-expect-error SigV4a headers cannot start a stream
+chunkSigner(webHeaders, credentials);
+// @ts-expect-error SigV4a headers cannot start a stream
+eventSigner(multi, credentials);
+// @ts-expect-error SigV4a headers cannot start a stream
+eventSigner(webHeaders, credentials);
+// @ts-expect-error SigV4a headers cannot start a stream
+chunkSignerWeb(multi, credentials);
+// @ts-expect-error SigV4a headers cannot start a stream
+chunkSignerWeb(webHeaders, credentials);
+// @ts-expect-error SigV4a headers cannot start a stream
+eventSignerWeb(multi, credentials);
+// @ts-expect-error SigV4a headers cannot start a stream
+eventSignerWeb(webHeaders, credentials);
 
 const uploadHeaders = await getAuthHeaders(
   {
@@ -133,3 +154,11 @@ void [pendingLink, pendingFrame];
 // @ts-expect-error a promise is not the link
 const notLink: string = presignWeb(request, credentials);
 void notLink;
+
+// Callers may store signed headers in a plain record before starting a stream.
+const storedUpload: Record<string, string> = uploadHeaders;
+const storedEvent: Record<string, string> = eventHeaders;
+chunkSigner(storedUpload, credentials);
+chunkSignerWeb(storedUpload, credentials);
+eventSigner(storedEvent, credentials);
+eventSignerWeb(storedEvent, credentials);

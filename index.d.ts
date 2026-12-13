@@ -1,6 +1,13 @@
-import type { SignRequest, SignRequestV4a, Credentials, AuthHeaders } from './types/base.js';
+import type {
+  SignRequest,
+  SignRequestV4a,
+  Credentials,
+  AuthHeaders,
+  SigV4Headers,
+  SigV4aHeaders,
+} from './types/base.js';
 
-export type { SignRequest, SignRequestV4a, Credentials, AuthHeaders };
+export type { SignRequest, SignRequestV4a, Credentials, AuthHeaders, SigV4Headers, SigV4aHeaders };
 
 /** A value that is a promise on Cloudflare Workers and in browsers (WebCrypto has only promises) and the value itself on Node.js, Bun and Deno. Always `await` it. */
 export type MaybePromise<T> = T | Promise<T>;
@@ -26,7 +33,7 @@ export interface EventSigner {
 export function getAuthHeaders(
   request: SignRequest,
   credentials: Credentials,
-): MaybePromise<AuthHeaders>;
+): MaybePromise<SigV4Headers>;
 
 /** A presigned URL: the original URL with the authentication parameters and the signature added. `request.expires` is the lifetime in seconds (default 3600). */
 export function presign(request: SignRequest, credentials: Credentials): MaybePromise<string>;
@@ -35,13 +42,13 @@ export function presign(request: SignRequest, credentials: Credentials): MaybePr
 export function getAuthHeadersV4a(
   request: SignRequestV4a,
   credentials: Credentials,
-): MaybePromise<AuthHeaders>;
+): MaybePromise<SigV4aHeaders>;
 
 /** A SigV4a presigned URL; `request.regionSet` is required. */
 export function presignV4a(request: SignRequestV4a, credentials: Credentials): MaybePromise<string>;
 
 /** Chunk signer for an upload sent with `x-amz-content-sha256: STREAMING-AWS4-HMAC-SHA256-PAYLOAD`; `authHeaders` are the headers getAuthHeaders returned for it. */
-export function chunkSigner(authHeaders: AuthHeaders, credentials: Credentials): ChunkSigner;
+export function chunkSigner(authHeaders: SigV4Headers, credentials: Credentials): ChunkSigner;
 
 /** Event-stream signer; `authHeaders` are the headers getAuthHeaders returned for the request that opened the stream. */
-export function eventSigner(authHeaders: AuthHeaders, credentials: Credentials): EventSigner;
+export function eventSigner(authHeaders: SigV4Headers, credentials: Credentials): EventSigner;

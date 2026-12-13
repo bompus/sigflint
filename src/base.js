@@ -327,6 +327,10 @@ export function amzDatetime(now) {
  */
 
 /** @typedef {Record<string, string>} AuthHeaders */
+// The optional key distinguishes inferred types while accepting plain records. It is never sent.
+// A colon cannot occur in an HTTP header name.
+/** @typedef {AuthHeaders & { readonly 'sigflint:algorithm'?: 'SigV4' }} SigV4Headers */
+/** @typedef {AuthHeaders & { readonly 'sigflint:algorithm'?: 'SigV4a' }} SigV4aHeaders */
 
 /**
  * @typedef {Object} Primitives
@@ -524,7 +528,7 @@ export function createKeys(hmac) {
 
 /**
  * @param {Primitives} primitives
- * @returns {(request: SignRequest, credentials: Credentials) => AuthHeaders}
+ * @returns {(request: SignRequest, credentials: Credentials) => SigV4Headers}
  */
 export function createSigner({ hexHash, hmacHex, getSigningKey }) {
   return function getAuthHeaders(request, credentials) {

@@ -102,7 +102,7 @@ export const eventScope = (ms, region, service) => {
 
 /**
  * @param {import('./base.js').Primitives} primitives
- * @returns {(authHeaders: import('./base.js').AuthHeaders, credentials: import('./base.js').Credentials) => EventSigner}
+ * @returns {(authHeaders: import('./base.js').SigV4Headers, credentials: import('./base.js').Credentials) => EventSigner}
  */
 export function createEventSigner({ hexHash, hmacHex, getSigningKey }) {
   return function eventSigner(authHeaders, credentials) {

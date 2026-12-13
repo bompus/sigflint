@@ -52,6 +52,8 @@ const link = await presignV4a({ method: 'GET', url, regionSet: 'us-east-1,us-wes
 
 The signature is ECDSA P-256 and the credential scope has no region; `regionSet` is signed as `x-amz-region-set` (a query parameter in a presigned URL) and is required. It is a separate export so a bundle that does not import it does not contain it.
 
+Only SigV4 headers can start a chunk or event stream. TypeScript distinguishes `SigV4Headers` from `SigV4aHeaders` using an optional `sigflint:algorithm` marker that exists only in the types. If you store headers as `AuthHeaders` or `Record<string, string>`, TypeScript loses that distinction. Both stream signers still check the signature at runtime.
+
 ### Chunked uploads
 
 Send an upload with `x-amz-content-sha256: STREAMING-AWS4-HMAC-SHA256-PAYLOAD` (or `...-PAYLOAD-TRAILER`) in `signHeaders`, then sign the body piece by piece. Every chunk is signed with the signature before it, so sign them in order.

@@ -6,7 +6,7 @@ export const utf8 = /* @__PURE__ */ new TextEncoder();
 
 /**
  * The seed signature, timestamp and scope of a signed request, from the headers getAuthHeaders returned.
- * @param {import('./base.js').AuthHeaders} authHeaders
+ * @param {import('./base.js').SigV4Headers} authHeaders
  */
 export function seedOf(authHeaders) {
   const auth = authHeaders.authorization;
@@ -99,7 +99,7 @@ export function frameEnd(signature, trailers, trailerSignature) {
 
 /**
  * @param {import('./base.js').Primitives} primitives
- * @returns {(authHeaders: import('./base.js').AuthHeaders, credentials: import('./base.js').Credentials) => ChunkSigner}
+ * @returns {(authHeaders: import('./base.js').SigV4Headers, credentials: import('./base.js').Credentials) => ChunkSigner}
  */
 export function createChunkSigner({ hexHash, hmacHex, getSigningKey }) {
   return function chunkSigner(authHeaders, credentials) {

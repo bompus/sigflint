@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- TypeScript now rejects SigV4a headers passed directly to `chunkSigner` or `eventSigner` from either entry point. Both signers still accept headers stored as `Record<string, string>`.
+
 - Simplified SigV4a key sharing and path and query encoding. Compared with 1.0.6, the Node and Bun builds are each 462 bytes smaller. With Bun 1.4.4, the full WebCrypto bundle is 14 bytes smaller minified, 8 bytes smaller with gzip and 4 bytes smaller with Brotli.
 - The TypeScript declarations for `getAuthHeadersV4a` and `presignV4a` from `sigflint/web` now require `regionSet`, matching `sigflint` and the runtime checks.
 

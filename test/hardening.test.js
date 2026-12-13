@@ -172,7 +172,9 @@ for (const [
 
   test(`${name}: a SigV4a authorization cannot start a chunk or event stream`, async () => {
     const v4a = await getAuthHeadersV4a({ ...request, regionSet: '*' }, credentials);
+    // @ts-expect-error Exercise the runtime guard for JavaScript callers.
     await rejects(() => chunkSigner(v4a, credentials), TypeError, /getAuthHeaders/);
+    // @ts-expect-error Exercise the runtime guard for JavaScript callers.
     await rejects(() => eventSigner(v4a, credentials), TypeError, /getAuthHeaders/);
   });
 

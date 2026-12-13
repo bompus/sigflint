@@ -188,7 +188,7 @@ async function signAsymmetric(credentials, text) {
  * Same request and credentials as the other entries; resolves to the headers to send.
  * @param {import('./base.js').SignRequest} request
  * @param {import('./base.js').Credentials} credentials
- * @returns {Promise<import('./base.js').AuthHeaders>}
+ * @returns {Promise<import('./base.js').SigV4Headers>}
  */
 export async function getAuthHeaders(request, credentials) {
   const prepared = prepare(request, credentials, await payloadHashOf(request, hexHash));
@@ -207,7 +207,7 @@ export async function getAuthHeaders(request, credentials) {
  * SigV4a: the same, signed with ECDSA for the regions in `request.regionSet` ('us-east-1,us-west-2' or '*').
  * @param {import('./base.js').SignRequestV4a} request
  * @param {import('./base.js').Credentials} credentials
- * @returns {Promise<import('./base.js').AuthHeaders>}
+ * @returns {Promise<import('./base.js').SigV4aHeaders>}
  */
 export async function getAuthHeadersV4a(request, credentials) {
   const prepared = prepare(
@@ -301,7 +301,7 @@ function inOrder() {
 
 /**
  * Signs an aws-chunked upload chunk by chunk; the same shape as the other entries, with promises.
- * @param {import('./base.js').AuthHeaders} authHeaders - the headers getAuthHeaders returned for the request
+ * @param {import('./base.js').SigV4Headers} authHeaders - the headers getAuthHeaders returned for the request
  * @param {import('./base.js').Credentials} credentials
  * @returns {{ chunk: (data: Uint8Array) => Promise<Uint8Array>, end: (trailers?: Record<string, string>) => Promise<Uint8Array> }}
  */
@@ -363,7 +363,7 @@ export function chunkSigner(authHeaders, credentials) {
 
 /**
  * Signs event-stream messages in order.
- * @param {import('./base.js').AuthHeaders} authHeaders - the headers getAuthHeaders returned for the request
+ * @param {import('./base.js').SigV4Headers} authHeaders - the headers getAuthHeaders returned for the request
  * @param {import('./base.js').Credentials} credentials
  * @returns {{ sign: (message: Uint8Array, now?: number) => Promise<Uint8Array> }}
  */
