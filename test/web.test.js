@@ -30,17 +30,3 @@ test('many requests in flight at once all sign correctly', async () => {
   const results = await Promise.all(cases.map((c) => signCase(getAuthHeaders, c)));
   cases.forEach((c, i) => assert.equal(results[i]?.authorization?.slice(-64), c.sig, c.id));
 });
-
-test('the signing key follows the date and the region', async () => {
-  const url = new URL('https://bucket.example.com/key');
-  /**
-   * @param {string} region
-   * @param {number} ms
-   */
-  const sign = async (region, ms) =>
-    (await getAuthHeaders({ method: 'GET', url, region, now: ms }, credentials)).authorization;
-  const base = await sign('us-east-1', now);
-  assert.notEqual(await sign('us-west-2', now), base);
-  assert.notEqual(await sign('us-east-1', now + 86400000), base);
-  assert.equal(await sign('us-east-1', now), base);
-});

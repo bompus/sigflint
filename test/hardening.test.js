@@ -280,9 +280,4 @@ for (const [
     ).sign(message, now + 5);
     assert.deepEqual(a, b);
   });
-
-  test(`${name}: SigV4a still needs a region set`, async () => {
-    // @ts-expect-error Exercise the runtime check for a missing regionSet.
-    await rejects(() => getAuthHeadersV4a(request, credentials), TypeError, /regionSet/);
-  });
 }

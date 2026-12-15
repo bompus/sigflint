@@ -142,12 +142,19 @@ test('the scope has no region, and the region set is signed (header) or a query 
 
 for (const [name, { getAuthHeadersV4a, presignV4a }] of entries) {
   test(`${name}: a missing region set is an error, not a signature`, async () => {
-    const request = { method: 'GET', url: new URL('https://bucket.s3.amazonaws.com/key'), now };
+    const request = {
+      method: 'GET',
+      url: new URL('https://bucket.s3.amazonaws.com/key'),
+      region: 'us-east-1',
+      now,
+    };
+    const isRegionSetError = (/** @type {unknown} */ error) =>
+      error instanceof TypeError && error.message.includes('regionSet');
     // @ts-expect-error Exercise the runtime check for a missing regionSet.
-    await assert.rejects(async () => getAuthHeadersV4a(request, credentials), TypeError);
+    await assert.rejects(async () => getAuthHeadersV4a(request, credentials), isRegionSetError);
     await assert.rejects(
       async () => presignV4a({ ...request, regionSet: '' }, credentials),
-      TypeError,
+      isRegionSetError,
     );
   });
 }
