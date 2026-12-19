@@ -95,13 +95,16 @@ for (const [k, v] of Object.entries(bunAlloc)) {
     put('allocBytes', arm, wl, rt, Number(round), real - control);
   }
 }
-// A/A spread per speed part and runtime: the largest, over workloads, median per-round |A-B| / mean, in %
+// The protocols give no verdict from fewer than two rounds on either side of a comparison.
+const MIN_ROUNDS = 2;
+// A/A spread per speed part and runtime: the largest, over workloads, median per-round |A-B| / mean, in %.
+// Missing when no workload has the two control arms in at least MIN_ROUNDS common rounds.
 /** @type {Record<string, number>} */
 const aa = {};
 for (const part of ['A', 'B']) {
   const [ctlA, ctlB] = part === 'A' ? ['sigflint-A', 'sigflint-B'] : ['final-1', 'final-2'];
   for (const rt of ['bun145', 'bun150', 'node']) {
-    let mx = 0;
+    let mx = -1;
     for (const [k, byRt] of Object.entries(S)) {
       const [m, arm, wl] = k.split('|');
       const a = byRt[rt],
@@ -116,9 +119,13 @@ for (const part of ['A', 'B']) {
             y = /** @type {number} */ (b[r]);
           return (200 * Math.abs(x - y)) / (x + y);
         });
-      mx = Math.max(mx, med(d));
+      if (d.length >= MIN_ROUNDS) {
+        mx = Math.max(mx, med(d));
+      }
     }
-    aa[`${part}|${rt}`] = mx;
+    if (mx >= 0) {
+      aa[`${part}|${rt}`] = mx;
+    }
   }
 }
 // declared rows: 'reg' = Bun 1.4.5 against Bun 1.5.0, 'node' = Node against Bun 1.5.0
@@ -162,10 +169,37 @@ for (const [m, arm, wl, kind] of rows) {
   const n = st(s.node),
     o = st(s.bun145),
     b = st(s.bun150);
+  const part = m.startsWith('speed') ? m.slice(5) : null;
+  /** @type {string[]} */
+  const short = [];
+  /** @type {[string, Stat | null][]} */
+  const sides =
+    kind === 'reg'
+      ? [
+          ['bun145', o],
+          ['bun150', b],
+        ]
+      : [
+          ['node', n],
+          ['bun150', b],
+        ];
+  for (const [name, x] of sides) {
+    if (!x || x.n < MIN_ROUNDS) {
+      short.push(`${name} n=${x?.n ?? 0}`);
+    }
+  }
+  if (kind === 'reg' && part !== null) {
+    for (const rt of ['bun145', 'bun150']) {
+      if (aa[`${part}|${rt}`] === undefined) {
+        short.push(`no A/A control pair for part ${part} on ${rt}`);
+      }
+    }
+  }
   let verdict;
-  if (kind === 'reg') {
+  if (short.length) {
+    verdict = `INSUFFICIENT DATA (${short.join(', ')}; at least ${MIN_ROUNDS} rounds needed): no verdict`;
+  } else if (kind === 'reg') {
     const gap = o && b ? (100 * (b.med - o.med)) / o.med : NaN;
-    const part = m.startsWith('speed') ? m.slice(5) : null;
     const band =
       part === null
         ? null

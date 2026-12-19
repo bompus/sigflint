@@ -13,7 +13,7 @@ Bun 1.5.0 was released on 2026-12-18. On this host an empty script's peak RSS fa
 - **Runtimes:** Node v26.15.1 and Bun 1.5.0 (`1.5.0+9749a871a`), both from `PATH` and recorded in every raw row. Node moved too (26.14.0 to 26.15.1): it is the host's installed Node, and the pairing needs both runtimes measured in the same window. Hyperfine 2.0.0, Tinybench 6.2.2.
 - **Libraries:** `bench/package.json` and `bench/bun.lock` at the commit that adds this note (hashes recorded in the run's receipt). Since the 2026-12-01 run, `bench/bun.lock` moved fast-xml-parser from 5.11.2 to 5.12.1 (a minio dependency; commit `27559cd`); the twelve measured libraries' own versions did not change.
 - **Parts and rounds:** parts A, B, C and D, two rounds each, then rounds 3 to 5 for every part the analyzers leave unsettled after round 2, run with all its arms, as in the 2026-12-01 run. `WINDOW_S=0.5`, `WARMUP_MS=200`, `REPS=5`.
-- **Size:** `bench/sizes.mjs` and `bench/tiers.mjs` are run again with Bun 1.5.0's bundler.
+- **Size:** `bench/sizes.mjs` and `bench/tiers.mjs` are run again with Bun 1.5.0's bundler. *Departure, recorded after the run:* not done. Both generators build from the checkout's `src/`, which at this commit holds changes after 1.0.6, so they would not measure the published files. `results/sizes.json` and `results/tiers.json` stay those of the 2026-12-01 run (commit `3c500cc`, Bun 1.4.5's bundler).
 - **Client correctness:** `bench/compat-clients.mjs` was run again on Bun 1.5.0 before the measurements, because `bench/bun.lock` changed since the last screen. Every client's pass, differ, error and unsupported counts equal the recorded screen; only its `sigflintVersion`, runtime and lock hash fields changed. `bench/client-correctness-data.mjs` no longer accepts the 1.0.4 screen's npm lock digest.
 
 ## Host, admission and the lock
@@ -29,7 +29,7 @@ As in the 1.0.4 protocol: native Linux, 24 logical CPUs, shared with other work;
 
 ## Reproduction
 
-As in [protocol-node-26.14.0-bun-1.4.5.md](protocol-node-26.14.0-bun-1.4.5.md) § Reproduction, at the commit that adds this note, with the earlier table above as the last argument of `pair-node-bun.mjs` and of `compare-pairings.mjs`.
+As in [protocol-node-26.14.0-bun-1.4.5.md](protocol-node-26.14.0-bun-1.4.5.md) § Reproduction, at the commit that adds this note, with the earlier table above as the last (third) argument of `pair-node-bun.mjs` and as the first argument of `compare-pairings.mjs`: `bun bench/compare-pairings.mjs bench/results/node-26.14.0-bun-1.4.5-node-bun.md bench/results/node-26.15.1-bun-1.5.0-node-bun.md` reproduces `results/node-26.15.1-bun-1.5.0-verdict-changes.md`. Leave out `sizes.mjs` and `tiers.mjs`, which this run did not repeat (see Size above); running them at a later commit replaces the retained size records.
 
 ## Results
 
