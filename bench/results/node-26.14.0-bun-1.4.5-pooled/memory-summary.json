@@ -1,0 +1,5170 @@
+{
+ "runtimes": {
+  "node": "26.14.0",
+  "bun": "1.4.5"
+ },
+ "rejectedRows": [],
+ "counts": {
+  "rows": 2695,
+  "accepted": 2320,
+  "rejectedOrError": 0
+ },
+ "cells": [
+  {
+   "metric": "allocBytes",
+   "runtime": "node",
+   "workload": "bench-download",
+   "unit": "B",
+   "baseMedian": 2624,
+   "baseRange": [
+    2624,
+    2625
+   ],
+   "aaRangePct": 0.038109756097560975,
+   "bandPct": 6,
+   "absFloor": 64,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 2624,
+     "min": 2624,
+     "max": 2625,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 30023,
+     "min": 30023,
+     "max": 30023,
+     "ratio": 11.441692073170731,
+     "gap": 27399,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 10009,
+     "min": 10009,
+     "max": 10009,
+     "ratio": 3.814405487804878,
+     "gap": 7385,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "smithy": {
+     "n": 5,
+     "median": 18299,
+     "min": 18299,
+     "max": 18299,
+     "ratio": 6.973704268292683,
+     "gap": 15675,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws-sig": {
+     "n": 5,
+     "median": 71941,
+     "min": 71937,
+     "max": 71947,
+     "ratio": 27.416539634146343,
+     "gap": 69317,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 59521,
+     "min": 59519,
+     "max": 59523,
+     "ratio": 22.68330792682927,
+     "gap": 56897,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "minio": {
+     "n": 5,
+     "median": 8542,
+     "min": 8530,
+     "max": 8551,
+     "ratio": 3.2553353658536586,
+     "gap": 5918,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "tiny-oss": {
+     "n": 5,
+     "median": 49092,
+     "min": 49092,
+     "max": 49092,
+     "ratio": 18.708841463414632,
+     "gap": 46468,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "lean-s3": {
+     "n": 5,
+     "median": 6385,
+     "min": 6385,
+     "max": 6385,
+     "ratio": 2.433307926829268,
+     "gap": 3761,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 49875,
+     "min": 49869,
+     "max": 49877,
+     "ratio": 19.007240853658537,
+     "gap": 47251,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 2625,
+     "min": 2624,
+     "max": 2625,
+     "ratio": 1.0003810975609757,
+     "gap": 1,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "allocBytes",
+   "runtime": "node",
+   "workload": "bench-part-put",
+   "unit": "B",
+   "baseMedian": 4048,
+   "baseRange": [
+    4048,
+    4048
+   ],
+   "aaRangePct": 0,
+   "bandPct": 6,
+   "absFloor": 64,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 4048,
+     "min": 4048,
+     "max": 4048,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 32887,
+     "min": 32844,
+     "max": 32889,
+     "ratio": 8.124258893280633,
+     "gap": 28839,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 12846,
+     "min": 12841,
+     "max": 12860,
+     "ratio": 3.1734189723320156,
+     "gap": 8798,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "smithy": {
+     "n": 5,
+     "median": 20500,
+     "min": 20495,
+     "max": 20502,
+     "ratio": 5.0642292490118574,
+     "gap": 16452,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 61389,
+     "min": 61385,
+     "max": 61390,
+     "ratio": 15.165266798418973,
+     "gap": 57341,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "minio": {
+     "n": 5,
+     "median": 9115,
+     "min": 9115,
+     "max": 9115,
+     "ratio": 2.251729249011858,
+     "gap": 5067,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "s3mini": {
+     "n": 5,
+     "median": 30216,
+     "min": 30210,
+     "max": 30266,
+     "ratio": 7.4644268774703555,
+     "gap": 26168,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "tiny-oss": {
+     "n": 5,
+     "median": 50487,
+     "min": 50486,
+     "max": 50489,
+     "ratio": 12.472084980237154,
+     "gap": 46439,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "lean-s3": {
+     "n": 5,
+     "median": 6362,
+     "min": 6362,
+     "max": 6363,
+     "ratio": 1.5716403162055337,
+     "gap": 2314,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 52014,
+     "min": 52014,
+     "max": 52016,
+     "ratio": 12.849308300395258,
+     "gap": 47966,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 4048,
+     "min": 4048,
+     "max": 4048,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "allocBytes",
+   "runtime": "node",
+   "workload": "bench-encode",
+   "unit": "B",
+   "baseMedian": 5632,
+   "baseRange": [
+    5632,
+    5633
+   ],
+   "aaRangePct": 0.01775568181818182,
+   "bandPct": 6,
+   "absFloor": 64,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 5632,
+     "min": 5632,
+     "max": 5633,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 33536,
+     "min": 33534,
+     "max": 33554,
+     "ratio": 5.954545454545454,
+     "gap": 27904,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 13804,
+     "min": 13797,
+     "max": 13848,
+     "ratio": 2.4509943181818183,
+     "gap": 8172,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 64674,
+     "min": 64672,
+     "max": 64679,
+     "ratio": 11.483309659090908,
+     "gap": 59042,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "lean-s3": {
+     "n": 5,
+     "median": 7251,
+     "min": 7251,
+     "max": 7253,
+     "ratio": 1.2874644886363635,
+     "gap": 1619,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 53048,
+     "min": 53048,
+     "max": 53048,
+     "ratio": 9.419034090909092,
+     "gap": 47416,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 5632,
+     "min": 5632,
+     "max": 5633,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "allocBytes",
+   "runtime": "node",
+   "workload": "bench-body-1k",
+   "unit": "B",
+   "baseMedian": 4130,
+   "baseRange": [
+    4129,
+    4136
+   ],
+   "aaRangePct": 0.3868471953578337,
+   "bandPct": 6,
+   "absFloor": 64,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 4130,
+     "min": 4129,
+     "max": 4136,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 30430,
+     "min": 30374,
+     "max": 30433,
+     "ratio": 7.368038740920097,
+     "gap": 26300,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 9790,
+     "min": 9757,
+     "max": 9793,
+     "ratio": 2.37046004842615,
+     "gap": 5660,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "smithy": {
+     "n": 5,
+     "median": 18725,
+     "min": 18725,
+     "max": 18749,
+     "ratio": 4.533898305084746,
+     "gap": 14595,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws-sig": {
+     "n": 5,
+     "median": 92653,
+     "min": 92639,
+     "max": 92654,
+     "ratio": 22.43414043583535,
+     "gap": 88523,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 60067,
+     "min": 60063,
+     "max": 60069,
+     "ratio": 14.54406779661017,
+     "gap": 55937,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "minio": {
+     "n": 5,
+     "median": 8635,
+     "min": 8635,
+     "max": 8636,
+     "ratio": 2.0907990314769975,
+     "gap": 4505,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "tiny-oss": {
+     "n": 5,
+     "median": 49695,
+     "min": 49691,
+     "max": 49698,
+     "ratio": 12.032687651331718,
+     "gap": 45565,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 49916,
+     "min": 49916,
+     "max": 50107,
+     "ratio": 12.086198547215496,
+     "gap": 45786,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 4136,
+     "min": 4130,
+     "max": 4146,
+     "ratio": 1.001452784503632,
+     "gap": 6,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "allocBytes",
+   "runtime": "bun",
+   "workload": "bench-download",
+   "unit": "B",
+   "baseMedian": 1440.9728,
+   "baseRange": [
+    1439.744,
+    1441.792
+   ],
+   "aaRangePct": 0.14212620807276874,
+   "bandPct": 6,
+   "absFloor": 64,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 1440.9728,
+     "min": 1439.744,
+     "max": 1441.792,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 15022.7968,
+     "min": 15019.1104,
+     "max": 15028.019199999999,
+     "ratio": 10.425454803865833,
+     "gap": 13581.824,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 6618.5216,
+     "min": 6613.4016,
+     "max": 6624.4608,
+     "ratio": 4.593092666287664,
+     "gap": 5177.5488000000005,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "smithy": {
+     "n": 5,
+     "median": 13672.0384,
+     "min": 13665.28,
+     "max": 13677.056,
+     "ratio": 9.488061398521888,
+     "gap": 12231.0656,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws-sig": {
+     "n": 5,
+     "median": 49060.6592,
+     "min": 49010.17600000001,
+     "max": 49101.0048,
+     "ratio": 34.04690164866401,
+     "gap": 47619.6864,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 29066.342399999998,
+     "min": 29045.1456,
+     "max": 29104.2304,
+     "ratio": 20.17133314383172,
+     "gap": 27625.369599999998,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "minio": {
+     "n": 5,
+     "median": 7248.4864,
+     "min": 7243.1616,
+     "max": 7253.4016,
+     "ratio": 5.030272882319499,
+     "gap": 5807.5136,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "tiny-oss": {
+     "n": 5,
+     "median": 47372.6976,
+     "min": 47247.872,
+     "max": 47443.1488,
+     "ratio": 32.87549744172826,
+     "gap": 45931.724799999996,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "lean-s3": {
+     "n": 5,
+     "median": 3463.8848000000003,
+     "min": 3462.2464,
+     "max": 3465.8304,
+     "ratio": 2.4038516202387723,
+     "gap": 2022.9120000000003,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 17556.3776,
+     "min": 16576.3072,
+     "max": 17654.0672,
+     "ratio": 12.183698123934054,
+     "gap": 16115.4048,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 1441.1776,
+     "min": 1440.0511999999999,
+     "max": 1441.6896,
+     "ratio": 1.0001421262080727,
+     "gap": 0.20479999999997744,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "allocBytes",
+   "runtime": "bun",
+   "workload": "bench-part-put",
+   "unit": "B",
+   "baseMedian": 2776.3712,
+   "baseRange": [
+    2774.8352,
+    2776.576
+   ],
+   "aaRangePct": 0.14758513817658575,
+   "bandPct": 6,
+   "absFloor": 64,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 2776.3712,
+     "min": 2774.8352,
+     "max": 2776.576,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 15776.6656,
+     "min": 15763.660800000001,
+     "max": 15781.9904,
+     "ratio": 5.682477040534061,
+     "gap": 13000.2944,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 8093.593599999999,
+     "min": 8092.979200000001,
+     "max": 8096.358399999999,
+     "ratio": 2.9151698447239327,
+     "gap": 5317.222399999999,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "smithy": {
+     "n": 5,
+     "median": 14006.374399999999,
+     "min": 14000.4352,
+     "max": 14044.4672,
+     "ratio": 5.044849334267694,
+     "gap": 11230.0032,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 28063.539200000003,
+     "min": 28036.8128,
+     "max": 28091.699200000003,
+     "ratio": 10.107992475934054,
+     "gap": 25287.168,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "minio": {
+     "n": 5,
+     "median": 7251.8656,
+     "min": 7248.896,
+     "max": 7252.7872,
+     "ratio": 2.611994246302512,
+     "gap": 4475.4944,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "s3mini": {
+     "n": 5,
+     "median": 12777.1648,
+     "min": 12742.8608,
+     "max": 12781.7728,
+     "ratio": 4.60210968907904,
+     "gap": 10000.7936,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "tiny-oss": {
+     "n": 5,
+     "median": 47051.264,
+     "min": 46931.3536,
+     "max": 47058.7392,
+     "ratio": 16.94703647696677,
+     "gap": 44274.8928,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "lean-s3": {
+     "n": 5,
+     "median": 3715.4816,
+     "min": 3712.6144,
+     "max": 3721.216,
+     "ratio": 1.3382510234942648,
+     "gap": 939.1104,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 18046.0544,
+     "min": 17991.2704,
+     "max": 18080.3584,
+     "ratio": 6.499870910633276,
+     "gap": 15269.683200000001,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 2775.3472,
+     "min": 2773.8112,
+     "max": 2777.9072,
+     "ratio": 0.9996311732379302,
+     "gap": -1.0239999999998872,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "allocBytes",
+   "runtime": "bun",
+   "workload": "bench-encode",
+   "unit": "B",
+   "baseMedian": 4393.3696,
+   "baseRange": [
+    4385.28,
+    4398.4896
+   ],
+   "aaRangePct": 0.33401069768527164,
+   "bandPct": 6,
+   "absFloor": 64,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 4393.3696,
+     "min": 4385.28,
+     "max": 4398.4896,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 16957.644800000002,
+     "min": 16943.3088,
+     "max": 16965.12,
+     "ratio": 3.859826589595376,
+     "gap": 12564.275200000002,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 8693.555199999999,
+     "min": 8688.537600000001,
+     "max": 8695.705600000001,
+     "ratio": 1.9787898564236432,
+     "gap": 4300.185599999999,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 31401.7792,
+     "min": 31389.0816,
+     "max": 31985.4592,
+     "ratio": 7.14753869103114,
+     "gap": 27008.4096,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "lean-s3": {
+     "n": 5,
+     "median": 4378.2144,
+     "min": 4373.8112,
+     "max": 4380.0576,
+     "ratio": 0.9965504381875815,
+     "gap": -15.15520000000015,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 19156.48,
+     "min": 19118.284799999998,
+     "max": 19193.5488,
+     "ratio": 4.3603160544471375,
+     "gap": 14763.1104,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 4384.0512,
+     "min": 4382.2080000000005,
+     "max": 4396.8512,
+     "ratio": 0.9978789856423643,
+     "gap": -9.31840000000011,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "allocBytes",
+   "runtime": "bun",
+   "workload": "bench-body-1k",
+   "unit": "B",
+   "baseMedian": 2661.6832,
+   "baseRange": [
+    2652.8768,
+    2663.424
+   ],
+   "aaRangePct": 0.3962605316816057,
+   "bandPct": 6,
+   "absFloor": 64,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 2661.6832,
+     "min": 2652.8768,
+     "max": 2663.424,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 16907.4688,
+     "min": 16895.7952,
+     "max": 16919.3472,
+     "ratio": 6.3521717385449925,
+     "gap": 14245.7856,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 7834.5216,
+     "min": 7832.4736,
+     "max": 7843.0208,
+     "ratio": 2.9434463124687418,
+     "gap": 5172.838400000001,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "smithy": {
+     "n": 5,
+     "median": 15280.0256,
+     "min": 15246.5408,
+     "max": 15319.859199999999,
+     "ratio": 5.740737890970647,
+     "gap": 12618.342400000001,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws-sig": {
+     "n": 5,
+     "median": 68750.5408,
+     "min": 68571.44320000001,
+     "max": 68847.0016,
+     "ratio": 25.82972338706575,
+     "gap": 66088.8576,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 30221.1072,
+     "min": 30191.9232,
+     "max": 30238.208,
+     "ratio": 11.35413380525526,
+     "gap": 27559.424,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "minio": {
+     "n": 5,
+     "median": 8766.8736,
+     "min": 8748.748800000001,
+     "max": 8768.7168,
+     "ratio": 3.293732928096026,
+     "gap": 6105.190400000001,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "tiny-oss": {
+     "n": 5,
+     "median": 48719.76960000001,
+     "min": 48703.0784,
+     "max": 48736.255999999994,
+     "ratio": 18.304120340091565,
+     "gap": 46058.08640000001,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 18472.448,
+     "min": 18470.604799999997,
+     "max": 18937.1392,
+     "ratio": 6.940137729388682,
+     "gap": 15810.7648,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 2655.232,
+     "min": 2653.0816,
+     "max": 2661.7856,
+     "ratio": 0.9975762705343747,
+     "gap": -6.451199999999972,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "retained",
+   "runtime": "node",
+   "workload": "bench-download",
+   "unit": "B",
+   "baseMedian": 29936,
+   "baseRange": [
+    -191896,
+    30192
+   ],
+   "aaRangePct": 741.8760021378941,
+   "bandPct": 1483.7520042757883,
+   "absFloor": 65536,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 29936,
+     "min": -191896,
+     "max": 30192,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 195960,
+     "min": 191760,
+     "max": 201024,
+     "ratio": 6.545964724746125,
+     "gap": 166024,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 43704,
+     "min": 41880,
+     "max": 48304,
+     "ratio": 1.4599144842330305,
+     "gap": 13768,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "smithy": {
+     "n": 5,
+     "median": 60008,
+     "min": 56192,
+     "max": 64008,
+     "ratio": 2.0045430251202565,
+     "gap": 30072,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "aws-sig": {
+     "n": 5,
+     "median": 72624,
+     "min": 68896,
+     "max": 73752,
+     "ratio": 2.4259754142169965,
+     "gap": 42688,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 109960,
+     "min": 109816,
+     "max": 110200,
+     "ratio": 3.6731694281133085,
+     "gap": 80024,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "minio": {
+     "n": 5,
+     "median": 58056,
+     "min": 49600,
+     "max": 60400,
+     "ratio": 1.939337252805986,
+     "gap": 28120,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "tiny-oss": {
+     "n": 5,
+     "median": 50552,
+     "min": 50216,
+     "max": 51776,
+     "ratio": 1.6886691608765365,
+     "gap": 20616,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "lean-s3": {
+     "n": 5,
+     "median": 46280,
+     "min": -174280,
+     "max": 56072,
+     "ratio": 1.545964724746125,
+     "gap": 16344,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 97536,
+     "min": 94952,
+     "max": 97728,
+     "ratio": 3.258150721539284,
+     "gap": 67600,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 30168,
+     "min": 30096,
+     "max": 30192,
+     "ratio": 1.007749866381614,
+     "gap": 232,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "retained",
+   "runtime": "node",
+   "workload": "bench-part-put",
+   "unit": "B",
+   "baseMedian": 38240,
+   "baseRange": [
+    24720,
+    38320
+   ],
+   "aaRangePct": 55.016181229773466,
+   "bandPct": 110.03236245954693,
+   "absFloor": 65536,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 38240,
+     "min": 24720,
+     "max": 38320,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 1456,
+     "min": -192,
+     "max": 2136,
+     "ratio": 0.03807531380753138,
+     "gap": -36784,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "aws4": {
+     "n": 5,
+     "median": -31176,
+     "min": -204392,
+     "max": -20648,
+     "ratio": -0.8152719665271967,
+     "gap": -69416,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "smithy": {
+     "n": 5,
+     "median": 14976,
+     "min": 4448,
+     "max": 15456,
+     "ratio": 0.3916317991631799,
+     "gap": -23264,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 61744,
+     "min": -10664,
+     "max": 61824,
+     "ratio": 1.614644351464435,
+     "gap": 23504,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "minio": {
+     "n": 5,
+     "median": 1016,
+     "min": 1016,
+     "max": 1664,
+     "ratio": 0.026569037656903764,
+     "gap": -37224,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "s3mini": {
+     "n": 5,
+     "median": 66200,
+     "min": 65848,
+     "max": 66432,
+     "ratio": 1.7311715481171548,
+     "gap": 27960,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "tiny-oss": {
+     "n": 5,
+     "median": -16984,
+     "min": -25248,
+     "max": -16824,
+     "ratio": -0.4441422594142259,
+     "gap": -55224,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "lean-s3": {
+     "n": 5,
+     "median": 3808,
+     "min": 3808,
+     "max": 3840,
+     "ratio": 0.099581589958159,
+     "gap": -34432,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 44464,
+     "min": 43872,
+     "max": 44632,
+     "ratio": 1.1627615062761507,
+     "gap": 6224,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 24720,
+     "min": 24720,
+     "max": 38320,
+     "ratio": 0.6464435146443515,
+     "gap": -13520,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "retained",
+   "runtime": "node",
+   "workload": "bench-encode",
+   "unit": "B",
+   "baseMedian": 15952,
+   "baseRange": [
+    15880,
+    15952
+   ],
+   "aaRangePct": 199.04282115869017,
+   "bandPct": 398.08564231738035,
+   "absFloor": 65536,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 15952,
+     "min": 15880,
+     "max": 15952,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 5216,
+     "min": 5064,
+     "max": 8288,
+     "ratio": 0.32698094282848544,
+     "gap": -10736,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 37024,
+     "min": 34216,
+     "max": 54440,
+     "ratio": 2.320962888665998,
+     "gap": 21072,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 57552,
+     "min": 19000,
+     "max": 57616,
+     "ratio": 3.6078234704112337,
+     "gap": 41600,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "lean-s3": {
+     "n": 5,
+     "median": -7360,
+     "min": -7360,
+     "max": -7280,
+     "ratio": -0.46138415245737213,
+     "gap": -23312,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 23032,
+     "min": 23016,
+     "max": 23048,
+     "ratio": 1.4438314944834503,
+     "gap": 7080,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 15880,
+     "min": -13824,
+     "max": 17784,
+     "ratio": 0.9954864593781344,
+     "gap": -72,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "retained",
+   "runtime": "node",
+   "workload": "bench-body-1k",
+   "unit": "B",
+   "baseMedian": 13280,
+   "baseRange": [
+    13064,
+    13280
+   ],
+   "aaRangePct": 37.109614206981014,
+   "bandPct": 74.21922841396203,
+   "absFloor": 65536,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 13280,
+     "min": 13064,
+     "max": 13280,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 63408,
+     "min": 58000,
+     "max": 68488,
+     "ratio": 4.774698795180723,
+     "gap": 50128,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 42280,
+     "min": 24520,
+     "max": 48328,
+     "ratio": 3.183734939759036,
+     "gap": 29000,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "smithy": {
+     "n": 5,
+     "median": -31096,
+     "min": -51040,
+     "max": -30120,
+     "ratio": -2.341566265060241,
+     "gap": -44376,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "aws-sig": {
+     "n": 5,
+     "median": 14400,
+     "min": 14336,
+     "max": 14480,
+     "ratio": 1.0843373493975903,
+     "gap": 1120,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 112680,
+     "min": 81656,
+     "max": 112688,
+     "ratio": 8.484939759036145,
+     "gap": 99400,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "minio": {
+     "n": 5,
+     "median": -8472,
+     "min": -8472,
+     "max": -8472,
+     "ratio": -0.6379518072289156,
+     "gap": -21752,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "tiny-oss": {
+     "n": 5,
+     "median": 22952,
+     "min": 17240,
+     "max": 27176,
+     "ratio": 1.7283132530120482,
+     "gap": 9672,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 22248,
+     "min": 20952,
+     "max": 22744,
+     "ratio": 1.675301204819277,
+     "gap": 8968,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 13064,
+     "min": 13064,
+     "max": 17912,
+     "ratio": 0.9837349397590361,
+     "gap": -216,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "retained",
+   "runtime": "bun",
+   "workload": "bench-download",
+   "unit": "B",
+   "baseMedian": 862,
+   "baseRange": [
+    750,
+    862
+   ],
+   "aaRangePct": 12.993039443155451,
+   "bandPct": 25.986078886310903,
+   "absFloor": 65536,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 862,
+     "min": 750,
+     "max": 862,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 4130,
+     "min": 3841,
+     "max": 4130,
+     "ratio": 4.791183294663573,
+     "gap": 3268,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "aws4": {
+     "n": 5,
+     "median": -4135,
+     "min": -4139,
+     "max": 1109,
+     "ratio": -4.796983758700696,
+     "gap": -4997,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "smithy": {
+     "n": 5,
+     "median": 13921,
+     "min": 6290,
+     "max": 18250,
+     "ratio": 16.149651972157773,
+     "gap": 13059,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "aws-sig": {
+     "n": 5,
+     "median": -590,
+     "min": -2046,
+     "max": -554,
+     "ratio": -0.6844547563805105,
+     "gap": -1452,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "wdl": {
+     "n": 5,
+     "median": -1850,
+     "min": -3870,
+     "max": 565,
+     "ratio": -2.1461716937354987,
+     "gap": -2712,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "minio": {
+     "n": 5,
+     "median": 20409,
+     "min": 18649,
+     "max": 20441,
+     "ratio": 23.67633410672854,
+     "gap": 19547,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "tiny-oss": {
+     "n": 5,
+     "median": -172,
+     "min": -268,
+     "max": -140,
+     "ratio": -0.19953596287703015,
+     "gap": -1034,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "lean-s3": {
+     "n": 5,
+     "median": 11006,
+     "min": 10222,
+     "max": 11007,
+     "ratio": 12.767981438515081,
+     "gap": 10144,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 563,
+     "min": 497,
+     "max": 801,
+     "ratio": 0.6531322505800464,
+     "gap": -299,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 862,
+     "min": 862,
+     "max": 866,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "retained",
+   "runtime": "bun",
+   "workload": "bench-part-put",
+   "unit": "B",
+   "baseMedian": 9419,
+   "baseRange": [
+    9419,
+    9419
+   ],
+   "aaRangePct": 24.85401847329865,
+   "bandPct": 49.7080369465973,
+   "absFloor": 65536,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 9419,
+     "min": 9419,
+     "max": 9419,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 5621,
+     "min": 1698,
+     "max": 5725,
+     "ratio": 0.5967724811551121,
+     "gap": -3798,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 29953,
+     "min": 28465,
+     "max": 29989,
+     "ratio": 3.180061577662172,
+     "gap": 20534,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "smithy": {
+     "n": 5,
+     "median": 24343,
+     "min": 3370,
+     "max": 29928,
+     "ratio": 2.5844569487206708,
+     "gap": 14924,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 11081,
+     "min": 421,
+     "max": 12923,
+     "ratio": 1.1764518526382843,
+     "gap": 1662,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "minio": {
+     "n": 5,
+     "median": 4637,
+     "min": 2845,
+     "max": 4641,
+     "ratio": 0.49230279222847434,
+     "gap": -4782,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "s3mini": {
+     "n": 5,
+     "median": -1344,
+     "min": -2800,
+     "max": -1005,
+     "ratio": -0.14269030682662703,
+     "gap": -10763,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "tiny-oss": {
+     "n": 5,
+     "median": 3685,
+     "min": 3337,
+     "max": 4003,
+     "ratio": 0.39123049155961354,
+     "gap": -5734,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "lean-s3": {
+     "n": 5,
+     "median": 1721,
+     "min": 1721,
+     "max": 1721,
+     "ratio": 0.18271578723856036,
+     "gap": -7698,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 13901,
+     "min": 397,
+     "max": 13933,
+     "ratio": 1.475846692854868,
+     "gap": 4482,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 9419,
+     "min": 7078,
+     "max": 9419,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "retained",
+   "runtime": "bun",
+   "workload": "bench-encode",
+   "unit": "B",
+   "baseMedian": 2764,
+   "baseRange": [
+    1308,
+    2764
+   ],
+   "aaRangePct": 109.29811866859625,
+   "bandPct": 218.5962373371925,
+   "absFloor": 65536,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 2764,
+     "min": 1308,
+     "max": 2764,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": -2010,
+     "min": -4250,
+     "max": -51,
+     "ratio": -0.7272069464544139,
+     "gap": -4774,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 13779,
+     "min": 12535,
+     "max": 13811,
+     "ratio": 4.985166425470333,
+     "gap": 11015,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 602,
+     "min": 585,
+     "max": 11274,
+     "ratio": 0.2178002894356006,
+     "gap": -2162,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "lean-s3": {
+     "n": 5,
+     "median": 5325,
+     "min": 4045,
+     "max": 5357,
+     "ratio": 1.9265557163531115,
+     "gap": 2561,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": -1032,
+     "min": -2627,
+     "max": 77,
+     "ratio": -0.37337192474674386,
+     "gap": -3796,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 2764,
+     "min": -257,
+     "max": 2764,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "retained",
+   "runtime": "bun",
+   "workload": "bench-body-1k",
+   "unit": "B",
+   "baseMedian": 2101,
+   "baseRange": [
+    1205,
+    2101
+   ],
+   "aaRangePct": 42.64635887672537,
+   "bandPct": 85.29271775345075,
+   "absFloor": 65536,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 2101,
+     "min": 1205,
+     "max": 2101,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": -83,
+     "min": -383,
+     "max": 25,
+     "ratio": -0.039504997620180865,
+     "gap": -2184,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 1209,
+     "min": 1209,
+     "max": 1209,
+     "ratio": 0.575440266539743,
+     "gap": -892,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "smithy": {
+     "n": 5,
+     "median": 2937,
+     "min": -51,
+     "max": 2973,
+     "ratio": 1.3979057591623036,
+     "gap": 836,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "aws-sig": {
+     "n": 5,
+     "median": 3736,
+     "min": 3317,
+     "max": 4517,
+     "ratio": 1.7782008567348881,
+     "gap": 1635,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 868,
+     "min": -2028,
+     "max": 900,
+     "ratio": 0.41313660161827703,
+     "gap": -1233,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "minio": {
+     "n": 5,
+     "median": -52,
+     "min": -52,
+     "max": -52,
+     "ratio": -0.024750118990956686,
+     "gap": -2153,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "tiny-oss": {
+     "n": 5,
+     "median": -51,
+     "min": -1507,
+     "max": -51,
+     "ratio": -0.02427415516420752,
+     "gap": -2152,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": -387,
+     "min": -1539,
+     "max": -83,
+     "ratio": -0.18419800095192765,
+     "gap": -2488,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 2101,
+     "min": 2101,
+     "max": 2101,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "cpuUs",
+   "runtime": "node",
+   "workload": "bench-download",
+   "unit": "µs",
+   "baseMedian": 2.3248,
+   "baseRange": [
+    2.2075,
+    2.4463
+   ],
+   "aaRangePct": 17.59486333437375,
+   "bandPct": 35.1897266687475,
+   "absFloor": 0.1,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 2.3248,
+     "min": 2.2075,
+     "max": 2.4463,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 47.3353,
+     "min": 46.7056,
+     "max": 48.6926,
+     "ratio": 20.361020302821746,
+     "gap": 45.01049999999999,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 8.5401,
+     "min": 8.4594,
+     "max": 8.6268,
+     "ratio": 3.673477288368892,
+     "gap": 6.215300000000001,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "smithy": {
+     "n": 5,
+     "median": 15.0267,
+     "min": 14.8972,
+     "max": 15.0693,
+     "ratio": 6.463652787336544,
+     "gap": 12.7019,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws-sig": {
+     "n": 5,
+     "median": 65.8208,
+     "min": 65.2264,
+     "max": 66.6175,
+     "ratio": 28.312456985547144,
+     "gap": 63.496,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 85.511,
+     "min": 83.0359,
+     "max": 87.0277,
+     "ratio": 36.78208878183069,
+     "gap": 83.1862,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "minio": {
+     "n": 5,
+     "median": 14.1637,
+     "min": 13.8612,
+     "max": 14.3817,
+     "ratio": 6.092438059187887,
+     "gap": 11.8389,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "tiny-oss": {
+     "n": 5,
+     "median": 78.7869,
+     "min": 76.7324,
+     "max": 80.4843,
+     "ratio": 33.88975395732966,
+     "gap": 76.4621,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "lean-s3": {
+     "n": 5,
+     "median": 5.2701,
+     "min": 5.217,
+     "max": 5.3368,
+     "ratio": 2.2669046799724706,
+     "gap": 2.9453,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 76.4735,
+     "min": 72.119,
+     "max": 78.5007,
+     "ratio": 32.89465760495526,
+     "gap": 74.1487,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 2.2427,
+     "min": 1.9872,
+     "max": 2.3818,
+     "ratio": 0.9646851342050929,
+     "gap": -0.08210000000000006,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "cpuUs",
+   "runtime": "node",
+   "workload": "bench-part-put",
+   "unit": "µs",
+   "baseMedian": 2.244,
+   "baseRange": [
+    2.2308,
+    2.2795
+   ],
+   "aaRangePct": 3.342330184435429,
+   "bandPct": 6.684660368870858,
+   "absFloor": 0.1,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 2.244,
+     "min": 2.2308,
+     "max": 2.2795,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 39.5629,
+     "min": 39.2001,
+     "max": 40.8971,
+     "ratio": 17.630525846702316,
+     "gap": 37.3189,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 9.4765,
+     "min": 9.4446,
+     "max": 9.5911,
+     "ratio": 4.223039215686274,
+     "gap": 7.2325,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "smithy": {
+     "n": 5,
+     "median": 13.169,
+     "min": 13.0709,
+     "max": 13.7905,
+     "ratio": 5.868538324420677,
+     "gap": 10.925,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 74.6694,
+     "min": 73.9662,
+     "max": 81.1458,
+     "ratio": 33.27513368983957,
+     "gap": 72.4254,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "minio": {
+     "n": 5,
+     "median": 12.7549,
+     "min": 12.3795,
+     "max": 12.8964,
+     "ratio": 5.684001782531193,
+     "gap": 10.5109,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "s3mini": {
+     "n": 5,
+     "median": 26.884,
+     "min": 26.1853,
+     "max": 27.8108,
+     "ratio": 11.980392156862743,
+     "gap": 24.64,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "tiny-oss": {
+     "n": 5,
+     "median": 73.6863,
+     "min": 64.4945,
+     "max": 74.4981,
+     "ratio": 32.837032085561496,
+     "gap": 71.4423,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "lean-s3": {
+     "n": 5,
+     "median": 4.5297,
+     "min": 4.4981,
+     "max": 4.5814,
+     "ratio": 2.0185828877005347,
+     "gap": 2.2857,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 68.1758,
+     "min": 65.734,
+     "max": 73.5244,
+     "ratio": 30.381372549019602,
+     "gap": 65.9318,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 2.223,
+     "min": 2.1996,
+     "max": 2.2739,
+     "ratio": 0.9906417112299464,
+     "gap": -0.02100000000000035,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "cpuUs",
+   "runtime": "node",
+   "workload": "bench-encode",
+   "unit": "µs",
+   "baseMedian": 2.8268,
+   "baseRange": [
+    2.6428,
+    2.8719
+   ],
+   "aaRangePct": 17.2744140255216,
+   "bandPct": 34.5488280510432,
+   "absFloor": 0.1,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 2.8268,
+     "min": 2.6428,
+     "max": 2.8719,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 38.2533,
+     "min": 37.1675,
+     "max": 38.6025,
+     "ratio": 13.532368756190747,
+     "gap": 35.426500000000004,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 10.1184,
+     "min": 10.09,
+     "max": 10.1464,
+     "ratio": 3.579453799349087,
+     "gap": 7.291599999999999,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 78.2992,
+     "min": 74.1837,
+     "max": 81.0194,
+     "ratio": 27.6988821282015,
+     "gap": 75.4724,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "lean-s3": {
+     "n": 5,
+     "median": 6.5097,
+     "min": 6.4789,
+     "max": 6.5284,
+     "ratio": 2.3028512805999717,
+     "gap": 3.6828999999999996,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 73.181,
+     "min": 67.0339,
+     "max": 74.0785,
+     "ratio": 25.888283571529644,
+     "gap": 70.35419999999999,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 2.6409,
+     "min": 2.5678,
+     "max": 3.024,
+     "ratio": 0.9342365926135558,
+     "gap": -0.18590000000000018,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "cpuUs",
+   "runtime": "node",
+   "workload": "bench-body-1k",
+   "unit": "µs",
+   "baseMedian": 2.6202,
+   "baseRange": [
+    2.591,
+    2.6278
+   ],
+   "aaRangePct": 5.491659684667534,
+   "bandPct": 10.983319369335067,
+   "absFloor": 0.1,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 2.6202,
+     "min": 2.591,
+     "max": 2.6278,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 38.5116,
+     "min": 36.9985,
+     "max": 42.0093,
+     "ratio": 14.697961987634532,
+     "gap": 35.891400000000004,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 8.0545,
+     "min": 7.9988,
+     "max": 8.5789,
+     "ratio": 3.07400198458133,
+     "gap": 5.4343,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "smithy": {
+     "n": 5,
+     "median": 14.149,
+     "min": 14.093,
+     "max": 14.6933,
+     "ratio": 5.399969467979543,
+     "gap": 11.528799999999999,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws-sig": {
+     "n": 5,
+     "median": 74.2358,
+     "min": 73.8586,
+     "max": 74.4701,
+     "ratio": 28.332112052515072,
+     "gap": 71.6156,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 78.4785,
+     "min": 71.4956,
+     "max": 82.383,
+     "ratio": 29.951339592397524,
+     "gap": 75.8583,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "minio": {
+     "n": 5,
+     "median": 14.2246,
+     "min": 13.8634,
+     "max": 14.6845,
+     "ratio": 5.428822227310892,
+     "gap": 11.6044,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "tiny-oss": {
+     "n": 5,
+     "median": 76.7821,
+     "min": 71.2143,
+     "max": 81.9981,
+     "ratio": 29.303908098618425,
+     "gap": 74.1619,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 69.4814,
+     "min": 64.5125,
+     "max": 74.9923,
+     "ratio": 26.51759407678803,
+     "gap": 66.8612,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 2.6258,
+     "min": 2.5958,
+     "max": 2.74,
+     "ratio": 1.0021372414319516,
+     "gap": 0.005599999999999827,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "cpuUs",
+   "runtime": "bun",
+   "workload": "bench-download",
+   "unit": "µs",
+   "baseMedian": 2.0143,
+   "baseRange": [
+    1.9464,
+    2.0425
+   ],
+   "aaRangePct": 4.770888149729438,
+   "bandPct": 9.541776299458876,
+   "absFloor": 0.1,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 2.0143,
+     "min": 1.9464,
+     "max": 2.0425,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 28.0657,
+     "min": 26.2583,
+     "max": 28.577,
+     "ratio": 13.933227423918979,
+     "gap": 26.0514,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 11.4654,
+     "min": 10.8702,
+     "max": 11.7681,
+     "ratio": 5.692002184381671,
+     "gap": 9.4511,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "smithy": {
+     "n": 5,
+     "median": 17.0457,
+     "min": 14.5539,
+     "max": 18.2655,
+     "ratio": 8.462344238693342,
+     "gap": 15.0314,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws-sig": {
+     "n": 5,
+     "median": 46.3757,
+     "min": 41.7766,
+     "max": 47.4934,
+     "ratio": 23.02323387777392,
+     "gap": 44.3614,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 70.541,
+     "min": 67.5512,
+     "max": 71.7151,
+     "ratio": 35.020106240381274,
+     "gap": 68.52669999999999,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "minio": {
+     "n": 5,
+     "median": 8.8288,
+     "min": 8.3938,
+     "max": 8.8954,
+     "ratio": 4.383061113041752,
+     "gap": 6.814499999999999,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "tiny-oss": {
+     "n": 5,
+     "median": 31.4592,
+     "min": 30.7471,
+     "max": 31.5767,
+     "ratio": 15.617931787717817,
+     "gap": 29.4449,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "lean-s3": {
+     "n": 5,
+     "median": 7.0597,
+     "min": 6.8344,
+     "max": 7.3848,
+     "ratio": 3.504790746164921,
+     "gap": 5.045400000000001,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 67.0327,
+     "min": 59.6783,
+     "max": 70.286,
+     "ratio": 33.27840937298318,
+     "gap": 65.0184,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 2.0755,
+     "min": 2.0401,
+     "max": 2.0878,
+     "ratio": 1.0303827632428137,
+     "gap": 0.06119999999999992,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "cpuUs",
+   "runtime": "bun",
+   "workload": "bench-part-put",
+   "unit": "µs",
+   "baseMedian": 1.9999,
+   "baseRange": [
+    1.9502,
+    2.0408
+   ],
+   "aaRangePct": 14.608401942157492,
+   "bandPct": 29.216803884314984,
+   "absFloor": 0.1,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 1.9999,
+     "min": 1.9502,
+     "max": 2.0408,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 24.4875,
+     "min": 23.0933,
+     "max": 30.1361,
+     "ratio": 12.244362218110906,
+     "gap": 22.4876,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 8.7565,
+     "min": 8.5706,
+     "max": 8.9535,
+     "ratio": 4.378468923446173,
+     "gap": 6.756600000000001,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "smithy": {
+     "n": 5,
+     "median": 10.8784,
+     "min": 9.8829,
+     "max": 12.1454,
+     "ratio": 5.439471973598679,
+     "gap": 8.878499999999999,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 68.4739,
+     "min": 59.536,
+     "max": 74.2664,
+     "ratio": 34.23866193309666,
+     "gap": 66.474,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "minio": {
+     "n": 5,
+     "median": 5.3678,
+     "min": 5.3214,
+     "max": 5.7735,
+     "ratio": 2.6840342017100856,
+     "gap": 3.3678999999999997,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "s3mini": {
+     "n": 5,
+     "median": 30.2951,
+     "min": 27.8154,
+     "max": 31.6806,
+     "ratio": 15.14830741537077,
+     "gap": 28.2952,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "tiny-oss": {
+     "n": 5,
+     "median": 27.8937,
+     "min": 27.676,
+     "max": 28.2241,
+     "ratio": 13.947547377368869,
+     "gap": 25.8938,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "lean-s3": {
+     "n": 5,
+     "median": 3.1596,
+     "min": 2.908,
+     "max": 3.2644,
+     "ratio": 1.5798789939496976,
+     "gap": 1.1597000000000002,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 67.2873,
+     "min": 59.6157,
+     "max": 73.0341,
+     "ratio": 33.64533226661333,
+     "gap": 65.2874,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 1.8948,
+     "min": 1.7525,
+     "max": 2.0293,
+     "ratio": 0.9474473723686184,
+     "gap": -0.10509999999999997,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "cpuUs",
+   "runtime": "bun",
+   "workload": "bench-encode",
+   "unit": "µs",
+   "baseMedian": 3.7239,
+   "baseRange": [
+    3.628,
+    3.8716
+   ],
+   "aaRangePct": 6.541529042133243,
+   "bandPct": 13.083058084266487,
+   "absFloor": 0.1,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 3.7239,
+     "min": 3.628,
+     "max": 3.8716,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 24.0716,
+     "min": 22.199,
+     "max": 30.3797,
+     "ratio": 6.464083353473509,
+     "gap": 20.3477,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 8.7485,
+     "min": 8.3742,
+     "max": 8.8414,
+     "ratio": 2.3492843524262197,
+     "gap": 5.0245999999999995,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 67.5661,
+     "min": 62.9393,
+     "max": 72.35,
+     "ratio": 18.143908268213433,
+     "gap": 63.842200000000005,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "lean-s3": {
+     "n": 5,
+     "median": 3.9185,
+     "min": 3.8867,
+     "max": 4.1497,
+     "ratio": 1.052257042348076,
+     "gap": 0.19459999999999988,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 62.3208,
+     "min": 56.3854,
+     "max": 66.4657,
+     "ratio": 16.735358092322564,
+     "gap": 58.5969,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 3.7077,
+     "min": 3.6656,
+     "max": 3.883,
+     "ratio": 0.9956497220655764,
+     "gap": -0.016199999999999992,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "cpuUs",
+   "runtime": "bun",
+   "workload": "bench-body-1k",
+   "unit": "µs",
+   "baseMedian": 2.1244,
+   "baseRange": [
+    2.041,
+    2.1366
+   ],
+   "aaRangePct": 4.500094144228965,
+   "bandPct": 9.00018828845793,
+   "absFloor": 0.1,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 2.1244,
+     "min": 2.041,
+     "max": 2.1366,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 21.1409,
+     "min": 20.3791,
+     "max": 21.9949,
+     "ratio": 9.951468649971755,
+     "gap": 19.016499999999997,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 5.0947,
+     "min": 4.9599,
+     "max": 5.1746,
+     "ratio": 2.3981830163810955,
+     "gap": 2.9702999999999995,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "smithy": {
+     "n": 5,
+     "median": 8.2215,
+     "min": 8.0958,
+     "max": 8.5935,
+     "ratio": 3.8700338919224255,
+     "gap": 6.097100000000001,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws-sig": {
+     "n": 5,
+     "median": 52.3897,
+     "min": 49.4795,
+     "max": 52.9128,
+     "ratio": 24.660939559405005,
+     "gap": 50.265299999999996,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 70.1775,
+     "min": 64.3549,
+     "max": 77.692,
+     "ratio": 33.03403313876859,
+     "gap": 68.0531,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "minio": {
+     "n": 5,
+     "median": 7.119,
+     "min": 6.9775,
+     "max": 7.1683,
+     "ratio": 3.351063829787234,
+     "gap": 4.9946,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "tiny-oss": {
+     "n": 5,
+     "median": 28.7628,
+     "min": 28.581,
+     "max": 29.2265,
+     "ratio": 13.539258143475804,
+     "gap": 26.638399999999997,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 65.2406,
+     "min": 54.5492,
+     "max": 65.9187,
+     "ratio": 30.710129919035964,
+     "gap": 63.1162,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 2.092,
+     "min": 2.0794,
+     "max": 2.1334,
+     "ratio": 0.9847486349086801,
+     "gap": -0.032399999999999984,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "gcCount",
+   "runtime": "node",
+   "workload": "bench-download",
+   "unit": "",
+   "baseMedian": 6,
+   "baseRange": [
+    6,
+    6
+   ],
+   "aaRangePct": 0,
+   "bandPct": 3,
+   "absFloor": 2,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 6,
+     "min": 6,
+     "max": 6,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 90,
+     "min": 90,
+     "max": 91,
+     "ratio": 15,
+     "gap": 84,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 24,
+     "min": 24,
+     "max": 24,
+     "ratio": 4,
+     "gap": 18,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "smithy": {
+     "n": 5,
+     "median": 45,
+     "min": 44,
+     "max": 45,
+     "ratio": 7.5,
+     "gap": 39,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws-sig": {
+     "n": 5,
+     "median": 49,
+     "min": 49,
+     "max": 49,
+     "ratio": 8.166666666666666,
+     "gap": 43,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 173,
+     "min": 172,
+     "max": 174,
+     "ratio": 28.833333333333332,
+     "gap": 167,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "minio": {
+     "n": 5,
+     "median": 19,
+     "min": 19,
+     "max": 19,
+     "ratio": 3.1666666666666665,
+     "gap": 13,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "tiny-oss": {
+     "n": 5,
+     "median": 118,
+     "min": 118,
+     "max": 118,
+     "ratio": 19.666666666666668,
+     "gap": 112,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "lean-s3": {
+     "n": 5,
+     "median": 15,
+     "min": 15,
+     "max": 15,
+     "ratio": 2.5,
+     "gap": 9,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 151,
+     "min": 151,
+     "max": 151,
+     "ratio": 25.166666666666668,
+     "gap": 145,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 6,
+     "min": 6,
+     "max": 6,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "gcCount",
+   "runtime": "node",
+   "workload": "bench-part-put",
+   "unit": "",
+   "baseMedian": 10,
+   "baseRange": [
+    10,
+    10
+   ],
+   "aaRangePct": 0,
+   "bandPct": 3,
+   "absFloor": 2,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 10,
+     "min": 10,
+     "max": 10,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 48,
+     "min": 48,
+     "max": 49,
+     "ratio": 4.8,
+     "gap": 38,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 31,
+     "min": 31,
+     "max": 31,
+     "ratio": 3.1,
+     "gap": 21,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "smithy": {
+     "n": 5,
+     "median": 49,
+     "min": 49,
+     "max": 49,
+     "ratio": 4.9,
+     "gap": 39,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 91,
+     "min": 91,
+     "max": 91,
+     "ratio": 9.1,
+     "gap": 81,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "minio": {
+     "n": 5,
+     "median": 22,
+     "min": 22,
+     "max": 22,
+     "ratio": 2.2,
+     "gap": 12,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "s3mini": {
+     "n": 5,
+     "median": 89,
+     "min": 89,
+     "max": 89,
+     "ratio": 8.9,
+     "gap": 79,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "tiny-oss": {
+     "n": 5,
+     "median": 122,
+     "min": 122,
+     "max": 122,
+     "ratio": 12.2,
+     "gap": 112,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "lean-s3": {
+     "n": 5,
+     "median": 14,
+     "min": 14,
+     "max": 14,
+     "ratio": 1.4,
+     "gap": 4,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 77,
+     "min": 77,
+     "max": 77,
+     "ratio": 7.7,
+     "gap": 67,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 10,
+     "min": 10,
+     "max": 10,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "gcCount",
+   "runtime": "node",
+   "workload": "bench-encode",
+   "unit": "",
+   "baseMedian": 14,
+   "baseRange": [
+    13,
+    14
+   ],
+   "aaRangePct": 7.142857142857142,
+   "bandPct": 14.285714285714285,
+   "absFloor": 2,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 14,
+     "min": 13,
+     "max": 14,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 48,
+     "min": 48,
+     "max": 48,
+     "ratio": 3.4285714285714284,
+     "gap": 34,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 33,
+     "min": 33,
+     "max": 33,
+     "ratio": 2.357142857142857,
+     "gap": 19,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 95,
+     "min": 95,
+     "max": 95,
+     "ratio": 6.785714285714286,
+     "gap": 81,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "lean-s3": {
+     "n": 5,
+     "median": 18,
+     "min": 18,
+     "max": 18,
+     "ratio": 1.2857142857142858,
+     "gap": 4,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 79,
+     "min": 79,
+     "max": 79,
+     "ratio": 5.642857142857143,
+     "gap": 65,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 14,
+     "min": 14,
+     "max": 14,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "gcCount",
+   "runtime": "node",
+   "workload": "bench-body-1k",
+   "unit": "",
+   "baseMedian": 10,
+   "baseRange": [
+    10,
+    10
+   ],
+   "aaRangePct": 0,
+   "bandPct": 3,
+   "absFloor": 2,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 10,
+     "min": 10,
+     "max": 10,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 44,
+     "min": 44,
+     "max": 44,
+     "ratio": 4.4,
+     "gap": 34,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 23,
+     "min": 23,
+     "max": 23,
+     "ratio": 2.3,
+     "gap": 13,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "smithy": {
+     "n": 5,
+     "median": 45,
+     "min": 45,
+     "max": 45,
+     "ratio": 4.5,
+     "gap": 35,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws-sig": {
+     "n": 5,
+     "median": 62,
+     "min": 62,
+     "max": 62,
+     "ratio": 6.2,
+     "gap": 52,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 87,
+     "min": 87,
+     "max": 87,
+     "ratio": 8.7,
+     "gap": 77,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "minio": {
+     "n": 5,
+     "median": 20,
+     "min": 20,
+     "max": 20,
+     "ratio": 2,
+     "gap": 10,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "tiny-oss": {
+     "n": 5,
+     "median": 119,
+     "min": 119,
+     "max": 119,
+     "ratio": 11.9,
+     "gap": 109,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 74,
+     "min": 74,
+     "max": 74,
+     "ratio": 7.4,
+     "gap": 64,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 10,
+     "min": 10,
+     "max": 10,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "gcCount",
+   "runtime": "bun",
+   "workload": "bench-download",
+   "unit": "",
+   "baseMedian": 3,
+   "baseRange": [
+    3,
+    3
+   ],
+   "aaRangePct": 0,
+   "bandPct": 3,
+   "absFloor": 2,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 3,
+     "min": 3,
+     "max": 3,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 27,
+     "min": 27,
+     "max": 27,
+     "ratio": 9,
+     "gap": 24,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 14,
+     "min": 14,
+     "max": 14,
+     "ratio": 4.666666666666667,
+     "gap": 11,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "smithy": {
+     "n": 5,
+     "median": 24,
+     "min": 24,
+     "max": 24,
+     "ratio": 8,
+     "gap": 21,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws-sig": {
+     "n": 5,
+     "median": 80,
+     "min": 80,
+     "max": 81,
+     "ratio": 26.666666666666668,
+     "gap": 77,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 47,
+     "min": 47,
+     "max": 47,
+     "ratio": 15.666666666666666,
+     "gap": 44,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "minio": {
+     "n": 5,
+     "median": 16,
+     "min": 16,
+     "max": 16,
+     "ratio": 5.333333333333333,
+     "gap": 13,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "tiny-oss": {
+     "n": 5,
+     "median": 79,
+     "min": 79,
+     "max": 79,
+     "ratio": 26.333333333333332,
+     "gap": 76,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "lean-s3": {
+     "n": 5,
+     "median": 9,
+     "min": 9,
+     "max": 9,
+     "ratio": 3,
+     "gap": 6,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 31,
+     "min": 30,
+     "max": 31,
+     "ratio": 10.333333333333334,
+     "gap": 28,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 3,
+     "min": 3,
+     "max": 3,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "gcCount",
+   "runtime": "bun",
+   "workload": "bench-part-put",
+   "unit": "",
+   "baseMedian": 5,
+   "baseRange": [
+    5,
+    5
+   ],
+   "aaRangePct": 0,
+   "bandPct": 3,
+   "absFloor": 2,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 5,
+     "min": 5,
+     "max": 5,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 26,
+     "min": 26,
+     "max": 26,
+     "ratio": 5.2,
+     "gap": 21,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 14,
+     "min": 14,
+     "max": 14,
+     "ratio": 2.8,
+     "gap": 9,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "smithy": {
+     "n": 5,
+     "median": 23,
+     "min": 23,
+     "max": 23,
+     "ratio": 4.6,
+     "gap": 18,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 43,
+     "min": 43,
+     "max": 43,
+     "ratio": 8.6,
+     "gap": 38,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "minio": {
+     "n": 5,
+     "median": 15,
+     "min": 15,
+     "max": 15,
+     "ratio": 3,
+     "gap": 10,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "s3mini": {
+     "n": 5,
+     "median": 20,
+     "min": 20,
+     "max": 20,
+     "ratio": 4,
+     "gap": 15,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "tiny-oss": {
+     "n": 5,
+     "median": 75,
+     "min": 75,
+     "max": 75,
+     "ratio": 15,
+     "gap": 70,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "lean-s3": {
+     "n": 5,
+     "median": 8,
+     "min": 8,
+     "max": 8,
+     "ratio": 1.6,
+     "gap": 3,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 30,
+     "min": 30,
+     "max": 30,
+     "ratio": 6,
+     "gap": 25,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 5,
+     "min": 5,
+     "max": 5,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "gcCount",
+   "runtime": "bun",
+   "workload": "bench-encode",
+   "unit": "",
+   "baseMedian": 7,
+   "baseRange": [
+    7,
+    7
+   ],
+   "aaRangePct": 0,
+   "bandPct": 3,
+   "absFloor": 2,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 7,
+     "min": 7,
+     "max": 7,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 29,
+     "min": 29,
+     "max": 30,
+     "ratio": 4.142857142857143,
+     "gap": 22,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 17,
+     "min": 17,
+     "max": 17,
+     "ratio": 2.4285714285714284,
+     "gap": 10,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 49,
+     "min": 49,
+     "max": 50,
+     "ratio": 7,
+     "gap": 42,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "lean-s3": {
+     "n": 5,
+     "median": 9,
+     "min": 9,
+     "max": 9,
+     "ratio": 1.2857142857142858,
+     "gap": 2,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 33,
+     "min": 33,
+     "max": 34,
+     "ratio": 4.714285714285714,
+     "gap": 26,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 7,
+     "min": 7,
+     "max": 7,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "gcCount",
+   "runtime": "bun",
+   "workload": "bench-body-1k",
+   "unit": "",
+   "baseMedian": 5,
+   "baseRange": [
+    5,
+    5
+   ],
+   "aaRangePct": 0,
+   "bandPct": 3,
+   "absFloor": 2,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 5,
+     "min": 5,
+     "max": 5,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 29,
+     "min": 29,
+     "max": 29,
+     "ratio": 5.8,
+     "gap": 24,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 15,
+     "min": 15,
+     "max": 15,
+     "ratio": 3,
+     "gap": 10,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "smithy": {
+     "n": 5,
+     "median": 26,
+     "min": 26,
+     "max": 26,
+     "ratio": 5.2,
+     "gap": 21,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws-sig": {
+     "n": 5,
+     "median": 110,
+     "min": 110,
+     "max": 110,
+     "ratio": 22,
+     "gap": 105,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 47,
+     "min": 47,
+     "max": 47,
+     "ratio": 9.4,
+     "gap": 42,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "minio": {
+     "n": 5,
+     "median": 18,
+     "min": 18,
+     "max": 18,
+     "ratio": 3.6,
+     "gap": 13,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "tiny-oss": {
+     "n": 5,
+     "median": 79,
+     "min": 79,
+     "max": 79,
+     "ratio": 15.8,
+     "gap": 74,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 33,
+     "min": 32,
+     "max": 33,
+     "ratio": 6.6,
+     "gap": 28,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 5,
+     "min": 5,
+     "max": 5,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "gcMs",
+   "runtime": "node",
+   "workload": "bench-download",
+   "unit": "ms",
+   "baseMedian": 0.3639717102050781,
+   "baseRange": [
+    0.29460620880126953,
+    0.5036745071411133
+   ],
+   "aaRangePct": 57.4408099525222,
+   "bandPct": 114.8816199050444,
+   "absFloor": 1,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 0.3639717102050781,
+     "min": 0.29460620880126953,
+     "max": 0.5036745071411133,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 16.53946828842163,
+     "min": 14.803591251373291,
+     "max": 17.811261653900146,
+     "ratio": 45.441631381467936,
+     "gap": 16.175496578216553,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 3.232436180114746,
+     "min": 3.0234618186950684,
+     "max": 3.376084804534912,
+     "ratio": 8.881009401234632,
+     "gap": 2.868464469909668,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "smithy": {
+     "n": 5,
+     "median": 16.848185539245605,
+     "min": 15.831361770629883,
+     "max": 17.06693744659424,
+     "ratio": 46.28982161759928,
+     "gap": 16.484213829040527,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws-sig": {
+     "n": 5,
+     "median": 29.255606651306152,
+     "min": 28.188626766204834,
+     "max": 29.55308437347412,
+     "ratio": 80.37879272216574,
+     "gap": 28.891634941101074,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 40.08888339996338,
+     "min": 32.30399990081787,
+     "max": 42.38578224182129,
+     "ratio": 110.14285527129427,
+     "gap": 39.7249116897583,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "minio": {
+     "n": 5,
+     "median": 17.711344718933105,
+     "min": 16.536049842834473,
+     "max": 19.3599591255188,
+     "ratio": 48.6613223564923,
+     "gap": 17.347373008728027,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "tiny-oss": {
+     "n": 5,
+     "median": 7.663839817047119,
+     "min": 7.28007698059082,
+     "max": 8.66476583480835,
+     "ratio": 21.05614145871108,
+     "gap": 7.299868106842041,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "lean-s3": {
+     "n": 5,
+     "median": 1.8138623237609863,
+     "min": 1.6881413459777832,
+     "max": 2.1091995239257812,
+     "ratio": 4.983525567794745,
+     "gap": 1.4498906135559082,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 41.28169918060303,
+     "min": 24.908225536346436,
+     "max": 45.817211627960205,
+     "ratio": 113.4200764046828,
+     "gap": 40.91772747039795,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 0.39793968200683594,
+     "min": 0.28618478775024414,
+     "max": 0.504941463470459,
+     "ratio": 1.093325857063503,
+     "gap": 0.03396797180175781,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "gcMs",
+   "runtime": "node",
+   "workload": "bench-part-put",
+   "unit": "ms",
+   "baseMedian": 0.41832447052001953,
+   "baseRange": [
+    0.3822803497314453,
+    0.6026816368103027
+   ],
+   "aaRangePct": 64.73686448585988,
+   "bandPct": 129.47372897171977,
+   "absFloor": 1,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 0.41832447052001953,
+     "min": 0.3822803497314453,
+     "max": 0.6026816368103027,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 7.4706196784973145,
+     "min": 4.862409591674805,
+     "max": 9.806981563568115,
+     "ratio": 17.858433357270687,
+     "gap": 7.052295207977295,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 2.502788543701172,
+     "min": 2.4041852951049805,
+     "max": 2.589522361755371,
+     "ratio": 5.98288821256369,
+     "gap": 2.0844640731811523,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "smithy": {
+     "n": 5,
+     "median": 10.450653553009033,
+     "min": 10.356630802154541,
+     "max": 13.485353469848633,
+     "ratio": 24.982171231861756,
+     "gap": 10.032329082489014,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 23.4856219291687,
+     "min": 16.34830951690674,
+     "max": 33.82193994522095,
+     "ratio": 56.14211834171141,
+     "gap": 23.06729745864868,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "minio": {
+     "n": 5,
+     "median": 12.549979209899902,
+     "min": 7.959660053253174,
+     "max": 14.654619216918945,
+     "ratio": 30.00058589519999,
+     "gap": 12.131654739379883,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "s3mini": {
+     "n": 5,
+     "median": 9.711914539337158,
+     "min": 9.083544254302979,
+     "max": 9.905817031860352,
+     "ratio": 23.216223825644885,
+     "gap": 9.293590068817139,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "tiny-oss": {
+     "n": 5,
+     "median": 5.39784049987793,
+     "min": 5.287471771240234,
+     "max": 6.0194993019104,
+     "ratio": 12.903477755360257,
+     "gap": 4.97951602935791,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "lean-s3": {
+     "n": 5,
+     "median": 0.8786172866821289,
+     "min": 0.8446183204650879,
+     "max": 0.9274230003356934,
+     "ratio": 2.100324864070034,
+     "gap": 0.4602928161621094,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 19.866957664489746,
+     "min": 12.960780620574951,
+     "max": 32.08225631713867,
+     "ratio": 47.49174161337756,
+     "gap": 19.448633193969727,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 0.4036893844604492,
+     "min": 0.3798356056213379,
+     "max": 0.6411714553833008,
+     "ratio": 0.9650149893421788,
+     "gap": -0.014635086059570312,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "gcMs",
+   "runtime": "node",
+   "workload": "bench-encode",
+   "unit": "ms",
+   "baseMedian": 0.511101245880127,
+   "baseRange": [
+    0.49492502212524414,
+    0.6699504852294922
+   ],
+   "aaRangePct": 34.24477332330712,
+   "bandPct": 68.48954664661424,
+   "absFloor": 1,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 0.511101245880127,
+     "min": 0.49492502212524414,
+     "max": 0.6699504852294922,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 9.612914562225342,
+     "min": 7.48689603805542,
+     "max": 15.295019149780273,
+     "ratio": 18.808239345360434,
+     "gap": 9.101813316345215,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 3.2241992950439453,
+     "min": 3.212897300720215,
+     "max": 3.277912139892578,
+     "ratio": 6.308337772669302,
+     "gap": 2.7130980491638184,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 27.702805042266846,
+     "min": 16.025973796844482,
+     "max": 35.24455499649048,
+     "ratio": 54.202186485697254,
+     "gap": 27.19170379638672,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "lean-s3": {
+     "n": 5,
+     "median": 1.8647112846374512,
+     "min": 1.8265385627746582,
+     "max": 2.1149473190307617,
+     "ratio": 3.6484185856882028,
+     "gap": 1.3536100387573242,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 38.87664031982422,
+     "min": 16.66304636001587,
+     "max": 43.44149971008301,
+     "ratio": 76.06446009122486,
+     "gap": 38.36553907394409,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 0.5570955276489258,
+     "min": 0.5374646186828613,
+     "max": 0.6661925315856934,
+     "ratio": 1.0899905491124282,
+     "gap": 0.04599428176879883,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "gcMs",
+   "runtime": "node",
+   "workload": "bench-body-1k",
+   "unit": "ms",
+   "baseMedian": 0.40689802169799805,
+   "baseRange": [
+    0.3736391067504883,
+    0.4784111976623535
+   ],
+   "aaRangePct": 25.74898016821219,
+   "bandPct": 51.49796033642438,
+   "absFloor": 1,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 0.40689802169799805,
+     "min": 0.3736391067504883,
+     "max": 0.4784111976623535,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 5.645832538604736,
+     "min": 4.786030292510986,
+     "max": 13.774135112762451,
+     "ratio": 13.875301027624815,
+     "gap": 5.238934516906738,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 2.8955421447753906,
+     "min": 2.84334659576416,
+     "max": 3.0253167152404785,
+     "ratio": 7.116137190080708,
+     "gap": 2.4886441230773926,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "smithy": {
+     "n": 5,
+     "median": 15.445049285888672,
+     "min": 14.65633773803711,
+     "max": 18.410460948944092,
+     "ratio": 37.958034844789864,
+     "gap": 15.038151264190674,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws-sig": {
+     "n": 5,
+     "median": 28.681857109069824,
+     "min": 28.141569137573242,
+     "max": 28.874642372131348,
+     "ratio": 70.48905519220651,
+     "gap": 28.274959087371826,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 34.883183002471924,
+     "min": 12.840033531188965,
+     "max": 41.53432750701904,
+     "ratio": 85.7295468208553,
+     "gap": 34.476284980773926,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "minio": {
+     "n": 5,
+     "median": 19.2531476020813,
+     "min": 15.305281639099121,
+     "max": 22.975273609161377,
+     "ratio": 47.31688672689368,
+     "gap": 18.8462495803833,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "tiny-oss": {
+     "n": 5,
+     "median": 7.9670233726501465,
+     "min": 7.1456427574157715,
+     "max": 8.208680629730225,
+     "ratio": 19.57990196020986,
+     "gap": 7.560125350952148,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 38.57689332962036,
+     "min": 19.24316167831421,
+     "max": 41.969460010528564,
+     "ratio": 94.80727669463172,
+     "gap": 38.16999530792236,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 0.39957237243652344,
+     "min": 0.39588403701782227,
+     "max": 0.4086027145385742,
+     "ratio": 0.9819963507541658,
+     "gap": -0.007325649261474609,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "gcMs",
+   "runtime": "bun",
+   "workload": "bench-download",
+   "unit": "ms",
+   "baseMedian": 1.188508,
+   "baseRange": [
+    0.891594,
+    1.8465260000000001
+   ],
+   "aaRangePct": 80.34712429365223,
+   "bandPct": 160.69424858730446,
+   "absFloor": 1,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 1.188508,
+     "min": 0.891594,
+     "max": 1.8465260000000001,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 7.408841999999999,
+     "min": 7.273701000000001,
+     "max": 9.852271,
+     "ratio": 6.233733386733618,
+     "gap": 6.220333999999999,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 5.585984999999999,
+     "min": 5.263701999999999,
+     "max": 6.341398,
+     "ratio": 4.699997812383256,
+     "gap": 4.397476999999999,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "smithy": {
+     "n": 5,
+     "median": 10.833334,
+     "min": 9.768188999999998,
+     "max": 11.448431000000001,
+     "ratio": 9.115070323464378,
+     "gap": 9.644826,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws-sig": {
+     "n": 5,
+     "median": 30.478596,
+     "min": 17.616687999999993,
+     "max": 31.790270999999997,
+     "ratio": 25.6444180434629,
+     "gap": 29.290088,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 21.307694999999992,
+     "min": 14.888252999999999,
+     "max": 25.751500000000004,
+     "ratio": 17.928103975741006,
+     "gap": 20.119186999999993,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "minio": {
+     "n": 5,
+     "median": 7.964173999999999,
+     "min": 7.482375000000001,
+     "max": 8.655418999999998,
+     "ratio": 6.700984764090776,
+     "gap": 6.775665999999999,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "tiny-oss": {
+     "n": 5,
+     "median": 34.56150999999999,
+     "min": 32.835770000000004,
+     "max": 35.95448,
+     "ratio": 29.07974536141111,
+     "gap": 33.37300199999999,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "lean-s3": {
+     "n": 5,
+     "median": 3.599782,
+     "min": 3.0049530000000004,
+     "max": 4.594854000000001,
+     "ratio": 3.028824374762307,
+     "gap": 2.4112739999999997,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 13.857583000000002,
+     "min": 12.881646999999997,
+     "max": 16.480593000000006,
+     "ratio": 11.659646380167406,
+     "gap": 12.669075000000001,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 0.9577119999999999,
+     "min": 0.8931769999999999,
+     "max": 0.999873,
+     "ratio": 0.8058103100694316,
+     "gap": -0.230796,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "gcMs",
+   "runtime": "bun",
+   "workload": "bench-part-put",
+   "unit": "ms",
+   "baseMedian": 1.7022300000000001,
+   "baseRange": [
+    1.4723199999999999,
+    1.9280739999999998
+   ],
+   "aaRangePct": 51.87132397386637,
+   "bandPct": 103.74264794773273,
+   "absFloor": 1,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 1.7022300000000001,
+     "min": 1.4723199999999999,
+     "max": 1.9280739999999998,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 7.797921,
+     "min": 5.769272999999998,
+     "max": 8.483506,
+     "ratio": 4.581003154685324,
+     "gap": 6.0956909999999995,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 5.067906,
+     "min": 4.817086,
+     "max": 5.3855450000000005,
+     "ratio": 2.9772157699018345,
+     "gap": 3.3656759999999997,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "smithy": {
+     "n": 5,
+     "median": 9.647168999999998,
+     "min": 8.648389000000002,
+     "max": 10.716966,
+     "ratio": 5.66737103681641,
+     "gap": 7.944938999999998,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 16.104972,
+     "min": 13.624711000000003,
+     "max": 17.134638000000002,
+     "ratio": 9.461102201230151,
+     "gap": 14.402742,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "minio": {
+     "n": 5,
+     "median": 7.2878430000000005,
+     "min": 6.651711,
+     "max": 8.253160000000001,
+     "ratio": 4.281350346310428,
+     "gap": 5.585613,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "s3mini": {
+     "n": 5,
+     "median": 7.800709,
+     "min": 7.204219000000001,
+     "max": 8.804541999999998,
+     "ratio": 4.582641006209501,
+     "gap": 6.098479,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "tiny-oss": {
+     "n": 5,
+     "median": 32.064318000000014,
+     "min": 30.509867000000003,
+     "max": 33.386011999999994,
+     "ratio": 18.836654271161954,
+     "gap": 30.362088000000014,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "lean-s3": {
+     "n": 5,
+     "median": 3.060411,
+     "min": 2.427034,
+     "max": 3.2111600000000005,
+     "ratio": 1.7978833647626937,
+     "gap": 1.358181,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 13.986984999999997,
+     "min": 12.288025000000001,
+     "max": 16.300147,
+     "ratio": 8.216859648813612,
+     "gap": 12.284754999999997,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 1.522024,
+     "min": 1.3682940000000001,
+     "max": 2.157788,
+     "ratio": 0.8941353401126757,
+     "gap": -0.1802060000000001,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "gcMs",
+   "runtime": "bun",
+   "workload": "bench-encode",
+   "unit": "ms",
+   "baseMedian": 2.113415,
+   "baseRange": [
+    1.803186,
+    2.313968
+   ],
+   "aaRangePct": 24.168561309539307,
+   "bandPct": 48.33712261907861,
+   "absFloor": 1,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 2.113415,
+     "min": 1.803186,
+     "max": 2.313968,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 8.419492000000004,
+     "min": 6.458814,
+     "max": 13.979199000000003,
+     "ratio": 3.9838328014138273,
+     "gap": 6.306077000000004,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 6.440488,
+     "min": 5.92451,
+     "max": 6.858803999999998,
+     "ratio": 3.047431763283596,
+     "gap": 4.327073,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 15.356605000000002,
+     "min": 13.734744999999998,
+     "max": 21.332842000000007,
+     "ratio": 7.266251540752764,
+     "gap": 13.243190000000002,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "lean-s3": {
+     "n": 5,
+     "median": 3.3503819999999997,
+     "min": 2.938406,
+     "max": 3.544066,
+     "ratio": 1.585292997352626,
+     "gap": 1.236967,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 13.824212000000003,
+     "min": 9.259663,
+     "max": 15.884845000000002,
+     "ratio": 6.5411724625783405,
+     "gap": 11.710797000000003,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 2.210581,
+     "min": 1.980376,
+     "max": 2.240764,
+     "ratio": 1.04597582585531,
+     "gap": 0.09716600000000009,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "gcMs",
+   "runtime": "bun",
+   "workload": "bench-body-1k",
+   "unit": "ms",
+   "baseMedian": 1.447232,
+   "baseRange": [
+    1.2288100000000002,
+    1.594748
+   ],
+   "aaRangePct": 25.285372352186787,
+   "bandPct": 50.570744704373574,
+   "absFloor": 1,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 1.447232,
+     "min": 1.2288100000000002,
+     "max": 1.594748,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 6.638955999999999,
+     "min": 6.436708,
+     "max": 12.225981,
+     "ratio": 4.587347432892583,
+     "gap": 5.191723999999999,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 5.361259,
+     "min": 4.798022,
+     "max": 5.884393,
+     "ratio": 3.704491747003936,
+     "gap": 3.9140270000000004,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "smithy": {
+     "n": 5,
+     "median": 11.150076999999998,
+     "min": 9.537676999999999,
+     "max": 12.156685999999997,
+     "ratio": 7.704415739839913,
+     "gap": 9.702844999999998,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws-sig": {
+     "n": 5,
+     "median": 41.40965299999999,
+     "min": 37.116539,
+     "max": 42.139023999999985,
+     "ratio": 28.613002614646437,
+     "gap": 39.96242099999999,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 18.374591000000002,
+     "min": 14.560765999999996,
+     "max": 22.094183,
+     "ratio": 12.69636865409278,
+     "gap": 16.927359000000003,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "minio": {
+     "n": 5,
+     "median": 8.276900000000001,
+     "min": 7.722587000000001,
+     "max": 8.467087000000001,
+     "ratio": 5.719124508026357,
+     "gap": 6.829668000000002,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "tiny-oss": {
+     "n": 5,
+     "median": 33.638477,
+     "min": 32.872916999999994,
+     "max": 34.50901300000002,
+     "ratio": 23.243320352231017,
+     "gap": 32.191245,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 15.015683,
+     "min": 12.156846999999999,
+     "max": 16.532536000000004,
+     "ratio": 10.375449824216158,
+     "gap": 13.568451,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 1.4371759999999998,
+     "min": 1.396531,
+     "max": 1.713581,
+     "ratio": 0.9930515632600715,
+     "gap": -0.010056000000000287,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "maxRss",
+   "runtime": "node",
+   "workload": "-",
+   "unit": "B",
+   "baseMedian": 86966272,
+   "baseRange": [
+    86179840,
+    87142400
+   ],
+   "aaRangePct": 2.7832535436027412,
+   "bandPct": 5.5665070872054825,
+   "absFloor": 2097152,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 86966272,
+     "min": 86179840,
+     "max": 87142400,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 105664512,
+     "min": 103251968,
+     "max": 106389504,
+     "ratio": 1.2150056518462697,
+     "gap": 18698240,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 86093824,
+     "min": 85889024,
+     "max": 87097344,
+     "ratio": 0.9899679728711379,
+     "gap": -872448,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "smithy": {
+     "n": 5,
+     "median": 87928832,
+     "min": 87273472,
+     "max": 88571904,
+     "ratio": 1.0110681989449888,
+     "gap": 962560,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "aws-sig": {
+     "n": 5,
+     "median": 145932288,
+     "min": 145244160,
+     "max": 146763776,
+     "ratio": 1.678033157498116,
+     "gap": 58966016,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 102805504,
+     "min": 102211584,
+     "max": 103636992,
+     "ratio": 1.1821307460437076,
+     "gap": 15839232,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "minio": {
+     "n": 5,
+     "median": 89534464,
+     "min": 87740416,
+     "max": 89702400,
+     "ratio": 1.0295308967596082,
+     "gap": 2568192,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "s3mini": {
+     "n": 5,
+     "median": 86933504,
+     "min": 86134784,
+     "max": 87785472,
+     "ratio": 0.9996232102486813,
+     "gap": -32768,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "tiny-oss": {
+     "n": 5,
+     "median": 88363008,
+     "min": 87220224,
+     "max": 88756224,
+     "ratio": 1.0160606631499622,
+     "gap": 1396736,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "lean-s3": {
+     "n": 5,
+     "median": 84910080,
+     "min": 84320256,
+     "max": 85696512,
+     "ratio": 0.9763564431047476,
+     "gap": -2056192,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 102367232,
+     "min": 100974592,
+     "max": 102739968,
+     "ratio": 1.1770911831198192,
+     "gap": 15400960,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 87269376,
+     "min": 86298624,
+     "max": 88727552,
+     "ratio": 1.0034853051996986,
+     "gap": 303104,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "maxRss",
+   "runtime": "bun",
+   "workload": "-",
+   "unit": "B",
+   "baseMedian": 85442560,
+   "baseRange": [
+    84250624,
+    86298624
+   ],
+   "aaRangePct": 2.3969319271332696,
+   "bandPct": 4.793863854266539,
+   "absFloor": 2097152,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 85442560,
+     "min": 84250624,
+     "max": 86298624,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 84828160,
+     "min": 84144128,
+     "max": 85352448,
+     "ratio": 0.9928092042186002,
+     "gap": -614400,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 89616384,
+     "min": 88567808,
+     "max": 91201536,
+     "ratio": 1.048849472674976,
+     "gap": 4173824,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "smithy": {
+     "n": 5,
+     "median": 95457280,
+     "min": 92397568,
+     "max": 98766848,
+     "ratio": 1.1172099712368169,
+     "gap": 10014720,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws-sig": {
+     "n": 5,
+     "median": 101470208,
+     "min": 99348480,
+     "max": 101765120,
+     "ratio": 1.1875838926174496,
+     "gap": 16027648,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 96141312,
+     "min": 93290496,
+     "max": 97972224,
+     "ratio": 1.125215723873442,
+     "gap": 10698752,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "minio": {
+     "n": 5,
+     "median": 90157056,
+     "min": 89604096,
+     "max": 92348416,
+     "ratio": 1.055177372962608,
+     "gap": 4714496,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "s3mini": {
+     "n": 5,
+     "median": 90755072,
+     "min": 89763840,
+     "max": 91811840,
+     "ratio": 1.062176414189837,
+     "gap": 5312512,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "tiny-oss": {
+     "n": 5,
+     "median": 80617472,
+     "min": 79720448,
+     "max": 81297408,
+     "ratio": 0.9435282837967401,
+     "gap": -4825088,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "lean-s3": {
+     "n": 5,
+     "median": 80576512,
+     "min": 80191488,
+     "max": 80986112,
+     "ratio": 0.9430488974113135,
+     "gap": -4866048,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 84082688,
+     "min": 83628032,
+     "max": 84393984,
+     "ratio": 0.9840843720038351,
+     "gap": -1359872,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 85168128,
+     "min": 84127744,
+     "max": 85663744,
+     "ratio": 0.9967881112176414,
+     "gap": -274432,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "cacheEntry",
+   "runtime": "node",
+   "workload": "-",
+   "unit": "B",
+   "baseMedian": 341,
+   "baseRange": [
+    341,
+    342.392
+   ],
+   "aaRangePct": 0.40821114369501343,
+   "bandPct": 3,
+   "absFloor": 5,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 341,
+     "min": 341,
+     "max": 342.392,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 342.392,
+     "min": 341,
+     "max": 342.392,
+     "ratio": 1.00408211143695,
+     "gap": 1.391999999999996,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "cacheEntry",
+   "runtime": "bun",
+   "workload": "-",
+   "unit": "B",
+   "baseMedian": 358.585,
+   "baseRange": [
+    357.381,
+    360.037
+   ],
+   "aaRangePct": 0.7406890974246011,
+   "bandPct": 3,
+   "absFloor": 5,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 358.585,
+     "min": 357.381,
+     "max": 360.037,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 359.061,
+     "min": 358.805,
+     "max": 360.069,
+     "ratio": 1.0013274397980954,
+     "gap": 0.4759999999999991,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "firstMs",
+   "runtime": "node",
+   "workload": "-",
+   "unit": "ms",
+   "baseMedian": 1.352917999999999,
+   "baseRange": [
+    0.8363709999999998,
+    2.4107730000000025
+   ],
+   "aaRangePct": 116.37083696129433,
+   "bandPct": 232.74167392258866,
+   "absFloor": 1,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 1.352917999999999,
+     "min": 0.8363709999999998,
+     "max": 2.4107730000000025,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 18.183967,
+     "min": 17.445986999999995,
+     "max": 18.397069,
+     "ratio": 13.44055367731083,
+     "gap": 16.831049,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 1.9712320000000005,
+     "min": 0.5617930000000015,
+     "max": 3.153972000000003,
+     "ratio": 1.457022524646728,
+     "gap": 0.6183140000000016,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "smithy": {
+     "n": 5,
+     "median": 10.685156000000003,
+     "min": 9.398438999999996,
+     "max": 12.149647000000005,
+     "ratio": 7.897859293763562,
+     "gap": 9.332238000000004,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws-sig": {
+     "n": 5,
+     "median": 7.818808000000001,
+     "min": 6.3942919999999965,
+     "max": 8.708375,
+     "ratio": 5.7792179570380515,
+     "gap": 6.465890000000002,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 18.179147999999994,
+     "min": 16.939852000000002,
+     "max": 20.041829000000003,
+     "ratio": 13.43699174672819,
+     "gap": 16.826229999999995,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "minio": {
+     "n": 5,
+     "median": 16.248576,
+     "min": 15.577491000000006,
+     "max": 17.620880000000003,
+     "ratio": 12.010022780390248,
+     "gap": 14.895658000000001,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "s3mini": {
+     "n": 5,
+     "median": 7.640567000000004,
+     "min": 6.766461000000003,
+     "max": 8.903836000000002,
+     "ratio": 5.647472352352478,
+     "gap": 6.287649000000005,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "tiny-oss": {
+     "n": 5,
+     "median": 3.2810770000000034,
+     "min": 2.428962000000002,
+     "max": 3.7611920000000048,
+     "ratio": 2.4251854140457927,
+     "gap": 1.9281590000000044,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "lean-s3": {
+     "n": 5,
+     "median": 1.369831000000005,
+     "min": 0.26723400000000197,
+     "max": 3.205573000000001,
+     "ratio": 1.0125011271932267,
+     "gap": 0.01691300000000595,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 16.904740000000007,
+     "min": 16.592605999999996,
+     "max": 17.333963000000008,
+     "ratio": 12.495021871244244,
+     "gap": 15.551822000000008,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 1.9679439999999992,
+     "min": 1.075885000000003,
+     "max": 3.0991549999999997,
+     "ratio": 1.4545922221450234,
+     "gap": 0.6150260000000003,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  },
+  {
+   "metric": "firstMs",
+   "runtime": "bun",
+   "workload": "-",
+   "unit": "ms",
+   "baseMedian": 1.7965250000000008,
+   "baseRange": [
+    1.6308309999999988,
+    1.8971159999999987
+   ],
+   "aaRangePct": 26.38480082076715,
+   "bandPct": 52.7696016415343,
+   "absFloor": 1,
+   "arms": {
+    "sigflint-A": {
+     "n": 5,
+     "median": 1.7965250000000008,
+     "min": 1.6308309999999988,
+     "max": 1.8971159999999987,
+     "ratio": 1,
+     "gap": 0,
+     "unsettled": false,
+     "verdict": "baseline"
+    },
+    "aws4fetch": {
+     "n": 5,
+     "median": 2.4750510000000006,
+     "min": 1.889240000000001,
+     "max": 2.743986999999999,
+     "ratio": 1.3776880366262643,
+     "gap": 0.6785259999999997,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "aws4": {
+     "n": 5,
+     "median": 2.425802000000001,
+     "min": 2.3869539999999994,
+     "max": 2.6784930000000013,
+     "ratio": 1.3502745578269157,
+     "gap": 0.6292770000000001,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "smithy": {
+     "n": 5,
+     "median": 10.421883,
+     "min": 10.292463999999999,
+     "max": 11.655679000000001,
+     "ratio": 5.801134412268126,
+     "gap": 8.625357999999999,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "aws-sig": {
+     "n": 5,
+     "median": 3.5617579999999993,
+     "min": 3.34957,
+     "max": 4.615134000000003,
+     "ratio": 1.9825819290018216,
+     "gap": 1.7652329999999985,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "wdl": {
+     "n": 5,
+     "median": 3.7792650000000005,
+     "min": 3.2004670000000015,
+     "max": 4.466899000000003,
+     "ratio": 2.1036528854315963,
+     "gap": 1.9827399999999997,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "minio": {
+     "n": 5,
+     "median": 15.317173000000002,
+     "min": 14.801675999999999,
+     "max": 15.72409,
+     "ratio": 8.526000473135634,
+     "gap": 13.520648000000001,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "s3mini": {
+     "n": 5,
+     "median": 3.8273740000000007,
+     "min": 3.579905,
+     "max": 4.33047,
+     "ratio": 2.130431805847399,
+     "gap": 2.030849,
+     "unsettled": false,
+     "verdict": "more than sigflint"
+    },
+    "tiny-oss": {
+     "n": 5,
+     "median": 2.0433330000000005,
+     "min": 1.7699829999999999,
+     "max": 2.1930440000000004,
+     "ratio": 1.1373807767773894,
+     "gap": 0.2468079999999997,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "lean-s3": {
+     "n": 5,
+     "median": 1.133621999999999,
+     "min": 0.9697110000000002,
+     "max": 1.4063789999999994,
+     "ratio": 0.63100819637912,
+     "gap": -0.6629030000000018,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "s3-lite-client": {
+     "n": 5,
+     "median": 3.4248400000000014,
+     "min": 3.1770120000000013,
+     "max": 4.034482000000001,
+     "ratio": 1.9063692406173027,
+     "gap": 1.6283150000000006,
+     "unsettled": true,
+     "verdict": "no clear change"
+    },
+    "sigflint-B": {
+     "n": 5,
+     "median": 1.9484210000000015,
+     "min": 1.6447719999999997,
+     "max": 2.1588589999999996,
+     "ratio": 1.0845498949360575,
+     "gap": 0.1518960000000007,
+     "unsettled": true,
+     "verdict": "no clear change"
+    }
+   }
+  }
+ ]
+}
