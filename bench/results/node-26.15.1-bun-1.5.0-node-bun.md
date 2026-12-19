@@ -109,7 +109,7 @@ Every workload, metric and library measured on both runtimes, from the raw resul
 | C/D | allocBytes | bench-body-1k | s3-lite-client | 49,916 (49,915-50,830) | 16,497 (16,484-16,514) | Bun ahead, ranges disjoint | no cross-runtime finding: the two runtimes use different instruments, so the direction is not a result |
 | C/D | cpuUs | bench-download | sigflint-A | 2.32 (2.18-2.40) | 1.91 (1.66-1.94) | Bun ahead, ranges disjoint | none needed (Node not ahead) |
 | C/D | cpuUs | bench-download | aws4fetch | 46.73 (46.16-48.57) | 25.83 (23.18-27.99) | Bun ahead, ranges disjoint | none needed (Node not ahead) |
-| C/D | cpuUs | bench-download | aws4 | 8.55 (8.45-8.76) | 10.50 (9.62-10.61) | Node ahead, ranges disjoint | reported: [oven-sh/bun#46815](https://github.com/oven-sh/bun/issues/46815) (aws4 JIT warm-up); still present in Bun 1.5.0 |
+| C/D | cpuUs | bench-download | aws4 | 8.55 (8.45-8.76) | 10.50 (9.62-10.61) | Node ahead, ranges disjoint | reported: [oven-sh/bun#51217](https://github.com/oven-sh/bun/issues/51217) (aws4 JIT warm-up on Bun 1.5.0; earlier [oven-sh/bun#46815](https://github.com/oven-sh/bun/issues/46815)) |
 | C/D | cpuUs | bench-download | smithy | 14.85 (14.66-15.23) | 14.85 (14.50-15.28) | Bun ahead in median, ranges overlap | none needed (Node not ahead) |
 | C/D | cpuUs | bench-download | aws-sig | 65.67 (64.41-66.24) | 44.66 (43.06-45.43) | Bun ahead, ranges disjoint | none needed (Node not ahead) |
 | C/D | cpuUs | bench-download | wdl | 85.02 (83.56-85.41) | 69.91 (61.93-72.34) | Bun ahead, ranges disjoint | none needed (Node not ahead) |
@@ -119,7 +119,7 @@ Every workload, metric and library measured on both runtimes, from the raw resul
 | C/D | cpuUs | bench-download | s3-lite-client | 76.91 (73.90-78.13) | 65.12 (60.75-66.28) | Bun ahead, ranges disjoint | none needed (Node not ahead) |
 | C/D | cpuUs | bench-part-put | sigflint-A | 2.24 (2.22-2.28) | 2.02 (1.70-2.05) | Bun ahead, ranges disjoint | none needed (Node not ahead) |
 | C/D | cpuUs | bench-part-put | aws4fetch | 38.94 (37.72-40.13) | 22.64 (21.27-22.95) | Bun ahead, ranges disjoint | none needed (Node not ahead) |
-| C/D | cpuUs | bench-part-put | aws4 | 9.37 (9.13-9.54) | 10.06 (9.95-10.61) | Node ahead, ranges disjoint | reported with the bench-download row: [oven-sh/bun#46815](https://github.com/oven-sh/bun/issues/46815) (same library and warm-up window; was Bun ahead with disjoint ranges on Bun 1.4.5) |
+| C/D | cpuUs | bench-part-put | aws4 | 9.37 (9.13-9.54) | 10.06 (9.95-10.61) | Node ahead, ranges disjoint | reported with the bench-download row: [oven-sh/bun#51217](https://github.com/oven-sh/bun/issues/51217) (same library and warm-up window; was Bun ahead with disjoint ranges on Bun 1.4.5) |
 | C/D | cpuUs | bench-part-put | smithy | 13.34 (13.21-13.53) | 10.84 (10.54-11.25) | Bun ahead, ranges disjoint | none needed (Node not ahead) |
 | C/D | cpuUs | bench-part-put | wdl | 78.77 (75.18-84.97) | 69.47 (58.95-73.06) | Bun ahead, ranges disjoint | none needed (Node not ahead) |
 | C/D | cpuUs | bench-part-put | minio | 12.81 (12.61-13.07) | 4.75 (4.65-4.94) | Bun ahead, ranges disjoint | none needed (Node not ahead) |
