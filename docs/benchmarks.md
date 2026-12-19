@@ -2,7 +2,7 @@
 
 How sigflint compares with the other libraries, and how it is checked. The summary is in the [README](../README.md). Library comparisons put sigflint first as the reference, then alternatives alphabetically by displayed name. Correctness rows stay grouped by input method.
 
-The speed, memory and import figures below describe the unminified Node and Bun builds of sigflint 1.0.2 to 1.0.6, where each runtime's build is byte-identical across those versions: the source of 1.0.2 to 1.0.4 is one tree, and 1.0.5 and 1.0.6 change only the WebCrypto entry (`src/web.js`), whose sizes were measured again ([1.0.5 release note](../bench/results/release-1.0.5.md); the 1.0.6 sizes are in `bench/results/tiers.json`). Speed, memory, import and size were measured again on 2026-12-18 on Node.js 26.15.1 and Bun 1.5.0, with the same Tinybench and Hyperfine runners as the 2026-12-01 run on Node.js 26.14.0 and Bun 1.4.5 (whose pooled records are in `bench/results/node-26.14.0-bun-1.4.5-pooled/`) and the 2026-11-01 run on Node.js 26.13.0 and Bun 1.4.4 (`bench/results/release-1.0.4*`); the minified sizes were measured with Bun 1.5.0's bundler. Those runners replaced the hand-written timers used for releases before 1.0.4, so these figures are not comparable with those of the earlier releases. The unminified Node and Bun builds of 1.0.6 match the measured artifact hashes byte for byte. Builds, checks and publishing use Bun 1.4.4.
+The speed, memory and import figures below describe the unminified Node and Bun builds of sigflint 1.0.2 to 1.0.6, where each runtime's build is byte-identical across those versions: the source of 1.0.2 to 1.0.4 is one tree, and 1.0.5 and 1.0.6 change only the WebCrypto entry (`src/web.js`), whose sizes were measured again ([1.0.5 release note](../bench/results/release-1.0.5.md); the 1.0.6 sizes are in `bench/results/tiers.json`). Speed, memory and import were measured again on 2026-12-18 on Node.js 26.15.1 and Bun 1.5.0, with the same Tinybench and Hyperfine runners as the 2026-12-01 run on Node.js 26.14.0 and Bun 1.4.5 (whose pooled records are in `bench/results/node-26.14.0-bun-1.4.5-pooled/`) and the 2026-11-01 run on Node.js 26.13.0 and Bun 1.4.4 (`bench/results/release-1.0.4*`). The size figures are those of the 2026-12-01 run, measured with Bun 1.4.5's bundler. Those runners replaced the hand-written timers used for releases before 1.0.4, so these figures are not comparable with those of the earlier releases. The unminified Node and Bun builds of 1.0.6 match the measured artifact hashes byte for byte. Builds, checks and publishing use Bun 1.4.4.
 
 The speed matrices use two fresh processes per library and runtime; memory and import use five rounds. A/A controls and reporting bands accompany the results. Raw evidence and reproducible protocols are linked under Methodology and limits.
 
@@ -70,10 +70,10 @@ Some of the other libraries expect the caller to canonicalize the path and query
 ### Input methods and supported requests
 
 The table and chart above include both input methods and the decoded-key edge screen. The serialized-URL screen tests
-URL parsing as well as signing. The decoded-key screen ran on Bun 1.4.4 on
-2026-11-06 with `bun bench/compat-clients.mjs` (run `bun bench/compat/build-clients.mjs` first, which compiles the pinned lean-s3 and tiny-oss source cores and s3mini's key escaper). It uses decoded keys and query
+URL parsing as well as signing. The decoded-key screen ran on Bun 1.5.0 on
+2026-12-18 with `bun bench/compat-clients.mjs` (run `bun bench/compat/build-clients.mjs` first, which compiles the pinned lean-s3 and tiny-oss source cores and s3mini's key escaper). It uses decoded keys and query
 pairs from normalized canonical requests, so it does not test arbitrary URL
-parsing or complete client operations. Both screens use sigflint 1.0.5. These
+parsing or complete client operations. Both screens use sigflint 1.0.6. These
 are distinct input methods, not directly comparable rankings.
 
 s3mini cannot express the other 942 ordinary requests because its signing path
@@ -340,17 +340,17 @@ All figures use five rounds on the shipped built files with five timed fresh imp
 
 | Library | Source, all signers (bytes) | Bundled + minified (bytes) | + gzip | + brotli | Direct dependencies | Installed on disk (bytes) |
 |---|--:|--:|--:|--:|--:|--:|
-| **sigflint** | 40,635 | 5,659 | 2,775 | 2,559 | 0 |  |
-| aws4 |  | 9,025 | 3,234 | 2,985 | 0 | 23,399 |
-| aws4fetch |  | 7,428 | 2,912 | 2,633 | 0 | 65,541 |
-| aws-sig |  | 9,937 | 4,152 | 3,836 | 0 | 270,403 |
-| lean-s3 |  | 2,362 | 1,180 | 1,073 |  |  |
-| minio |  | 331,126 | 83,404 | 74,781 | 13 | 2,092,892 |
-| s3-lite-client |  | 2,442 | 1,176 | 1,037 | 0 | 308,520 |
-| s3mini |  | 32,926 | 10,190 | 9,283 | 0 | 276,956 |
-| @smithy/signature-v4 |  | 166,279 | 52,794 | 45,772 | 3 | 106,908 |
-| tiny-oss |  | 6,685 | 3,098 | 2,683 |  |  |
-| @wdl-dev/aws-sigv4 |  | 15,979 | 5,451 | 5,006 | 0 | 82,832 |
+| **sigflint** | 42,043 | 5,677 | 2,769 | 2,560 | 0 |  |
+| aws4 |  | 9,026 | 3,249 | 2,971 | 0 | 23,399 |
+| aws4fetch |  | 7,428 | 2,927 | 2,626 | 0 | 65,541 |
+| aws-sig |  | 9,942 | 4,173 | 3,787 | 0 | 270,403 |
+| lean-s3 |  | 2,366 | 1,173 | 1,061 |  |  |
+| minio |  | 330,170 | 84,973 | 74,103 | 13 | 2,092,892 |
+| s3-lite-client |  | 2,442 | 1,174 | 1,046 | 0 | 308,520 |
+| s3mini |  | 32,929 | 10,281 | 9,220 | 0 | 276,956 |
+| @smithy/signature-v4 |  | 166,314 | 53,316 | 45,657 | 3 | 106,908 |
+| tiny-oss |  | 6,685 | 3,042 | 2,663 |  |  |
+| @wdl-dev/aws-sigv4 |  | 15,979 | 5,504 | 4,986 | 0 | 82,832 |
 
 
 lean-s3: signing core from the pinned source, as compiled by compat/build-clients.mjs. s3-lite-client: signing function only, as compiled by compat/build-clients.mjs. s3mini: the whole client class: its signer is not exported. tiny-oss: signing core from the pinned source, as compiled by compat/build-clients.mjs.

@@ -1,24 +1,24 @@
 {
  "sigflint-node": {
-  "bundledBytes": 12325,
-  "minifiedBytes": 5659,
-  "gzipBytes": 2775,
-  "brotliBytes": 2559,
+  "bundledBytes": 12363,
+  "minifiedBytes": 5677,
+  "gzipBytes": 2769,
+  "brotliBytes": 2560,
   "source": {
-   "bytes": 40635,
-   "lines": 1130
+   "bytes": 42043,
+   "lines": 1170
   },
   "directDependencies": 0,
   "dependencyNames": []
  },
  "sigflint-bun": {
-  "bundledBytes": 11161,
-  "minifiedBytes": 5018,
-  "gzipBytes": 2526,
-  "brotliBytes": 2323,
+  "bundledBytes": 11199,
+  "minifiedBytes": 5036,
+  "gzipBytes": 2529,
+  "brotliBytes": 2334,
   "source": {
-   "bytes": 38842,
-   "lines": 1091
+   "bytes": 40250,
+   "lines": 1131
   },
   "directDependencies": 0,
   "dependencyNames": []
@@ -26,26 +26,26 @@
  "aws4fetch": {
   "bundledBytes": 11191,
   "minifiedBytes": 7428,
-  "gzipBytes": 2912,
-  "brotliBytes": 2633,
+  "gzipBytes": 2927,
+  "brotliBytes": 2626,
   "unpackedBytes": 65541,
   "directDependencies": 0,
   "dependencyNames": []
  },
  "aws4": {
-  "bundledBytes": 15549,
-  "minifiedBytes": 9025,
-  "gzipBytes": 3234,
-  "brotliBytes": 2985,
+  "bundledBytes": 15541,
+  "minifiedBytes": 9026,
+  "gzipBytes": 3249,
+  "brotliBytes": 2971,
   "unpackedBytes": 23399,
   "directDependencies": 0,
   "dependencyNames": []
  },
  "smithy": {
   "bundledBytes": 356911,
-  "minifiedBytes": 166279,
-  "gzipBytes": 52794,
-  "brotliBytes": 45772,
+  "minifiedBytes": 166314,
+  "gzipBytes": 53316,
+  "brotliBytes": 45657,
   "unpackedBytes": 106908,
   "directDependencies": 3,
   "dependencyNames": [
@@ -55,10 +55,10 @@
   ]
  },
  "aws-sig": {
-  "bundledBytes": 20991,
-  "minifiedBytes": 9937,
-  "gzipBytes": 4152,
-  "brotliBytes": 3836,
+  "bundledBytes": 20959,
+  "minifiedBytes": 9942,
+  "gzipBytes": 4173,
+  "brotliBytes": 3787,
   "unpackedBytes": 270403,
   "directDependencies": 0,
   "dependencyNames": []
@@ -66,17 +66,17 @@
  "wdl": {
   "bundledBytes": 31713,
   "minifiedBytes": 15979,
-  "gzipBytes": 5451,
-  "brotliBytes": 5006,
+  "gzipBytes": 5504,
+  "brotliBytes": 4986,
   "unpackedBytes": 82832,
   "directDependencies": 0,
   "dependencyNames": []
  },
  "minio": {
-  "bundledBytes": 600115,
-  "minifiedBytes": 331126,
-  "gzipBytes": 83404,
-  "brotliBytes": 74781,
+  "bundledBytes": 598009,
+  "minifiedBytes": 330170,
+  "gzipBytes": 84973,
+  "brotliBytes": 74103,
   "unpackedBytes": 2092892,
   "directDependencies": 13,
   "dependencyNames": [
@@ -98,9 +98,9 @@
  "s3mini": {
   "note": "the whole client class: its signer is not exported",
   "bundledBytes": 59618,
-  "minifiedBytes": 32926,
-  "gzipBytes": 10190,
-  "brotliBytes": 9283,
+  "minifiedBytes": 32929,
+  "gzipBytes": 10281,
+  "brotliBytes": 9220,
   "unpackedBytes": 276956,
   "directDependencies": 0,
   "dependencyNames": []
@@ -109,22 +109,22 @@
   "note": "signing core from the pinned source, as compiled by compat/build-clients.mjs",
   "bundledBytes": 12232,
   "minifiedBytes": 6685,
-  "gzipBytes": 3098,
-  "brotliBytes": 2683
+  "gzipBytes": 3042,
+  "brotliBytes": 2663
  },
  "lean-s3": {
   "note": "signing core from the pinned source, as compiled by compat/build-clients.mjs",
   "bundledBytes": 5313,
-  "minifiedBytes": 2362,
-  "gzipBytes": 1180,
-  "brotliBytes": 1073
+  "minifiedBytes": 2366,
+  "gzipBytes": 1173,
+  "brotliBytes": 1061
  },
  "s3-lite-client": {
   "note": "signing function only, as compiled by compat/build-clients.mjs",
   "bundledBytes": 4758,
   "minifiedBytes": 2442,
-  "gzipBytes": 1176,
-  "brotliBytes": 1037,
+  "gzipBytes": 1174,
+  "brotliBytes": 1046,
   "unpackedBytes": 308520,
   "directDependencies": 0,
   "dependencyNames": []
