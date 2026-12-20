@@ -24,6 +24,13 @@ const fmtBytes = (v) =>
 const fmtMs = (v) => `${v >= 100 ? v.toFixed(0) : v.toFixed(1)} ms`;
 /** @param {string} s */
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** @type {Record<string, string>} */
+const DISPLAY_NAMES = {
+  smithy: '@smithy/signature-v4',
+  wdl: '@wdl-dev/aws-sigv4',
+};
+/** @param {string} id */
+const displayName = (id) => DISPLAY_NAMES[id] ?? id;
 
 /**
  * Extract a marked `<!-- BEGIN key --> ... <!-- END key -->` block from markdown.
@@ -98,7 +105,7 @@ export function loadExpectedFigures(rootDir) {
       'bench/results/speed-summary.json has no comparable library on node bench-download',
     );
   }
-  const nextFastestLib = nextFastest[0];
+  const nextFastestLib = displayName(nextFastest[0]);
   const nextFastestUs = nextFastest[1].medianNs / 1000;
   const nextRatio = nextFastestUs / nodeGet;
 
@@ -112,6 +119,14 @@ export function loadExpectedFigures(rootDir) {
       'bench/results/speed-summary.json has no comparable library on bun bench-download',
     );
   }
+  const nodeDownloadCompetitors = nodeDownloadArms.map(([id, a]) => [
+    displayName(id),
+    (a.medianNs / 1000).toFixed(2),
+  ]);
+  const bunDownloadCompetitors = bunDownloadArms.map(([id, a]) => [
+    displayName(id),
+    (a.medianNs / 1000).toFixed(2),
+  ]);
 
   const s3Workloads = ['bench-download', 'bench-part-put', 'bench-encode', 'bench-body-1k'];
   const nodeS3Us = s3Workloads.map((w) => speedUs(nodeRuntime, w, 'sigflint-A'));
@@ -193,8 +208,10 @@ export function loadExpectedFigures(rootDir) {
     nextFastestLib,
     nextFastestUs: nextFastestUs.toFixed(2),
     nextRatio: nextRatio.toFixed(1),
-    bunNextFastestLib: bunNextFastest[0],
+    bunNextFastestLib: displayName(bunNextFastest[0]),
     bunNextFastestUs: (bunNextFastest[1].medianNs / 1000).toFixed(2),
+    nodeDownloadCompetitors,
+    bunDownloadCompetitors,
     nodeRangeLo: Math.min(...nodeSingleRegion).toFixed(1),
     nodeRangeHi: Math.max(...nodeSingleRegion).toFixed(1),
     bunRangeLo: fmtOneOrTwo(Math.min(...bunSingleRegion)),
@@ -380,21 +397,25 @@ export function checkDocNumbers({ rootDir, readmeText, benchmarksDocText }) {
       nodeSection,
       `| **sigflint** | ${exp.nodeS3.map((v) => `**${v}**`).join(' | ')} |`,
     );
-    expectExact(
-      'docs/benchmarks.md speed Node next-fastest plain GET',
-      nodeSection,
-      `| ${exp.nextFastestLib} | ${exp.nextFastestUs} |`,
-    );
+    for (const [lib, us] of exp.nodeDownloadCompetitors) {
+      expectExact(
+        `docs/benchmarks.md speed Node ${lib} plain GET`,
+        nodeSection,
+        `| ${lib} | ${us} |`,
+      );
+    }
     expectExact(
       'docs/benchmarks.md speed Bun sigflint row',
       bunSection,
       `| **sigflint** | ${exp.bunS3.map((v) => `**${v}**`).join(' | ')} |`,
     );
-    expectExact(
-      'docs/benchmarks.md speed Bun next-fastest plain GET',
-      bunSection,
-      `| ${exp.bunNextFastestLib} | ${exp.bunNextFastestUs} |`,
-    );
+    for (const [lib, us] of exp.bunDownloadCompetitors) {
+      expectExact(
+        `docs/benchmarks.md speed Bun ${lib} plain GET`,
+        bunSection,
+        `| ${lib} | ${us} |`,
+      );
+    }
   }
 
   expectExact(

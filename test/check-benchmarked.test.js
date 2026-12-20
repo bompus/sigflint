@@ -124,6 +124,8 @@ test('stale headline figures in docs/benchmarks.md fail the drift check', () => 
   const allSix = /** @type {[string, { minifiedBytes: number, gzipBytes: number }]} */ (
     exp.tiers.node.find(([label]) => label === 'all six')
   )[1];
+  const nodeSecond = /** @type {[string, string]} */ (exp.nodeDownloadCompetitors[1]);
+  const bunSecond = /** @type {[string, string]} */ (exp.bunDownloadCompetitors[1]);
   const mutations = [
     [
       'intro runtime versions (even if historical prose keeps old pair)',
@@ -149,11 +151,19 @@ test('stale headline figures in docs/benchmarks.md fail the drift check', () => 
       ),
     ],
     [
+      'Node competitor plain GET cell',
+      benchDoc.replace(`| ${nodeSecond[0]} | ${nodeSecond[1]} |`, `| ${nodeSecond[0]} | 0.01 |`),
+    ],
+    [
       'Bun speed row',
       benchDoc.replace(
         `| **sigflint** | **${exp.bunS3[0]}** | **${exp.bunS3[1]}** |`,
         `| **sigflint** | **${bumpDecimal(/** @type {string} */ (exp.bunS3[0]))}** | **${exp.bunS3[1]}** |`,
       ),
+    ],
+    [
+      'Bun competitor plain GET cell',
+      benchDoc.replace(`| ${bunSecond[0]} | ${bunSecond[1]} |`, `| ${bunSecond[0]} | 0.01 |`),
     ],
     [
       'other-services Node heading',
