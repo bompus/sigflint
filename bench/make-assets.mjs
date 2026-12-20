@@ -10,6 +10,13 @@ import {
   clientIds,
   clientCorrectnessRow,
 } from './client-correctness-data.mjs';
+import {
+  CHART_THEMES as THEMES,
+  escSvg,
+  readHeadlineSummary,
+  summaryStrip,
+  svgDoc,
+} from './make-svg-helpers.mjs';
 
 const here = new URL('.', import.meta.url).pathname;
 const docs = `${here}../docs/`;
@@ -17,37 +24,13 @@ mkdirSync(docs, { recursive: true });
 /** @param {string} f */
 const read = (f) => JSON.parse(readFileSync(`${here}results/${f}`, 'utf8'));
 
-const THEMES = {
-  dark: {
-    bg: '#0d1117',
-    text: '#e6edf3',
-    muted: '#9198a1',
-    grid: '#30363d',
-    ours: '#f0883e',
-    other: '#6e7681',
-    pass: '#3fb950',
-    fail: '#f85149',
-    na: '#484f58',
-  },
-  light: {
-    bg: '#ffffff',
-    text: '#1f2328',
-    muted: '#59636e',
-    grid: '#d1d9e0',
-    ours: '#bc4c00',
-    other: '#8c959f',
-    pass: '#116329',
-    fail: '#a40e26',
-    na: '#afb8c1',
-  },
-};
-/** @typedef {typeof THEMES.dark} Theme */
+const headline = readHeadlineSummary(`${here}results`);
+/** @typedef {import('./make-svg-helpers.mjs').ChartTheme} Theme */
 /** @typedef {{ size?: number, fill?: string, anchor?: string, weight?: number, halo?: string }} TextStyle */
 /** @typedef {{ label: string, value: number, ours?: boolean, valueLabel: string }} BarRow */
 /** @typedef {{ pass: number, fail: number, na: number }} Tally */
 /** @param {unknown} s */
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const FONT = `font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"`;
+const esc = escSvg;
 /** @type {Record<string, string>} */
 const NAMES = {
   sigflint: 'sigflint',
@@ -89,20 +72,11 @@ const header = (t, title, sub) =>
 
 /**
  * @param {Theme} t
+ * @param {string} mode
+ * @param {string} chartId
  * @param {{ w: number, h: number, title: string, desc: string, body: string, note?: string }} parts
  */
-function doc(t, { w, h, title, desc, body, note }) {
-  if (note) {
-    h += 28;
-    body += text(20, h - 12, note, { size: 11, fill: t.muted });
-  }
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-labelledby="t d" ${FONT}>
-<title id="t">${esc(title)}</title><desc id="d">${esc(desc)}</desc>
-<rect width="${w}" height="${h}" rx="8" fill="${t.bg}"/>
-${body}
-</svg>
-`;
-}
+const doc = (t, mode, chartId, parts) => svgDoc(t, { id: `sigflint-${chartId}-${mode}`, ...parts });
 
 // Horizontal bars on a log axis (decades); rows: [{ label, value, ours, note }]. Returns { body, height }.
 /**
@@ -153,8 +127,8 @@ function logBars(t, rows, { x0, plotW, top, lo, hi, unit }) {
   return { body: out, height: top + rows.length * rowH + 40 };
 }
 
-/** @type {Record<string, (t: Theme) => string>} */
-const out = {}; // chart name -> (theme) => svg
+/** @type {Record<string, (t: Theme, mode: string) => string>} */
+const out = {}; // chart name -> (theme, mode) => svg
 /** @type {string[]} */
 const tables = [];
 
@@ -190,7 +164,7 @@ for (const g of groups) {
   });
 }
 const order = ids.toSorted((a, b) => compareLibraries(name(a), name(b)));
-out.correctness = (t) => {
+out.correctness = (t, mode) => {
   const x0 = 190,
     plotW = 520,
     rowH = 28;
@@ -246,7 +220,7 @@ out.correctness = (t) => {
       `<rect x="${x0 + dx}" y="${y - 10}" width="12" height="12" fill="${col}"/>` +
       text(x0 + dx + 18, y, label, { size: 12, fill: t.muted });
   }
-  return doc(t, {
+  return doc(t, mode, 'correctness', {
     w: 840,
     h: y + 20,
     title: 'Correctness against botocore',
@@ -334,15 +308,16 @@ const speedNote = [
 ]
   .filter(Boolean)
   .join(' ');
-out.speed = (t) => {
+out.speed = (t, mode) => {
   const panelW = 700,
     x0 = 190,
     plotW = 400;
-  let o = header(t, 'Time to sign one request, plain GET (lower is better)', [
-    `Median of ${speedRounds} separate processes per library and runtime; log scale. A plain GET, which every library here signs correctly.`,
-    'Measured on the shipped build; each process checks its signature before timing.',
-  ]);
-  let y = 98;
+  let o =
+    header(t, 'Time to sign one request, plain GET (lower is better)', [
+      `Median of ${speedRounds} separate processes per library and runtime; log scale. A plain GET, which every library here signs correctly.`,
+      'Measured on the shipped build; each process checks its signature before timing.',
+    ]) + summaryStrip(t, { y: 78, w: panelW + 20, summary: headline.speedMemorySize });
+  let y = 132;
   for (const rt of runtimes) {
     o += text(
       20,
@@ -378,7 +353,7 @@ out.speed = (t) => {
     o += g.body;
     y = g.height + 28;
   }
-  return doc(t, {
+  return doc(t, mode, 'speed', {
     w: panelW + 60,
     h: y,
     title: 'Signing time per request',
@@ -461,7 +436,7 @@ const sizeNote = [
 ]
   .filter(Boolean)
   .join(' ');
-out.size = (t) => {
+out.size = (t, mode) => {
   const rows = sizeRows
     .map(([id, lib]) => ({ lib, s: sizes[id] }))
     .sort((a, b) => compareLibraries(name(a.lib), name(b.lib)))
@@ -476,12 +451,12 @@ out.size = (t) => {
   const g = logBars(t, rows, {
     x0: 190,
     plotW: 400,
-    top: 66,
+    top: 100,
     lo: 0.1,
     hi: 100,
     unit: 'kilobytes, bundled and minified, then gzip (log scale)',
   });
-  return doc(t, {
+  return doc(t, mode, 'size', {
     w: 760,
     h: g.height,
     title: 'Size of the code you ship',
@@ -492,7 +467,13 @@ out.size = (t) => {
         t,
         'Size once bundled (lower is better)',
         'The signer and everything it imports, minified, then gzip. Node and Bun built-ins are not counted.',
-      ) + g.body,
+      ) +
+      summaryStrip(t, {
+        y: 60,
+        w: 720,
+        summary: `Speed: ${headline.nodeSpeedUs} / ${headline.bunSpeedUs} µs · Memory: ${headline.nodeAllocKiB} / ${headline.bunAllocKiB} KiB/call · Size: ${headline.minKb} kB min / ${headline.gzipKb} kB gzip (${headline.deps} deps)`,
+      }) +
+      g.body,
   });
 };
 tables.push(
@@ -563,7 +544,7 @@ const compatVersions = [
       .filter(Boolean),
   ),
 ];
-out.runtimes = (t) => {
+out.runtimes = (t, mode) => {
   const x0 = 230,
     cw = 120,
     rowH = 28,
@@ -602,7 +583,7 @@ out.runtimes = (t) => {
     });
   });
   const h = top + cLibs.length * rowH + 14;
-  return doc(t, {
+  return doc(t, mode, 'runtimes', {
     w: x0 + cw * rtCols.length + 20,
     h: h,
     title: 'Runtime support',
@@ -689,7 +670,7 @@ const moreGroups = [
 });
 const moreTable = completeClientComparison(moreGroups, name, fmtInt);
 tables.push('### Other services and presigned URLs\n\n' + moreTable);
-out['compat-more'] = (t) => {
+out['compat-more'] = (t, mode) => {
   const x0 = 190,
     plotW = 520,
     rowH = 28;
@@ -757,7 +738,7 @@ out['compat-more'] = (t) => {
     o += text(20, y, line, { size: 11, fill: t.muted });
     y += 16;
   }
-  return doc(t, {
+  return doc(t, mode, 'compat-more', {
     w: 780,
     h: y + 6,
     title: 'Correctness against botocore: other services and presigned URLs',
@@ -830,7 +811,7 @@ const moreRows = (r) => {
   return { rows, wrong, cannot };
 };
 /** @param {string} runtime */
-const speedMore = (runtime) => (/** @type {Theme} */ t) => {
+const speedMore = (runtime) => (/** @type {Theme} */ t, /** @type {string} */ mode) => {
   const x0 = 190,
     plotW = 470,
     rowH = 22,
@@ -840,8 +821,13 @@ const speedMore = (runtime) => (/** @type {Theme} */ t) => {
   const gx = (v) => x0 + (plotW * Math.log10(v / lo)) / Math.log10(hi / lo);
   const runtimeName = `${runtime === 'node' ? 'Node.js' : 'Bun'} ${/** @type {string} */ (more.versions[runtime]).split(' ')[1]}`;
   const bands = moreWorkloads.map(([w]) => findMore(runtime, w).bandPct);
+  const sigUs = moreWorkloads.map(([w]) => findMore(runtime, w).sigflintNs / 1000);
+  const rtKey = runtime === 'node' ? 'nodeNs' : 'bunNs';
+  const v4aHdr = (/** @type {any} */ (more.alone)['sigv4a-header'][rtKey] / 1000).toFixed(2);
+  const v4aPre = (/** @type {any} */ (more.alone)['sigv4a-presign'][rtKey] / 1000).toFixed(2);
+  const stripText = `Speed (${runtimeName}): ${Math.min(...sigUs).toFixed(2)}–${Math.max(...sigUs).toFixed(2)} µs · SigV4a: ${v4aHdr} / ${v4aPre} µs · Size: ${headline.gzipKb} kB gzip`;
   let o = '',
-    y = 82;
+    y = 116;
   const top = y;
   for (const [w, label] of moreWorkloads) {
     const { rows, wrong, cannot } = moreRows(findMore(runtime, w));
@@ -899,7 +885,7 @@ const speedMore = (runtime) => (/** @type {Theme} */ t) => {
     { size: 11, fill: t.muted },
   );
   y += 22;
-  return doc(t, {
+  return doc(t, mode, `speed-more-${runtime}`, {
     w: 800,
     h: y,
     title: `Signing time, other services and presigned URLs, ${runtimeName}`,
@@ -916,6 +902,7 @@ const speedMore = (runtime) => (/** @type {Theme} */ t) => {
         'Other services and presigned URLs: time to sign one request (lower is better)',
         `${runtimeName}, log scale. Only libraries that sign the request correctly are timed.`,
       ) +
+      summaryStrip(t, { y: 60, w: 760, summary: stripText }) +
       grid +
       o,
   });
@@ -925,20 +912,29 @@ out['speed-more-bun'] = speedMore('bun');
 
 // ---- size by signer (results/tiers.json) -------------------------------------------------------------------------------
 const tiers = read('tiers.json');
-out['size-tiers'] = (t) => {
+out['size-tiers'] = (t, mode) => {
   const x0 = 170,
     plotW = 440,
     rowH = 30,
-    top = 78,
+    top = 112,
     maxKb = 5;
   const rows = Object.entries(tiers.node);
   /** @param {number} kb */
   const gx = (kb) => x0 + (plotW * kb) / maxKb;
-  let o = header(
-    t,
-    'What you ship depends on what you import (lower is better)',
-    'sigflint’s Node entry bundled with only the named signers, minified, then gzip.',
-  );
+  const hdrGzip = (tiers.node.headers.gzipBytes / 1000).toFixed(1);
+  const allGzip = (tiers.node.everything.gzipBytes / 1000).toFixed(1);
+  const allMin = (tiers.node.everything.minifiedBytes / 1000).toFixed(1);
+  let o =
+    header(
+      t,
+      'What you ship depends on what you import (lower is better)',
+      'sigflint’s Node entry bundled with only the named signers, minified, then gzip.',
+    ) +
+    summaryStrip(t, {
+      y: 60,
+      w: 740,
+      summary: `Headers: ${hdrGzip} kB gzip · All six signers: ${allGzip} kB gzip (${allMin} kB min) · Speed: ${headline.nodeSpeedUs} µs Node`,
+    });
   for (let kb = 0; kb <= maxKb; kb++) {
     o +=
       `<line x1="${gx(kb)}" y1="${top - 8}" x2="${gx(kb)}" y2="${top + rows.length * rowH - 6}" stroke="${t.grid}"/>` +
@@ -966,7 +962,7 @@ out['size-tiers'] = (t) => {
     'Bundled with bun build --minify; Node and Bun built-ins are not counted.',
     { size: 11, fill: t.muted },
   );
-  return doc(t, {
+  return doc(t, mode, 'size-tiers', {
     w: 780,
     h: h,
     title: 'Size of sigflint by signer',
@@ -977,7 +973,7 @@ out['size-tiers'] = (t) => {
 
 for (const [id, draw] of Object.entries(out)) {
   for (const [mode, t] of Object.entries(THEMES)) {
-    writeFileSync(`${docs}${id}-${mode}.svg`, draw(t));
+    writeFileSync(`${docs}${id}-${mode}.svg`, draw(t, mode));
   }
 }
 

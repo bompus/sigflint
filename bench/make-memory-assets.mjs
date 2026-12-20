@@ -4,6 +4,13 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { compareLibraries } from './comparison-order.mjs';
 import { clientIds } from './client-correctness-data.mjs';
+import {
+  CHART_THEMES as THEMES,
+  escSvg,
+  readHeadlineSummary,
+  summaryStrip,
+  svgDoc,
+} from './make-svg-helpers.mjs';
 
 const here = new URL('.', import.meta.url).pathname;
 const [summaryPath = `${here}results/memory-summary.json`, outDir = `${here}../docs/`] =
@@ -38,25 +45,8 @@ const roundsOf = (...shown) => {
     .flatMap((c) => Object.values(c.arms).map((a) => /** @type {ArmStats} */ (a).n));
   return Math.min(...n) === Math.max(...n) ? `${n[0]}` : `${Math.min(...n)} to ${Math.max(...n)}`;
 };
-const THEMES = {
-  dark: {
-    bg: '#0d1117',
-    text: '#e6edf3',
-    muted: '#9198a1',
-    grid: '#30363d',
-    ours: '#f0883e',
-    other: '#6e7681',
-  },
-  light: {
-    bg: '#ffffff',
-    text: '#1f2328',
-    muted: '#59636e',
-    grid: '#d1d9e0',
-    ours: '#bc4c00',
-    other: '#8c959f',
-  },
-};
-/** @typedef {typeof THEMES.dark} Theme */
+const headline = readHeadlineSummary(`${here}results`);
+/** @typedef {import('./make-svg-helpers.mjs').ChartTheme} Theme */
 /** @type {Record<string, string>} */
 const NAMES = {
   'sigflint-A': 'sigflint',
@@ -71,8 +61,7 @@ const ORDER = [...Object.keys(NAMES), ...clientIds].sort((a, b) =>
   compareLibraries(NAMES[a] ?? a, NAMES[b] ?? b),
 );
 /** @param {unknown} s */
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const FONT = `font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"`;
+const esc = escSvg;
 /**
  * @param {number} x
  * @param {number} y
@@ -207,12 +196,40 @@ function panel(t, rt, cells, { x0, plotW, top, unit }) {
 // a client the results hold no measurement for stays listed as not measured; one with results gets its bars and table row
 const unmeasuredClients = clientIds.filter((id) => !summary.cells.some((c) => c.arms[id]));
 for (const ch of CHARTS) {
-  for (const [name, t] of Object.entries(THEMES)) {
+  const descParts = ['node', 'bun']
+    .map((rt) => {
+      const c = summary.cells.find(
+        (x) => x.metric === ch.metric && x.runtime === rt && x.workload === ch.workload,
+      );
+      if (!c) {
+        return null;
+      }
+      const fmt = /** @type {(v: number) => string} */ (unitFmt[c.unit]);
+      const items = ORDER.filter((a) => c.arms[a]).map(
+        (a) => `${NAMES[a] ?? a} ${fmt(/** @type {ArmStats} */ (c.arms[a]).median)}`,
+      );
+      return `${rt === 'node' ? 'Node.js' : 'Bun'} ${runtimes[rt]}: ${items.join(', ')}`;
+    })
+    .filter(Boolean)
+    .join('. ');
+  /** @param {string} rt */
+  const baseMed = (rt) =>
+    summary.cells.find(
+      (x) => x.metric === ch.metric && x.runtime === rt && x.workload === ch.workload,
+    )?.arms['sigflint-A']?.median;
+  const nodeMed = baseMed('node');
+  const bunMed = baseMed('bun');
+  const stripSummary =
+    ch.metric === 'allocBytes'
+      ? `Speed: ${headline.nodeSpeedUs} / ${headline.bunSpeedUs} µs · Heap/call: ${nodeMed !== undefined ? (nodeMed / 1024).toFixed(1) : headline.nodeAllocKiB} KiB Node / ${bunMed !== undefined ? (bunMed / 1024).toFixed(1) : headline.bunAllocKiB} KiB Bun · Size: ${headline.gzipKb} kB gzip`
+      : `Speed: ${headline.nodeSpeedUs} / ${headline.bunSpeedUs} µs · GC pause/10k: ${nodeMed !== undefined ? nodeMed.toFixed(1) : headline.nodeGcMs} ms Node / ${bunMed !== undefined ? bunMed.toFixed(1) : headline.bunGcMs} ms Bun · Size: ${headline.gzipKb} kB gzip`;
+  for (const [mode, t] of Object.entries(THEMES)) {
     const w = 900;
     let body =
       text(20, 28, ch.title, { size: 16, fill: t.text, weight: 600 }) +
-      text(20, 48, ch.sub, { size: 12, fill: t.muted });
-    let y = 92;
+      text(20, 48, ch.sub, { size: 12, fill: t.muted }) +
+      summaryStrip(t, { y: 60, w: w - 40, summary: stripSummary });
+    let y = 126;
     for (const rt of ['node', 'bun']) {
       const cells = summary.cells.find(
         (c) => c.metric === ch.metric && c.runtime === rt && c.workload === ch.workload,
@@ -239,8 +256,15 @@ for (const ch of CHARTS) {
       y += 20;
     }
     writeFileSync(
-      `${outDir}${ch.file}-${name}.svg`,
-      `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${y}" viewBox="0 0 ${w} ${y}" role="img" aria-labelledby="t" ${FONT}>\n<title id="t">${esc(ch.title)}</title>\n<rect width="${w}" height="${y}" rx="8" fill="${t.bg}"/>\n${body}\n</svg>\n`,
+      `${outDir}${ch.file}-${mode}.svg`,
+      svgDoc(t, {
+        id: `sigflint-${ch.file}-${mode}`,
+        w,
+        h: y,
+        title: ch.title,
+        desc: descParts,
+        body,
+      }),
     );
   }
 }
