@@ -8,7 +8,7 @@ This directory holds the benchmark harness, committed results and chart generato
 - **Correctness and size screens:** `screen.mjs`, `compat-more.mjs`, `compat-clients.mjs`, `sizes.mjs`, `tiers.mjs`.
 - **Analyze results:** `analyze.mjs`, `analyze-more.mjs`, `analyze-memory.mjs`, `pair-node-bun.mjs`, `admission-summary.mjs`.
 - **Render charts and tables:** `make-assets.mjs` and `make-memory-assets.mjs` write `docs/*-{dark,light}.svg` and update the generated blocks in [docs/benchmarks.md](../docs/benchmarks.md).
-- **Release gate:** `check-benchmarked.mjs` checks that `results/benchmarked.json` matches the package version and `src/` tree (run by `bun run check:benchmarked` and the publish workflow).
+- **Release and doc-drift gate:** `check-benchmarked.mjs` checks that `results/benchmarked.json` matches the package version and `src/` tree and that headline figures in [README.md](../README.md) and [docs/benchmarks.md](../docs/benchmarks.md) match `results/*.json` (`bun run check:benchmarked` for the full release gate, `bun run check:docs` for the doc-drift check run by `bun run check` and CI).
 
 ## Directories and protocols
 

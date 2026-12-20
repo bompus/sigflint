@@ -131,3 +131,4 @@ jobs:
       - run: bun run check:style
       - run: bun run types:streams
       - run: bun run types:bench
+      - run: bun run check:docs
