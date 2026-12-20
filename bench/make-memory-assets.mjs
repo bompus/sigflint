@@ -2,13 +2,13 @@
 // Usage: node make-memory-assets.mjs [summary.json] [out dir] [benchmarks.md]   (defaults: results/memory-summary.json, ../docs/, ../docs/benchmarks.md)
 // One chart per resource (bars per signer, one panel per runtime, start at zero, median with the min-max range of the rounds as a whisker).
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { compareLibraries } from './comparison-order.mjs';
 import { clientIds } from './client-correctness-data.mjs';
 import {
   CHART_THEMES as THEMES,
   escSvg,
-  readSpeedSizeSummary,
+  readOptionalSpeedSize,
   summaryStrip,
   svgDoc,
 } from './make-svg-helpers.mjs';
@@ -49,7 +49,7 @@ const roundsOf = (...shown) => {
     .flatMap((c) => Object.values(c.arms).map((a) => /** @type {ArmStats} */ (a).n));
   return Math.min(...n) === Math.max(...n) ? `${n[0]}` : `${Math.min(...n)} to ${Math.max(...n)}`;
 };
-const headline = readSpeedSizeSummary(`${here}results`);
+const campaignHeadline = readOptionalSpeedSize(dirname(resolve(summaryPath)));
 /** @typedef {import('./make-svg-helpers.mjs').ChartTheme} Theme */
 /** @type {Record<string, string>} */
 const NAMES = {
@@ -227,10 +227,16 @@ for (const ch of CHARTS) {
     v !== undefined ? `${(v / 1024).toFixed(1)} KiB` : 'not measured';
   const fmtGc = (/** @type {number | undefined} */ v) =>
     v !== undefined ? `${v.toFixed(1)} ms` : 'not measured';
-  const stripSummary =
+  const speedSeg =
+    campaignHeadline.nodeSpeedUs && campaignHeadline.bunSpeedUs
+      ? `Speed: ${campaignHeadline.nodeSpeedUs} / ${campaignHeadline.bunSpeedUs} µs`
+      : null;
+  const sizeSeg = campaignHeadline.gzipKb ? `Size: ${campaignHeadline.gzipKb} kB gzip` : null;
+  const memSeg =
     ch.metric === 'allocBytes'
-      ? `Speed: ${headline.nodeSpeedUs} / ${headline.bunSpeedUs} µs · Heap/call: ${fmtAlloc(nodeMed)} Node / ${fmtAlloc(bunMed)} Bun · Size: ${headline.gzipKb} kB gzip`
-      : `Speed: ${headline.nodeSpeedUs} / ${headline.bunSpeedUs} µs · GC pause/10k: ${fmtGc(nodeMed)} Node / ${fmtGc(bunMed)} Bun · Size: ${headline.gzipKb} kB gzip`;
+      ? `Heap/call: ${fmtAlloc(nodeMed)} Node / ${fmtAlloc(bunMed)} Bun`
+      : `GC pause/10k: ${fmtGc(nodeMed)} Node / ${fmtGc(bunMed)} Bun`;
+  const stripSummary = [speedSeg, memSeg, sizeSeg].filter(Boolean).join(' · ');
   for (const [mode, t] of Object.entries(THEMES)) {
     const w = 900;
     let body =

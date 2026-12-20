@@ -473,7 +473,7 @@ out.size = (t, mode) => {
       summaryStrip(t, {
         y: 60,
         w: 720,
-        summary: `Speed: ${headline.nodeSpeedUs} / ${headline.bunSpeedUs} µs · Memory: ${headline.nodeAllocKiB} / ${headline.bunAllocKiB} KiB/call · Size: ${headline.minKb} kB min / ${headline.gzipKb} kB gzip (${headline.deps} deps)`,
+        summary: headline.sizeChartSummary,
       }) +
       g.body,
   });

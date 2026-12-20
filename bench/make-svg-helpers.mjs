@@ -1,5 +1,6 @@
 // Shared SVG accessibility envelope and compact 1-line summary strip for benchmark charts.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 /** @param {unknown} s */
 export const escSvg = (s) =>
@@ -76,63 +77,130 @@ export function summaryStrip(theme, { x = 20, y, w, label = 'Summary', summary }
 }
 
 /**
- * Read headline speed and size figures from bench/results/ for chart summary strips.
+ * Read optional headline speed and size figures from a campaign results directory.
+ * Missing files or cells return null instead of substituting another campaign's results.
  * @param {string} resultsDir
  */
-export function readSpeedSizeSummary(resultsDir) {
-  /** @param {string} f */
-  const readJson = (f) => JSON.parse(readFileSync(`${resultsDir}/${f}`, 'utf8'));
-  const speed = readJson('speed-summary.json');
-  const sizes = readJson('sizes.json');
-
-  const keys = Object.keys(speed.cells);
-  const nodeKey = keys.find((k) => k.startsWith('node ') && k.endsWith('|bench-download'));
-  const bunKey = keys.find((k) => k.startsWith('bun ') && k.endsWith('|bench-download'));
-  if (!nodeKey || !bunKey) {
-    throw new Error('speed-summary.json missing node or bun bench-download cell');
+export function readOptionalSpeedSize(resultsDir) {
+  /** @type {string | null} */
+  let nodeSpeedUs = null;
+  /** @type {string | null} */
+  let bunSpeedUs = null;
+  const speedPath = join(resultsDir, 'speed-summary.json');
+  if (existsSync(speedPath)) {
+    const speed = JSON.parse(readFileSync(speedPath, 'utf8'));
+    const keys = Object.keys(speed.cells ?? {});
+    const nodeKey = keys.find((k) => k.startsWith('node ') && k.endsWith('|bench-download'));
+    const bunKey = keys.find((k) => k.startsWith('bun ') && k.endsWith('|bench-download'));
+    const nodeNs = nodeKey ? speed.cells[nodeKey]?.arms?.['sigflint-A']?.medianNs : undefined;
+    const bunNs = bunKey ? speed.cells[bunKey]?.arms?.['sigflint-A']?.medianNs : undefined;
+    if (typeof nodeNs === 'number') {
+      nodeSpeedUs = (nodeNs / 1000).toFixed(2);
+    }
+    if (typeof bunNs === 'number') {
+      bunSpeedUs = (bunNs / 1000).toFixed(2);
+    }
   }
-  const nodeSpeedUs = (speed.cells[nodeKey].arms['sigflint-A'].medianNs / 1000).toFixed(2);
-  const bunSpeedUs = (speed.cells[bunKey].arms['sigflint-A'].medianNs / 1000).toFixed(2);
 
-  const minKb = (sizes['sigflint-node'].minifiedBytes / 1000).toFixed(1);
-  const gzipKb = (sizes['sigflint-node'].gzipBytes / 1000).toFixed(1);
-  const bunGzipKb = (sizes['sigflint-bun'].gzipBytes / 1000).toFixed(1);
-  const deps = sizes['sigflint-node'].directDependencies;
+  /** @type {string | null} */
+  let minKb = null;
+  /** @type {string | null} */
+  let gzipKb = null;
+  /** @type {string | null} */
+  let bunGzipKb = null;
+  /** @type {number | null} */
+  let deps = null;
+  const sizesPath = join(resultsDir, 'sizes.json');
+  if (existsSync(sizesPath)) {
+    const sizes = JSON.parse(readFileSync(sizesPath, 'utf8'));
+    if (typeof sizes['sigflint-node']?.minifiedBytes === 'number') {
+      minKb = (sizes['sigflint-node'].minifiedBytes / 1000).toFixed(1);
+    }
+    if (typeof sizes['sigflint-node']?.gzipBytes === 'number') {
+      gzipKb = (sizes['sigflint-node'].gzipBytes / 1000).toFixed(1);
+    }
+    if (typeof sizes['sigflint-bun']?.gzipBytes === 'number') {
+      bunGzipKb = (sizes['sigflint-bun'].gzipBytes / 1000).toFixed(1);
+    }
+    if (typeof sizes['sigflint-node']?.directDependencies === 'number') {
+      deps = sizes['sigflint-node'].directDependencies;
+    }
+  }
 
   return { nodeSpeedUs, bunSpeedUs, minKb, gzipKb, bunGzipKb, deps };
 }
 
 /**
- * Read headline speed, memory, and size figures from bench/results/ for cross-chart summary strips.
+ * Format an optional Node/Bun pair segment (e.g. "Memory: 2.6 / 1.4 KiB/call").
+ * @param {string} label
+ * @param {string | null} nodeVal
+ * @param {string | null} bunVal
+ * @param {string} unit
+ */
+function formatPairSegment(label, nodeVal, bunVal, unit) {
+  if (nodeVal && bunVal) {
+    return `${label}: ${nodeVal} / ${bunVal} ${unit}`;
+  }
+  if (nodeVal) {
+    return `${label}: ${nodeVal} ${unit} Node`;
+  }
+  if (bunVal) {
+    return `${label}: ${bunVal} ${unit} Bun`;
+  }
+  return null;
+}
+
+/**
+ * Read headline speed, optional memory allocation, and size figures from a campaign results directory.
  * @param {string} resultsDir
  */
 export function readHeadlineSummary(resultsDir) {
-  const base = readSpeedSizeSummary(resultsDir);
-  const memory = JSON.parse(readFileSync(`${resultsDir}/memory-summary.json`, 'utf8'));
+  const base = readOptionalSpeedSize(resultsDir);
+  /** @type {string | null} */
+  let nodeAllocKiB = null;
+  /** @type {string | null} */
+  let bunAllocKiB = null;
+  const memoryPath = join(resultsDir, 'memory-summary.json');
+  if (existsSync(memoryPath)) {
+    const memory = JSON.parse(readFileSync(memoryPath, 'utf8'));
+    /** @param {string} rt */
+    const allocMed = (rt) => {
+      const cell = (memory.cells ?? []).find(
+        (/** @type {{ metric: string, runtime: string, workload: string }} */ c) =>
+          c.metric === 'allocBytes' && c.runtime === rt && c.workload === 'bench-download',
+      );
+      const val = cell?.arms?.['sigflint-A']?.median;
+      return typeof val === 'number' ? (val / 1024).toFixed(1) : null;
+    };
+    nodeAllocKiB = allocMed('node');
+    bunAllocKiB = allocMed('bun');
+  }
 
-  /** @param {string} metric @param {string} rt */
-  const memMedian = (metric, rt) => {
-    const cell = memory.cells.find(
-      (/** @type {{ metric: string, runtime: string, workload: string }} */ c) =>
-        c.metric === metric && c.runtime === rt && c.workload === 'bench-download',
-    );
-    const val = cell?.arms?.['sigflint-A']?.median;
-    if (typeof val !== 'number') {
-      throw new Error(`memory-summary.json missing ${metric} for ${rt} bench-download`);
-    }
-    return val;
-  };
-  const nodeAllocKiB = (memMedian('allocBytes', 'node') / 1024).toFixed(1);
-  const bunAllocKiB = (memMedian('allocBytes', 'bun') / 1024).toFixed(1);
-  const nodeGcMs = memMedian('gcMs', 'node').toFixed(1);
-  const bunGcMs = memMedian('gcMs', 'bun').toFixed(1);
+  const speedSeg =
+    base.nodeSpeedUs && base.bunSpeedUs
+      ? `Speed: ${base.nodeSpeedUs} µs Node / ${base.bunSpeedUs} µs Bun`
+      : formatPairSegment('Speed', base.nodeSpeedUs, base.bunSpeedUs, 'µs');
+  const memSeg = formatPairSegment('Memory', nodeAllocKiB, bunAllocKiB, 'KiB/call');
+  const sizeSeg =
+    base.gzipKb !== null
+      ? `Size: ${base.gzipKb} kB gzip${base.deps !== null ? ` (${base.deps} deps)` : ''}`
+      : null;
+  const fullSizeSeg =
+    base.minKb !== null && base.gzipKb !== null
+      ? `Size: ${base.minKb} kB min / ${base.gzipKb} kB gzip${base.deps !== null ? ` (${base.deps} deps)` : ''}`
+      : sizeSeg;
 
   return {
     ...base,
     nodeAllocKiB,
     bunAllocKiB,
-    nodeGcMs,
-    bunGcMs,
-    speedMemorySize: `Speed: ${base.nodeSpeedUs} µs Node / ${base.bunSpeedUs} µs Bun · Memory: ${nodeAllocKiB} / ${bunAllocKiB} KiB/call · Size: ${base.gzipKb} kB gzip (${base.deps} deps)`,
+    speedMemorySize: [speedSeg, memSeg, sizeSeg].filter(Boolean).join(' · '),
+    sizeChartSummary: [
+      formatPairSegment('Speed', base.nodeSpeedUs, base.bunSpeedUs, 'µs'),
+      memSeg,
+      fullSizeSeg,
+    ]
+      .filter(Boolean)
+      .join(' · '),
   };
 }

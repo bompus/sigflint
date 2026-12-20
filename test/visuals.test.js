@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { generateBanners } from '../scripts/make-banners.mjs';
+import { readHeadlineSummary } from '../bench/make-svg-helpers.mjs';
 
 const rootDir = fileURLToPath(new URL('..', import.meta.url));
 const docsDir = join(rootDir, 'docs');
@@ -105,13 +106,67 @@ test(
       const gcSvg = readFileSync(join(outDir, 'memory-gc-dark.svg'), 'utf8');
       assert.match(allocSvg, /not measured Bun/);
       assert.match(gcSvg, /not measured Bun/);
+      assert.doesNotMatch(allocSvg, /Speed:/, 'alternate dir without speed-summary omits Speed');
+      assert.doesNotMatch(allocSvg, /Size:/, 'alternate dir without sizes.json omits Size');
       const updatedDoc = readFileSync(docCopy, 'utf8');
       assert.match(updatedDoc, /\| \*\*sigflint\*\* \| Not measured \|/);
+
+      // Archived campaign uses its own speed figures rather than the current campaign's.
+      const archiveDir = join(rootDir, 'bench', 'results', 'node-26.14.0-bun-1.4.5-pooled');
+      const archiveOut = join(dir, 'archive-charts');
+      const archiveDoc = join(dir, 'archive-benchmarks.md');
+      writeFileSync(archiveDoc, readFileSync(join(docsDir, 'benchmarks.md'), 'utf8'));
+      execFileSync(
+        process.execPath,
+        [
+          join(rootDir, 'bench', 'make-memory-assets.mjs'),
+          join(archiveDir, 'memory-summary.json'),
+          archiveOut,
+          archiveDoc,
+        ],
+        { stdio: 'pipe' },
+      );
+      const archiveAlloc = readFileSync(join(archiveOut, 'memory-alloc-dark.svg'), 'utf8');
+      assert.match(archiveAlloc, /Speed: 1\.00 \/ 0\.65 µs/);
+      assert.doesNotMatch(archiveAlloc, /Speed: 0\.97 \/ 0\.66 µs/);
+      assert.doesNotMatch(archiveAlloc, /Size:/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
   },
 );
+
+test('readHeadlineSummary succeeds without fabricating when memory cells are missing', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'sigflint-headline-partial-'));
+  try {
+    writeFileSync(
+      join(dir, 'speed-summary.json'),
+      readFileSync(join(rootDir, 'bench', 'results', 'speed-summary.json'), 'utf8'),
+    );
+    writeFileSync(
+      join(dir, 'sizes.json'),
+      readFileSync(join(rootDir, 'bench', 'results', 'sizes.json'), 'utf8'),
+    );
+    const fullMem = JSON.parse(
+      readFileSync(join(rootDir, 'bench', 'results', 'memory-summary.json'), 'utf8'),
+    );
+    const partialMem = {
+      ...fullMem,
+      cells: fullMem.cells.filter(
+        (/** @type {{ runtime: string, metric: string }} */ c) =>
+          !(c.runtime === 'bun' && (c.metric === 'allocBytes' || c.metric === 'gcMs')),
+      ),
+    };
+    writeFileSync(join(dir, 'memory-summary.json'), JSON.stringify(partialMem));
+    const h = readHeadlineSummary(dir);
+    assert.equal(h.bunAllocKiB, null);
+    assert.ok(h.nodeAllocKiB !== null);
+    assert.match(h.speedMemorySize, /Memory: [\d.]+ KiB\/call Node/);
+    assert.doesNotMatch(h.speedMemorySize, /null|undefined|NaN/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
 
 test('committed SVG banners match scripts/make-banners.mjs output and README references them', () => {
   const dir = mkdtempSync(join(tmpdir(), 'sigflint-banners-'));
