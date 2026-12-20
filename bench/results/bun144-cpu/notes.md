@@ -1,6 +1,6 @@
 # Bun 1.4.4 peak memory and alternating CPU samples: notes
 
-Protocol: [`../../protocol-bun144-cpu.md`](../../protocol-bun144-cpu.md). Times are MDT (UTC minus 6 hours), 2026-10-23. Candidate: the same hashed 1.0.1 `dist/` build as the earlier runs (`../more-artifacts.sha256`). This is a new baseline on a different machine (native Linux, Intel Core Ultra 7 270K Plus, 24 cores, 122 GiB, kernel 7.2.12-x64v3-xanmod1, governor `performance`); the earlier figures came from a WSL2 virtual machine and are not compared with these.
+Protocol: [`../../archive/protocol-bun144-cpu.md`](../../archive/protocol-bun144-cpu.md). Times are MDT (UTC minus 6 hours), 2026-10-23. Candidate: the same hashed 1.0.1 `dist/` build as the earlier runs (`../more-artifacts.sha256`). This is a new baseline on a different machine (native Linux, Intel Core Ultra 7 270K Plus, 24 cores, 122 GiB, kernel 7.2.12-x64v3-xanmod1, governor `performance`); the earlier figures came from a WSL2 virtual machine and are not compared with these.
 
 Runtimes: Node.js 26.12.1, Bun 1.4.3 (`1.4.3+c6da4a4d3`) and Bun 1.4.4 (`1.4.4+38afee6c8`). Both Bun binaries were extracted from the official `bun-linux-x64.zip` of their release after the zip's sha256 matched that release's `SHASUMS256.txt` (the same file is published with the release, so this proves the download is intact, not who made it). The 1.4.4 binary is byte for byte the one installed on the host.
 

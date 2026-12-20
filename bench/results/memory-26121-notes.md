@@ -1,6 +1,6 @@
 # Memory and import re-run on Node.js 26.12.1: notes
 
-Protocol: [`../protocol-memory-26121.md`](../protocol-memory-26121.md). Times are UTC (MDT is UTC minus 6 hours). Candidate: the same hashed `dist/` build as the run on Node.js 26.12.0 (`more-artifacts.sha256`). Runtimes: Node.js 26.12.1 and Bun 1.4.3.
+Protocol: [`../archive/protocol-memory-26121.md`](../archive/protocol-memory-26121.md). Times are UTC (MDT is UTC minus 6 hours). Candidate: the same hashed `dist/` build as the run on Node.js 26.12.0 (`more-artifacts.sha256`). Runtimes: Node.js 26.12.1 and Bun 1.4.3.
 
 ## Run
 

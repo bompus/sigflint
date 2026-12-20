@@ -1,6 +1,6 @@
 # Bun's SHA-256 against node:crypto, and encodeURIComponent in the presigner: notes
 
-Protocol: [`../../protocol-hash-encode.md`](../../protocol-hash-encode.md), committed 2026-10-29 16:58:16 MDT, eight seconds before the counted run started (16:58:24). Raw rows: `raw.jsonl`; host-check receipts: `admission.jsonl`; analysis: `report.md` and `summary.json`, written by `analyze-hash-encode.mjs`. Source: `src/` at tree `90a032d5`. Runtimes: Bun 1.4.4 (`1.4.4+38afee6c8`, binary sha256 `10702245…`, the latest release) and Node.js 26.13.0 (binary sha256 `0adde40d…`), on one native Linux host.
+Protocol: [`../../archive/protocol-hash-encode.md`](../../archive/protocol-hash-encode.md), committed 2026-10-29 16:58:16 MDT, eight seconds before the counted run started (16:58:24). Raw rows: `raw.jsonl`; host-check receipts: `admission.jsonl`; analysis: `report.md` and `summary.json`, written by `analyze-hash-encode.mjs`. Source: `src/` at tree `90a032d5`. Runtimes: Bun 1.4.4 (`1.4.4+38afee6c8`, binary sha256 `10702245…`, the latest release) and Node.js 26.13.0 (binary sha256 `0adde40d…`), on one native Linux host.
 
 ## Run
 

@@ -64,9 +64,12 @@ const same = (what, want, got) => {
 same('src tree', freeze.srcTree, git('rev-parse', 'HEAD:src'));
 same('bench tree outside results', freeze.benchTreeSha256, benchTree);
 same('compiled client bundles', freeze.compiledClientBundles, bundles);
-for (const dirty of git('status', '--porcelain', '--', 'src', 'bench', ':!bench/results')
-  .split('\n')
-  .filter(Boolean)) {
+const statusOutput = execFileSync(
+  'git',
+  ['-C', repo, 'status', '--porcelain', '--', 'src', 'bench', ':!bench/results'],
+  { encoding: 'utf8' },
+).trimEnd();
+for (const dirty of statusOutput.split('\n').filter(Boolean)) {
   if (!dirty.startsWith('??') && measuring(dirty.slice(3))) {
     bad.push(`uncommitted change: ${dirty}`);
   }

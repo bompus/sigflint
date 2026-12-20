@@ -29,7 +29,7 @@ As in the 1.0.4 protocol: native Linux, 24 logical CPUs, shared with other work;
 
 ## Reproduction
 
-As in [protocol-node-26.14.0-bun-1.4.5.md](protocol-node-26.14.0-bun-1.4.5.md) § Reproduction, at the commit that adds this note, with the earlier table above as the last (third) argument of `pair-node-bun.mjs` and as the first argument of `compare-pairings.mjs`: `bun bench/archive/compare-pairings.mjs bench/results/node-26.14.0-bun-1.4.5-node-bun.md bench/results/node-26.15.1-bun-1.5.0-node-bun.md` reproduces `results/node-26.15.1-bun-1.5.0-verdict-changes.md`. Leave out `sizes.mjs` and `tiers.mjs`, which this run did not repeat (see Size above); running them at a later commit replaces the retained size records.
+As in [protocol-node-26.14.0-bun-1.4.5.md](protocol-node-26.14.0-bun-1.4.5.md) § Reproduction, at the commit that adds this note, with the earlier table above as the last (third) argument of `pair-node-bun.mjs` and as the first argument of `compare-pairings.mjs`: `bun bench/compare-pairings.mjs bench/results/node-26.14.0-bun-1.4.5-node-bun.md bench/results/node-26.15.1-bun-1.5.0-node-bun.md` at that commit (now `bench/archive/compare-pairings.mjs` on `main`) reproduces `results/node-26.15.1-bun-1.5.0-verdict-changes.md`. Leave out `sizes.mjs` and `tiers.mjs`, which this run did not repeat (see Size above); running them at a later commit replaces the retained size records.
 
 ## Results
 
