@@ -23,7 +23,10 @@ const out = (cmd, args) => execFileSync(cmd, args, { encoding: 'utf8' }).trim();
 const analysisFile =
   /^bench\/(analyze[^/]*|make-[^/]*|fill-benchmarks-doc|pair-node-bun|admission-summary|comparison-order|check-benchmarked)\.mjs$/;
 /** @param {string} path */
-const measuring = (path) => !path.startsWith('bench/results/') && !analysisFile.test(path);
+const measuring = (path) =>
+  !path.startsWith('bench/results/') &&
+  !path.startsWith('bench/archive/') &&
+  !analysisFile.test(path);
 const benchTree = createHash('sha256')
   .update(
     git('ls-tree', '-r', 'HEAD', 'bench')

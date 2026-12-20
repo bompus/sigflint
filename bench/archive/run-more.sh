@@ -4,18 +4,19 @@
 # Usage: bench/run-more.sh   (holds the host lock for the whole run; prints one progress line per round)
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
-ROOT=$(dirname "$HERE")
+BENCH=$(cd "$HERE/.." && pwd)
+ROOT=$(dirname "$BENCH")
 SRC=${SRC:-$ROOT/dist}
 export SRC # the files sigflint measures: the built entries Node and Bun load (npm run build), or src/ for the six-module code
-OUT_A=$HERE/results/speed-regression.jsonl
-OUT_B=$HERE/results/speed-more.jsonl
+OUT_A=$BENCH/results/speed-regression.jsonl
+OUT_B=$BENCH/results/speed-more.jsonl
 ROUNDS=${ROUNDS:-3}
 FROM=${FROM_ROUND:-1} # FROM_ROUND=4 ROUNDS=5 adds rounds 4 and 5 to the files of an earlier run
 if ! { cd "$ROOT" && sha256sum -c --quiet bench/results/more-artifacts.sha256; }; then
   echo "artifact hashes differ; refusing to run"
   exit 4
 fi
-cd "$HERE" || exit 4
+cd "$BENCH" || exit 4
 exec 9>"${BENCH_LOCK:-$HOME/.cache/bench-host.lock}"
 echo "waiting for lock $(date -u +%FT%TZ)"
 flock -w 7200 9 || {
@@ -61,8 +62,8 @@ for round in $(seq "$FROM" "$ROUNDS"); do
       echo "{\"arm\":\"$arm\",\"runtime\":\"$rt\",\"round\":$round,\"status\":\"rejected-load\",\"preBusyPct\":$pre}" >>"$OUT_A"
       continue
     fi
-    if [ "$arm" = frozen ]; then F=$HERE/frozen/$rt.js; else F=$SRC/$rt.js; fi
-    ARM=$arm $rt "$HERE/speed.mjs" sigflint "$F" 1 2>&1 | record "$OUT_A" "$arm" "$rt" "$round"
+    if [ "$arm" = frozen ]; then F=$BENCH/frozen/$rt.js; else F=$SRC/$rt.js; fi
+    ARM=$arm $rt "$BENCH/speed.mjs" sigflint "$F" 1 2>&1 | record "$OUT_A" "$arm" "$rt" "$round"
   done; done
   echo "A round $round/$ROUNDS $(date -u +%FT%TZ)"
 done
@@ -76,7 +77,7 @@ for round in $(seq "$FROM" "$ROUNDS"); do
     fi
     cand=$arm
     case $arm in final-*) cand=sigflint ;; esac
-    ARM=$arm $rt "$HERE/speed-more.mjs" "$cand" 1 2>&1 | record "$OUT_B" "$arm" "$rt" "$round"
+    ARM=$arm $rt "$BENCH/speed-more.mjs" "$cand" 1 2>&1 | record "$OUT_B" "$arm" "$rt" "$round"
   done; done
   echo "B round $round/$ROUNDS $(date -u +%FT%TZ)"
 done

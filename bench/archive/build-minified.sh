@@ -7,7 +7,7 @@
 # Usage: build-minified.sh <out dir>
 set -euo pipefail
 OUT=${1:?out dir}
-ROOT=$(cd "$(dirname "$0")/.." && pwd)
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 for variant in shipped minified; do
   flags=()
   [ "$variant" = minified ] && flags=(--minify)

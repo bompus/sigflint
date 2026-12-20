@@ -10,7 +10,8 @@ set -u
 ROUNDS=${1:-3}
 FROM=${2:-1}
 HERE=$(cd "$(dirname "$0")" && pwd)
-R=${RESULTS:-$HERE/results/hash-encode}
+BENCH=$(cd "$HERE/.." && pwd)
+R=${RESULTS:-$BENCH/results/hash-encode}
 : "${ADMIT:?set ADMIT to the host admission command}"
 : "${BENCH_LOCK:?set BENCH_LOCK to the host benchmark lock file}"
 mkdir -p "$R"

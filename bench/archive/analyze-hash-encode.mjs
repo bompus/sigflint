@@ -2,8 +2,7 @@
 // Usage: <node|bun> analyze-hash-encode.mjs [results dir = results/hash-encode]
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const here = new URL('.', import.meta.url).pathname;
-const dir = process.argv[2] ?? `${here}results/hash-encode`;
+const dir = process.argv[2] ?? new URL('../results/hash-encode', import.meta.url).pathname;
 /**
  * @typedef {object} Row
  * @property {string} kind

@@ -25,7 +25,7 @@ if (
   typeof runtimes.bun !== 'string'
 ) {
   throw new Error(
-    `${summaryPath} does not name exactly one node and one bun version in "runtimes", and no other runtime label (analyze-memory.mjs writes it from the raw rows; a summary made before that, one that mixes versions under one label or one with a third runtime, such as bun144, cannot be charted: split it with split-runtimes.mjs first)`,
+    `${summaryPath} does not name exactly one node and one bun version in "runtimes", and no other runtime label (analyze-memory.mjs writes it from the raw rows; a summary made before that, one that mixes versions under one label or one with a third runtime, such as bun144, cannot be charted: split it with archive/split-runtimes.mjs first)`,
   );
 }
 /**

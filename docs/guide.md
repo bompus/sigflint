@@ -81,7 +81,7 @@ const frame = await signer.sign(encodedMessage);  // the signed event to send
 
 On Node.js, Bun and Deno `getAuthHeaders` and `presign` return their result directly, and the chunk and event signers' methods return bytes. In Cloudflare Workers and browsers they return promises, because the only SHA-256 and HMAC there is WebCrypto, which has only promises. The package picks the right one when you import it (the `workerd`, `worker` and `browser` export conditions select the WebCrypto code, with or without `nodejs_compat`), so `await` the result and the same code runs everywhere. The TypeScript type is `headers | Promise<headers>` (and likewise for the others), so forgetting the `await` is a compile error rather than a request with no signature.
 
-`sigflint/web` selects the WebCrypto code on any runtime. On Node and Bun it is slower than the default, which uses the runtime's synchronous hash and HMAC, so import it only where you need it. (`bench/await-cost.mjs` measures the cost of the `await` itself; the result is not part of the committed benchmarks.)
+`sigflint/web` selects the WebCrypto code on any runtime. On Node and Bun it is slower than the default, which uses the runtime's synchronous hash and HMAC, so import it only where you need it. (`bench/archive/await-cost.mjs` measures the cost of the `await` itself; the result is not part of the committed benchmarks.)
 
 ## API
 

@@ -11,6 +11,7 @@ ROUNDS=${3:-3}
 REPS=${REPS:-7}
 FROM=${FROM_ROUND:-1}
 HERE=$(cd "$(dirname "$0")" && pwd)
+BENCH=$(cd "$HERE/.." && pwd)
 LOGDIR="$(dirname "$OUT")/memory-logs"
 mkdir -p "$LOGDIR"
 CAP=${CAP:-2G}
@@ -78,10 +79,10 @@ memproc() { # memproc <alloc|run> <arm> <rt> <round>
   if [ "$rt" = node ]; then
     local flags=("${NODE_FLAGS_RUN[@]}")
     [ "$mode" = alloc ] && flags=("${NODE_FLAGS_ALLOC[@]}")
-    out=$(ARM=$arm "$CAPPED" "$CAP" node "${flags[@]}" "$HERE/memory.mjs" "$mode" "${CAND[$arm]}" "$NEW/node.js" 2>"$err")
+    out=$(ARM=$arm "$CAPPED" "$CAP" node "${flags[@]}" "$BENCH/memory.mjs" "$mode" "${CAND[$arm]}" "$NEW/node.js" 2>"$err")
     rc=$?
   else
-    out=$(ARM=$arm BUN_JSC_logGC=1 "$CAPPED" "$CAP" bun "$HERE/memory.mjs" "$mode" "${CAND[$arm]}" "$NEW/bun.js" 2>"$err")
+    out=$(ARM=$arm BUN_JSC_logGC=1 "$CAPPED" "$CAP" bun "$BENCH/memory.mjs" "$mode" "${CAND[$arm]}" "$NEW/bun.js" 2>"$err")
     rc=$?
   fi
   local post
@@ -89,7 +90,7 @@ memproc() { # memproc <alloc|run> <arm> <rt> <round>
   sw1=$(swapfree)
   emit "$tag" "$rc" "$post" "$((sw1 - sw0))" "$out"
   if [ "$rt" = bun ] && ((rc == 0)); then
-    node "$HERE/parse-jsc-log.mjs" "$err" "$arm" "$round" | while IFS= read -r l; do echo "${l%\}},\"src\":\"jsc-log\",\"rt\":\"bun\",\"armTag\":\"$arm\",\"procKind\":\"$mode\"}" >>"$OUT"; done
+    node "$BENCH/parse-jsc-log.mjs" "$err" "$arm" "$round" | while IFS= read -r l; do echo "${l%\}},\"src\":\"jsc-log\",\"rt\":\"bun\",\"armTag\":\"$arm\",\"procKind\":\"$mode\"}" >>"$OUT"; done
   fi
   [ "$rt" = node ] && rm -f "$err"
 }
@@ -99,18 +100,18 @@ shortproc() { # shortproc <import|cache> <arm> <rt> <round> <rep>
   sw0=$(swapfree)
   if [ "$kind" = import ]; then
     if [ "$rt" = node ]; then
-      out=$(ARM=$arm "$CAPPED" "$CAP" node "$HERE/import-time.mjs" "${CAND[$arm]}" "$NEW/node.js" 2>&1)
+      out=$(ARM=$arm "$CAPPED" "$CAP" node "$BENCH/import-time.mjs" "${CAND[$arm]}" "$NEW/node.js" 2>&1)
       rc=$?
     else
-      out=$(ARM=$arm "$CAPPED" "$CAP" bun "$HERE/import-time.mjs" "${CAND[$arm]}" "$NEW/bun.js" 2>&1)
+      out=$(ARM=$arm "$CAPPED" "$CAP" bun "$BENCH/import-time.mjs" "${CAND[$arm]}" "$NEW/bun.js" 2>&1)
       rc=$?
     fi
   else
     if [ "$rt" = node ]; then
-      out=$(ARM=$arm "$CAPPED" "$CAP" node --expose-gc "$HERE/cache.mjs" "$NEW/node.js" 2>&1)
+      out=$(ARM=$arm "$CAPPED" "$CAP" node --expose-gc "$BENCH/cache.mjs" "$NEW/node.js" 2>&1)
       rc=$?
     else
-      out=$(ARM=$arm "$CAPPED" "$CAP" bun "$HERE/cache.mjs" "$NEW/bun.js" 2>&1)
+      out=$(ARM=$arm "$CAPPED" "$CAP" bun "$BENCH/cache.mjs" "$NEW/bun.js" 2>&1)
       rc=$?
     fi
   fi

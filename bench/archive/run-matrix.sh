@@ -11,6 +11,7 @@ FROM=${FROM_ROUND:-1}
 RUNTIMES=${RUNTIMES:-"bun node"}
 DENO=${DENO:-deno}
 HERE=$(cd "$(dirname "$0")" && pwd)
+BENCH=$(cd "$HERE/.." && pwd)
 # Deno runs the Node build, since that is the code path it gets (node:crypto); it needs its own command form.
 rt_cmd() {
   case "$1" in deno) printf '%s run -A' "$DENO" ;; *) printf '%s' "$1" ;; esac
@@ -56,7 +57,7 @@ for round in $(seq "$FROM" "$ROUNDS"); do
       fi
       # The Deno command form is two words, so this split is intended.
       # shellcheck disable=SC2046
-      lines=$(ARM=$arm $(rt_cmd "$rt") "$HERE/speed.mjs" "${CAND[$arm]}" "$(rt_entry "$rt")" 1 2>&1)
+      lines=$(ARM=$arm $(rt_cmd "$rt") "$BENCH/speed.mjs" "${CAND[$arm]}" "$(rt_entry "$rt")" 1 2>&1)
       post=$(busy)
       swap1=$(awk '/SwapFree/{print $2}' /proc/meminfo)
       printf '%s\n' "$lines" | while IFS= read -r l; do

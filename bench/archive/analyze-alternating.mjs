@@ -1,7 +1,7 @@
 // Summarizes results/rerun-2-alternating.jsonl (Node and Bun alternated within every round, order flipped on even rounds) -> results/rerun-2-alternating.md.
 // Rounds 1-6 had only the per-process Linux CPU gate; rounds 7-10 add a host admission check before and after every Node/Bun pair, and only admitted pairs count.
 import { readFileSync, writeFileSync } from 'node:fs';
-const rows = readFileSync(new URL('results/rerun-2-alternating.jsonl', import.meta.url), 'utf8')
+const rows = readFileSync(new URL('../results/rerun-2-alternating.jsonl', import.meta.url), 'utf8')
   .trim()
   .split('\n')
   .map((l) => JSON.parse(l));
@@ -124,5 +124,5 @@ const rec = rows
 md += `\nAdmission receipts of rounds 7-10 that admitted (${rec.length}): combined Linux and Windows busy cores ${rec[0]} to ${rec.at(-1)}, median ${rec[Math.floor(rec.length / 2)]}.\n`;
 const bad = rows.filter((r) => r.status === 'rejected-load');
 md += `Processes rejected by the busy gate: ${bad.length}${bad.length ? ' (' + bad.map((r) => `${r.proc} ${r.rt} round ${r.round}, ${r.preBusyPct}% busy`).join('; ') + ')' : ''}. Swap change around any process: ${Math.max(...rows.map((r) => Math.abs(r.swapFreeDeltaKb ?? 0)))} kB at most.\n`;
-writeFileSync(new URL('results/rerun-2-alternating.md', import.meta.url), md);
+writeFileSync(new URL('../results/rerun-2-alternating.md', import.meta.url), md);
 console.log(md.split('\n').slice(4, 16).join('\n'));

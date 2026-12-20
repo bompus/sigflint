@@ -12,8 +12,8 @@ import { basename } from 'node:path';
 const isBun = typeof Bun !== 'undefined';
 const rt = isBun ? 'bun' : 'node';
 const runtime = isBun ? `bun ${Bun.version}` : `node ${process.versions.node}`;
-const mod = await import(`../src/${rt}.js`);
-const { encodeQueryPart } = await import('../src/presign.js');
+const mod = await import(`../../src/${rt}.js`);
+const { encodeQueryPart } = await import('../../src/presign.js');
 const round = Number(process.env.ROUND ?? 0);
 const unit = process.env.UNIT ?? '';
 const BATCHES = 15;
@@ -93,7 +93,7 @@ for (const [id, input] of Object.entries(encodeInputs)) {
 
 // the presigner on the corpus requests of the two presigned-URL speed workloads, and one with a session token
 const corpus = JSON.parse(
-  readFileSync(new URL('../test/corpus-presign.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('../../test/corpus-presign.json', import.meta.url), 'utf8'),
 );
 const CREDS = {
   accessKeyId: 'AKIAIOSFODNN7EXAMPLE',
@@ -185,7 +185,7 @@ emit({
   priority: os.getPriority(),
   batches: BATCHES,
   caseCount: cases.length,
-  corpusSha256: sha(readFileSync(new URL('../test/corpus-presign.json', import.meta.url))),
+  corpusSha256: sha(readFileSync(new URL('../../test/corpus-presign.json', import.meta.url))),
 });
 for (const c of cases) {
   const names = Object.keys(c.arms);

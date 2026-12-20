@@ -1,7 +1,7 @@
 // What `await` adds when the signer returns its headers directly (Node, Bun, Deno): 7 alternating blocks of 200,000
 // calls with and without await, in one process. Usage: <node|bun> await-cost.mjs
 const { getAuthHeaders } = await import(
-  typeof Bun === 'undefined' ? '../src/node.js' : '../src/bun.js'
+  typeof Bun === 'undefined' ? '../../src/node.js' : '../../src/bun.js'
 );
 const url = new URL(
   'https://examplebucket.s3.amazonaws.com/2022/05/media/upload/facebook-131__m4qhsQzwMdHCoc6UnBOYv.webp',

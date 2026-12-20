@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs';
 /** @typedef {Record<string, any>} Row one JSON line of the raw results */
 /** @typedef {{ n: number, med: number, lo: number, hi: number }} Stat */
 
-const D = process.argv[2] ?? new URL('results/bun-1.4.5-1.5.0-confirm', import.meta.url).pathname;
+const D =
+  process.argv[2] ?? new URL('../results/bun-1.4.5-1.5.0-confirm', import.meta.url).pathname;
 /** @param {string} f @returns {Row[]} */
 const rd = (f) =>
   readFileSync(`${D}/${f}`, 'utf8')
