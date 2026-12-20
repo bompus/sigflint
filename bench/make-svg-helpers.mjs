@@ -76,14 +76,13 @@ export function summaryStrip(theme, { x = 20, y, w, label = 'Summary', summary }
 }
 
 /**
- * Read headline speed, memory, and size figures from bench/results/ for cross-chart summary strips.
+ * Read headline speed and size figures from bench/results/ for chart summary strips.
  * @param {string} resultsDir
  */
-export function readHeadlineSummary(resultsDir) {
+export function readSpeedSizeSummary(resultsDir) {
   /** @param {string} f */
   const readJson = (f) => JSON.parse(readFileSync(`${resultsDir}/${f}`, 'utf8'));
   const speed = readJson('speed-summary.json');
-  const memory = readJson('memory-summary.json');
   const sizes = readJson('sizes.json');
 
   const keys = Object.keys(speed.cells);
@@ -94,6 +93,22 @@ export function readHeadlineSummary(resultsDir) {
   }
   const nodeSpeedUs = (speed.cells[nodeKey].arms['sigflint-A'].medianNs / 1000).toFixed(2);
   const bunSpeedUs = (speed.cells[bunKey].arms['sigflint-A'].medianNs / 1000).toFixed(2);
+
+  const minKb = (sizes['sigflint-node'].minifiedBytes / 1000).toFixed(1);
+  const gzipKb = (sizes['sigflint-node'].gzipBytes / 1000).toFixed(1);
+  const bunGzipKb = (sizes['sigflint-bun'].gzipBytes / 1000).toFixed(1);
+  const deps = sizes['sigflint-node'].directDependencies;
+
+  return { nodeSpeedUs, bunSpeedUs, minKb, gzipKb, bunGzipKb, deps };
+}
+
+/**
+ * Read headline speed, memory, and size figures from bench/results/ for cross-chart summary strips.
+ * @param {string} resultsDir
+ */
+export function readHeadlineSummary(resultsDir) {
+  const base = readSpeedSizeSummary(resultsDir);
+  const memory = JSON.parse(readFileSync(`${resultsDir}/memory-summary.json`, 'utf8'));
 
   /** @param {string} metric @param {string} rt */
   const memMedian = (metric, rt) => {
@@ -112,20 +127,12 @@ export function readHeadlineSummary(resultsDir) {
   const nodeGcMs = memMedian('gcMs', 'node').toFixed(1);
   const bunGcMs = memMedian('gcMs', 'bun').toFixed(1);
 
-  const minKb = (sizes['sigflint-node'].minifiedBytes / 1000).toFixed(1);
-  const gzipKb = (sizes['sigflint-node'].gzipBytes / 1000).toFixed(1);
-  const deps = sizes['sigflint-node'].directDependencies;
-
   return {
-    nodeSpeedUs,
-    bunSpeedUs,
+    ...base,
     nodeAllocKiB,
     bunAllocKiB,
     nodeGcMs,
     bunGcMs,
-    minKb,
-    gzipKb,
-    deps,
-    speedMemorySize: `Speed: ${nodeSpeedUs} µs Node / ${bunSpeedUs} µs Bun · Memory: ${nodeAllocKiB} / ${bunAllocKiB} KiB/call · Size: ${gzipKb} kB gzip (${deps} deps)`,
+    speedMemorySize: `Speed: ${base.nodeSpeedUs} µs Node / ${base.bunSpeedUs} µs Bun · Memory: ${nodeAllocKiB} / ${bunAllocKiB} KiB/call · Size: ${base.gzipKb} kB gzip (${base.deps} deps)`,
   };
 }

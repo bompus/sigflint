@@ -1,20 +1,24 @@
 // Draws the memory charts as static SVG (a dark and a light file each) from results/memory-summary.json.
-// Usage: node make-memory-assets.mjs [summary.json] [out dir]   (defaults: results/memory-summary.json, ../docs/)
+// Usage: node make-memory-assets.mjs [summary.json] [out dir] [benchmarks.md]   (defaults: results/memory-summary.json, ../docs/, ../docs/benchmarks.md)
 // One chart per resource (bars per signer, one panel per runtime, start at zero, median with the min-max range of the rounds as a whisker).
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { compareLibraries } from './comparison-order.mjs';
 import { clientIds } from './client-correctness-data.mjs';
 import {
   CHART_THEMES as THEMES,
   escSvg,
-  readHeadlineSummary,
+  readSpeedSizeSummary,
   summaryStrip,
   svgDoc,
 } from './make-svg-helpers.mjs';
 
 const here = new URL('.', import.meta.url).pathname;
-const [summaryPath = `${here}results/memory-summary.json`, outDir = `${here}../docs/`] =
-  process.argv.slice(2);
+const [
+  summaryPath = `${here}results/memory-summary.json`,
+  outDir = `${here}../docs/`,
+  readmePath = `${here}../docs/benchmarks.md`,
+] = process.argv.slice(2);
 mkdirSync(outDir, { recursive: true });
 /**
  * One arm of a comparison in memory-summary.json; ratio is null when the baseline median is 0.
@@ -45,7 +49,7 @@ const roundsOf = (...shown) => {
     .flatMap((c) => Object.values(c.arms).map((a) => /** @type {ArmStats} */ (a).n));
   return Math.min(...n) === Math.max(...n) ? `${n[0]}` : `${Math.min(...n)} to ${Math.max(...n)}`;
 };
-const headline = readHeadlineSummary(`${here}results`);
+const headline = readSpeedSizeSummary(`${here}results`);
 /** @typedef {import('./make-svg-helpers.mjs').ChartTheme} Theme */
 /** @type {Record<string, string>} */
 const NAMES = {
@@ -219,10 +223,14 @@ for (const ch of CHARTS) {
     )?.arms['sigflint-A']?.median;
   const nodeMed = baseMed('node');
   const bunMed = baseMed('bun');
+  const fmtAlloc = (/** @type {number | undefined} */ v) =>
+    v !== undefined ? `${(v / 1024).toFixed(1)} KiB` : 'not measured';
+  const fmtGc = (/** @type {number | undefined} */ v) =>
+    v !== undefined ? `${v.toFixed(1)} ms` : 'not measured';
   const stripSummary =
     ch.metric === 'allocBytes'
-      ? `Speed: ${headline.nodeSpeedUs} / ${headline.bunSpeedUs} µs · Heap/call: ${nodeMed !== undefined ? (nodeMed / 1024).toFixed(1) : headline.nodeAllocKiB} KiB Node / ${bunMed !== undefined ? (bunMed / 1024).toFixed(1) : headline.bunAllocKiB} KiB Bun · Size: ${headline.gzipKb} kB gzip`
-      : `Speed: ${headline.nodeSpeedUs} / ${headline.bunSpeedUs} µs · GC pause/10k: ${nodeMed !== undefined ? nodeMed.toFixed(1) : headline.nodeGcMs} ms Node / ${bunMed !== undefined ? bunMed.toFixed(1) : headline.bunGcMs} ms Bun · Size: ${headline.gzipKb} kB gzip`;
+      ? `Speed: ${headline.nodeSpeedUs} / ${headline.bunSpeedUs} µs · Heap/call: ${fmtAlloc(nodeMed)} Node / ${fmtAlloc(bunMed)} Bun · Size: ${headline.gzipKb} kB gzip`
+      : `Speed: ${headline.nodeSpeedUs} / ${headline.bunSpeedUs} µs · GC pause/10k: ${fmtGc(nodeMed)} Node / ${fmtGc(bunMed)} Bun · Size: ${headline.gzipKb} kB gzip`;
   for (const [mode, t] of Object.entries(THEMES)) {
     const w = 900;
     let body =
@@ -256,7 +264,7 @@ for (const ch of CHARTS) {
       y += 20;
     }
     writeFileSync(
-      `${outDir}${ch.file}-${mode}.svg`,
+      join(outDir, `${ch.file}-${mode}.svg`),
       svgDoc(t, {
         id: `sigflint-${ch.file}-${mode}`,
         w,
@@ -375,7 +383,6 @@ const block = `<picture>
 </picture>
 ${md}
 Median of ${roundsOf(['allocBytes', 'bench-download'], ['gcCount', 'bench-download'], ['gcMs', 'bench-download'], ['maxRss', '-'], ['firstMs', '-'])} rounds, one fresh process per library, runtime and round (for import, each round is the median of 5 timed fresh processes). “(×)” is the library's value divided by sigflint's; “no clear change” means the gap is inside the reporting band, the ranges over the rounds overlap, or the gap is within twice the band (a comparison still unsettled at the cap is shown this way even where its median gap is outside the band, as with the retained-heap comparisons). In the ${ratios.length} allocation comparisons with a clear increase, the libraries that sign the workload correctly allocate ${Math.min(...ratios).toFixed(1)} to ${Math.max(...ratios).toFixed(0)} times as much heap per call as sigflint${allocUnclear.length ? `; ${allocUnclear.length} measured comparison${allocUnclear.length === 1 ? '' : 's'} without a clear increase ${allocUnclear.length === 1 ? 'is' : 'are'} left out of that range: ${allocUnclear.join(', ')}` : ''}. Peak memory of the process is the peak across every workload that library signs correctly, which are not the same four for every library (one that signs a workload wrongly, or cannot, skips it), so it is not a plain-GET figure. s3mini cannot sign the plain GET, so it has no heap, collection or pause cell, and its import-plus-first-signature cell comes from signing a part upload instead. Reporting bands (the larger of the metric's floor and twice the larger spread of the two sigflint control arms): ${bands}. A multiplier followed by “no clear change” is the ratio of medians only; every other multiplier is more than twice its band, with ranges that do not overlap.`;
-const readmePath = `${here}../docs/benchmarks.md`;
 const readme = readFileSync(readmePath, 'utf8');
 if (!readme.includes('<!-- BEGIN memory -->')) {
   throw new Error('docs/benchmarks.md has no memory block');

@@ -359,10 +359,12 @@ out.speed = (t, mode) => {
     title: 'Signing time per request',
     note: speedNote,
     desc: libs
-      .map(
-        (l) =>
-          `${name(l)} ${runtimes.map((rt) => ((cell(rt, 'bench-download', l)?.medianNs ?? NaN) / 1000).toFixed(1)).join('/')} µs`,
-      )
+      .map((l) => {
+        const vals = runtimes.map((rt) => cell(rt, 'bench-download', l)?.medianNs);
+        return vals.every((ns) => typeof ns === 'number')
+          ? `${name(l)} ${vals.map((ns) => (/** @type {number} */ (ns) / 1000).toFixed(1)).join('/')} µs`
+          : `${name(l)} untimed`;
+      })
       .join(', '),
     body: o,
   });
@@ -825,7 +827,8 @@ const speedMore = (runtime) => (/** @type {Theme} */ t, /** @type {string} */ mo
   const rtKey = runtime === 'node' ? 'nodeNs' : 'bunNs';
   const v4aHdr = (/** @type {any} */ (more.alone)['sigv4a-header'][rtKey] / 1000).toFixed(2);
   const v4aPre = (/** @type {any} */ (more.alone)['sigv4a-presign'][rtKey] / 1000).toFixed(2);
-  const stripText = `Speed (${runtimeName}): ${Math.min(...sigUs).toFixed(2)}–${Math.max(...sigUs).toFixed(2)} µs · SigV4a: ${v4aHdr} / ${v4aPre} µs · Size: ${headline.gzipKb} kB gzip`;
+  const rtGzipKb = runtime === 'bun' ? headline.bunGzipKb : headline.gzipKb;
+  const stripText = `Speed (${runtimeName}): ${Math.min(...sigUs).toFixed(2)}–${Math.max(...sigUs).toFixed(2)} µs · SigV4a: ${v4aHdr} / ${v4aPre} µs · Headers: ${rtGzipKb} kB gzip`;
   let o = '',
     y = 116;
   const top = y;

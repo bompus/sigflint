@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,6 +10,7 @@ import { generateBanners } from '../scripts/make-banners.mjs';
 const rootDir = fileURLToPath(new URL('..', import.meta.url));
 const docsDir = join(rootDir, 'docs');
 const assetsDir = join(docsDir, 'assets');
+const skipCli = 'Deno' in globalThis ? 'The CLI child uses the Node/Bun runtime' : false;
 
 test('every generated SVG chart and banner has role="img" and unique title/desc ids', () => {
   const svgFiles = [
@@ -38,11 +40,13 @@ test('every generated SVG chart and banner has role="img" and unique title/desc 
     const titleRe = new RegExp(`<title id="${titleId}">([^<]+)</title>`);
     const descRe = new RegExp(`<desc id="${descId}">([^<]+)</desc>`);
     assert.match(svg, titleRe, `${file}: missing non-empty <title id="${titleId}">`);
-    assert.match(svg, descRe, `${file}: missing non-empty <desc id="${descId}">`);
+    const descMatch = svg.match(descRe);
+    assert.ok(descMatch?.[1], `${file}: missing non-empty <desc id="${descId}">`);
+    assert.doesNotMatch(descMatch[1], /\bNaN\b/, `${file}: <desc> contains NaN`);
   }
 });
 
-test('speed, memory, and size SVG charts include the 1-line summary strip', () => {
+test('speed, memory, and size SVG charts include accurate 1-line summary strips', () => {
   const expectedCharts = [
     'speed',
     'speed-more-node',
@@ -59,7 +63,55 @@ test('speed, memory, and size SVG charts include the 1-line summary strip', () =
       assert.match(svg, />Summary<\/text>/, `${file}: missing Summary strip badge`);
     }
   }
+
+  const sizes = JSON.parse(readFileSync(join(rootDir, 'bench', 'results', 'sizes.json'), 'utf8'));
+  const nodeGzipKb = (sizes['sigflint-node'].gzipBytes / 1000).toFixed(1);
+  const bunGzipKb = (sizes['sigflint-bun'].gzipBytes / 1000).toFixed(1);
+  for (const mode of ['dark', 'light']) {
+    const nodeSvg = readFileSync(join(docsDir, `speed-more-node-${mode}.svg`), 'utf8');
+    const bunSvg = readFileSync(join(docsDir, `speed-more-bun-${mode}.svg`), 'utf8');
+    assert.match(nodeSvg, new RegExp(`Headers: ${nodeGzipKb.replace('.', '\\.')} kB gzip`));
+    assert.match(bunSvg, new RegExp(`Headers: ${bunGzipKb.replace('.', '\\.')} kB gzip`));
+  }
 });
+
+test(
+  'make-memory-assets marks missing runtime cells as not measured instead of substituting default results',
+  { skip: skipCli },
+  () => {
+    const dir = mkdtempSync(join(tmpdir(), 'sigflint-mem-missing-'));
+    try {
+      const summary = JSON.parse(
+        readFileSync(join(rootDir, 'bench', 'results', 'memory-summary.json'), 'utf8'),
+      );
+      const filtered = {
+        ...summary,
+        cells: summary.cells.filter(
+          (/** @type {{ runtime: string, metric: string }} */ c) =>
+            !(c.runtime === 'bun' && (c.metric === 'allocBytes' || c.metric === 'gcMs')),
+        ),
+      };
+      const summaryPath = join(dir, 'partial-summary.json');
+      const outDir = join(dir, 'charts');
+      const docCopy = join(dir, 'benchmarks.md');
+      writeFileSync(summaryPath, JSON.stringify(filtered));
+      writeFileSync(docCopy, readFileSync(join(docsDir, 'benchmarks.md'), 'utf8'));
+      execFileSync(
+        process.execPath,
+        [join(rootDir, 'bench', 'make-memory-assets.mjs'), summaryPath, outDir, docCopy],
+        { stdio: 'pipe' },
+      );
+      const allocSvg = readFileSync(join(outDir, 'memory-alloc-dark.svg'), 'utf8');
+      const gcSvg = readFileSync(join(outDir, 'memory-gc-dark.svg'), 'utf8');
+      assert.match(allocSvg, /not measured Bun/);
+      assert.match(gcSvg, /not measured Bun/);
+      const updatedDoc = readFileSync(docCopy, 'utf8');
+      assert.match(updatedDoc, /\| \*\*sigflint\*\* \| Not measured \|/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  },
+);
 
 test('committed SVG banners match scripts/make-banners.mjs output and README references them', () => {
   const dir = mkdtempSync(join(tmpdir(), 'sigflint-banners-'));
