@@ -64,6 +64,20 @@ export function loadExpectedFigures(rootDir) {
   const nodeVer = nodeRuntime.replace(/^node /, '');
   const bunVer = bunRuntime.replace(/^bun /, '');
 
+  const moreNodeVer = String(more.versions?.node ?? '').replace(/^node /, '');
+  const moreBunVer = String(more.versions?.bun ?? '').replace(/^bun /, '');
+  if (!moreNodeVer || !moreBunVer) {
+    throw new Error(
+      'bench/results/speed-more-summary.json is missing versions.node or versions.bun',
+    );
+  }
+
+  const memNodeVer = String(memory.runtimes?.node ?? '');
+  const memBunVer = String(memory.runtimes?.bun ?? '');
+  if (!memNodeVer || !memBunVer) {
+    throw new Error('bench/results/memory-summary.json is missing runtimes.node or runtimes.bun');
+  }
+
   /** @param {string} rt @param {string} wl @param {string} arm */
   const speedUs = (rt, wl, arm) => {
     const entry = speed.cells[`${rt}|${wl}`]?.arms?.[arm];
@@ -164,10 +178,17 @@ export function loadExpectedFigures(rootDir) {
   const corpusGeneral = readJson(join(rootDir, 'test', 'corpus-general.json')).length;
   const corpusPresign = readJson(join(rootDir, 'test', 'corpus-presign.json')).length;
   const corpusV4a = readJson(join(rootDir, 'test', 'corpus-v4a.json')).length;
+  const corpusStream = readJson(join(rootDir, 'test', 'corpus-stream.json'));
+  const corpusChunks = corpusStream.chunks.length;
+  const corpusEvents = corpusStream.events.length;
 
   return {
     nodeVer,
     bunVer,
+    moreNodeVer,
+    moreBunVer,
+    memNodeVer,
+    memBunVer,
     nodeGetUs: nodeGet.toFixed(2),
     nextFastestLib,
     nextFastestUs: nextFastestUs.toFixed(2),
@@ -236,6 +257,8 @@ export function loadExpectedFigures(rootDir) {
       presign: fmtInt(corpusPresign),
       botocoreTotal: fmtInt(corpusS3 + corpusGeneral + corpusPresign),
       v4a: fmtInt(corpusV4a),
+      chunks: fmtInt(corpusChunks),
+      events: fmtInt(corpusEvents),
     },
   };
 }
@@ -254,85 +277,136 @@ export function checkDocNumbers({ rootDir, readmeText, benchmarksDocText }) {
   /** @type {string[]} */
   const errors = [];
 
+  if (exp.moreNodeVer !== exp.nodeVer || exp.moreBunVer !== exp.bunVer) {
+    errors.push(
+      `bench/results runtime mismatch: speed-summary.json has Node ${exp.nodeVer} / Bun ${exp.bunVer}, speed-more-summary.json has Node ${exp.moreNodeVer} / Bun ${exp.moreBunVer}`,
+    );
+  }
+  if (exp.memNodeVer !== exp.nodeVer || exp.memBunVer !== exp.bunVer) {
+    errors.push(
+      `bench/results runtime mismatch: speed-summary.json has Node ${exp.nodeVer} / Bun ${exp.bunVer}, memory-summary.json has Node ${exp.memNodeVer} / Bun ${exp.memBunVer}`,
+    );
+  }
+
   /**
+   * Match an exact phrase while preventing partial numeric/version tokens at either edge.
    * @param {string} label
    * @param {string} haystack
    * @param {string} needle
    */
-  const expectContains = (label, haystack, needle) => {
-    if (!haystack.includes(needle)) {
+  const expectExact = (label, haystack, needle) => {
+    const prefix = /^\d/.test(needle) ? '(?<![\\d.])' : '';
+    const suffix = /\d$/.test(needle) ? '(?![\\d.])' : '';
+    const re = new RegExp(`${prefix}${escapeRe(needle)}${suffix}`);
+    if (!re.test(haystack)) {
       errors.push(`${label}: expected ${JSON.stringify(needle)}`);
     }
   };
 
+  /**
+   * @param {string} label
+   * @param {string} haystack
+   * @param {RegExp} pattern
+   * @param {string} description
+   */
+  const expectPattern = (label, haystack, pattern, description) => {
+    if (!pattern.test(haystack)) {
+      errors.push(`${label}: expected ${description}`);
+    }
+  };
+
   // --- README.md headline claims ---
-  expectContains(
+  expectExact(
     'README.md lead S3 GET headline',
     readme,
     `Signs an S3 GET in ${exp.nodeGetUs} µs on Node, ${exp.nextRatio} times as fast as the next fastest library (\`${exp.nextFastestLib}\`), with the same signatures as botocore on ${exp.corpus.botocoreTotal} test requests.`,
   );
-  expectContains(
+  expectExact(
     'README.md correctness counts',
     readme,
     `all ${exp.corpus.s3} S3 requests in its test corpus, and for ${exp.corpus.general} requests to other services and ${exp.corpus.presign} presigned URLs.`,
   );
-  expectContains(
+  expectExact(
     'README.md speed range',
     readme,
-    `${exp.nodeRangeLo} to ${exp.nodeRangeHi} µs per single-region header or presigned-URL signature on Node and ${exp.bunRangeLo} to ${exp.bunRangeHi} µs on Bun (multi-region SigV4a takes about ${exp.v4aLo} to ${exp.v4aHi} µs)`,
+    `**Fast.** ${exp.nodeRangeLo} to ${exp.nodeRangeHi} µs per single-region header or presigned-URL signature on Node and ${exp.bunRangeLo} to ${exp.bunRangeHi} µs on Bun (multi-region SigV4a takes about ${exp.v4aLo} to ${exp.v4aHi} µs),`,
   );
-  expectContains(
+  expectExact(
     'README.md speed multiplier and runtime versions',
     readme,
-    `The other libraries take ${exp.multLo} to ${exp.multHi} times as long on the requests they sign correctly on Node and Bun. Measured on Node ${exp.nodeVer} and Bun ${exp.bunVer}`,
+    `The other libraries take ${exp.multLo} to ${exp.multHi} times as long on the requests they sign correctly on Node and Bun. Measured on Node ${exp.nodeVer} and Bun ${exp.bunVer} (`,
   );
-  expectContains(
+  expectExact(
     'README.md bundle size',
     readme,
     `Signing headers is ${exp.size.minifiedKb} kB minified, ${exp.size.gzipKb} kB gzipped;`,
   );
-  expectContains(
+  expectExact(
     'README.md speed chart caption',
     readme,
-    `On Node ${exp.nodeVer}, signing a plain S3 GET takes ${exp.nodeGetUs} µs with sigflint and ${exp.nextFastestUs} µs with \`${exp.nextFastestLib}\``,
+    `On Node ${exp.nodeVer}, signing a plain S3 GET takes ${exp.nodeGetUs} µs with sigflint and ${exp.nextFastestUs} µs with \`${exp.nextFastestLib}\`,`,
   );
 
   // --- docs/benchmarks.md headline tables and prose ---
-  expectContains(
+  expectPattern(
     'docs/benchmarks.md intro runtime versions',
     benchDoc,
-    `on Node.js ${exp.nodeVer} and Bun ${exp.bunVer}`,
+    new RegExp(
+      `Speed, memory and import were measured again on \\d{4}-\\d{2}-\\d{2} on Node\\.js ${escapeRe(exp.nodeVer)} and Bun ${escapeRe(exp.bunVer)},`,
+    ),
+    `"Speed, memory and import were measured again on YYYY-MM-DD on Node.js ${exp.nodeVer} and Bun ${exp.bunVer},"`,
+  );
+  expectExact(
+    'docs/benchmarks.md methodology current runtime versions',
+    benchDoc,
+    `All current speed, memory and import measurements use Node ${exp.nodeVer} and Bun ${exp.bunVer},`,
+  );
+  expectExact(
+    'docs/benchmarks.md correctness prose S3 corpus count',
+    benchDoc,
+    `(\`test/corpus.json\`, ${exp.corpus.s3} requests).`,
   );
 
   const speedBlock = extractBlock(benchDoc, 'speed');
   if (speedBlock === null) {
     errors.push('docs/benchmarks.md: missing <!-- BEGIN speed --> block');
   } else {
-    expectContains('docs/benchmarks.md speed Node heading', speedBlock, `**Node ${exp.nodeVer}**`);
-    expectContains('docs/benchmarks.md speed Bun heading', speedBlock, `**Bun ${exp.bunVer}**`);
+    expectExact('docs/benchmarks.md speed Node heading', speedBlock, `**Node ${exp.nodeVer}**`);
+    expectExact('docs/benchmarks.md speed Bun heading', speedBlock, `**Bun ${exp.bunVer}**`);
     const nodeSection = speedBlock.split(`**Bun ${exp.bunVer}**`)[0] ?? '';
     const bunSection = speedBlock.split(`**Bun ${exp.bunVer}**`)[1] ?? '';
-    expectContains(
+    expectExact(
       'docs/benchmarks.md speed Node sigflint row',
       nodeSection,
       `| **sigflint** | ${exp.nodeS3.map((v) => `**${v}**`).join(' | ')} |`,
     );
-    expectContains(
+    expectExact(
       'docs/benchmarks.md speed Node next-fastest plain GET',
       nodeSection,
       `| ${exp.nextFastestLib} | ${exp.nextFastestUs} |`,
     );
-    expectContains(
+    expectExact(
       'docs/benchmarks.md speed Bun sigflint row',
       bunSection,
       `| **sigflint** | ${exp.bunS3.map((v) => `**${v}**`).join(' | ')} |`,
     );
-    expectContains(
+    expectExact(
       'docs/benchmarks.md speed Bun next-fastest plain GET',
       bunSection,
       `| ${exp.bunNextFastestLib} | ${exp.bunNextFastestUs} |`,
     );
   }
+
+  expectExact(
+    'docs/benchmarks.md other-services Node heading',
+    benchDoc,
+    `**Node ${exp.moreNodeVer}**, microseconds per call`,
+  );
+  expectExact(
+    'docs/benchmarks.md other-services Bun heading',
+    benchDoc,
+    `**Bun ${exp.moreBunVer}**, microseconds per call`,
+  );
 
   const moreLabels = [
     'DynamoDB POST, JSON body',
@@ -350,7 +424,7 @@ export function checkDocNumbers({ rootDir, readmeText, benchmarksDocText }) {
       errors.push(`docs/benchmarks.md: missing <!-- BEGIN ${blockKey} --> block`);
     } else {
       moreLabels.forEach((label, i) => {
-        expectContains(
+        expectExact(
           `docs/benchmarks.md ${blockKey} ${label}`,
           block,
           `| ${label} | **${vals[i]}** |`,
@@ -363,10 +437,10 @@ export function checkDocNumbers({ rootDir, readmeText, benchmarksDocText }) {
   if (moreNotes === null) {
     errors.push('docs/benchmarks.md: missing <!-- BEGIN speed-more-notes --> block');
   } else {
-    expectContains(
+    expectExact(
       'docs/benchmarks.md SigV4a speed notes',
       moreNotes,
-      `SigV4a headers ${exp.v4aHeaderNode} / ${exp.v4aHeaderBun}, SigV4a presigned URL ${exp.v4aPresignNode} / ${exp.v4aPresignBun}`,
+      `SigV4a headers ${exp.v4aHeaderNode} / ${exp.v4aHeaderBun}, SigV4a presigned URL ${exp.v4aPresignNode} / ${exp.v4aPresignBun},`,
     );
   }
 
@@ -374,32 +448,40 @@ export function checkDocNumbers({ rootDir, readmeText, benchmarksDocText }) {
   if (memBlock === null) {
     errors.push('docs/benchmarks.md: missing <!-- BEGIN memory --> block');
   } else {
-    expectContains('docs/benchmarks.md memory Node heading', memBlock, `**Node ${exp.nodeVer}**`);
-    expectContains('docs/benchmarks.md memory Bun heading', memBlock, `**Bun ${exp.bunVer}**`);
-    const nodeMem = memBlock.split(`**Bun ${exp.bunVer}**`)[0] ?? '';
-    const bunMem = memBlock.split(`**Bun ${exp.bunVer}**`)[1] ?? '';
-    expectContains(
+    expectExact(
+      'docs/benchmarks.md memory Node heading',
+      memBlock,
+      `**Node ${exp.memNodeVer}**, plain GET of one key:`,
+    );
+    expectExact(
+      'docs/benchmarks.md memory Bun heading',
+      memBlock,
+      `**Bun ${exp.memBunVer}**, plain GET of one key:`,
+    );
+    const nodeMem = memBlock.split(`**Bun ${exp.memBunVer}**`)[0] ?? '';
+    const bunMem = memBlock.split(`**Bun ${exp.memBunVer}**`)[1] ?? '';
+    expectExact(
       'docs/benchmarks.md memory Node sigflint row',
       nodeMem,
       `| **sigflint** | **${exp.mem.node.alloc}** | **${exp.mem.node.gcCount}** | **${exp.mem.node.gcMs}** | **${exp.mem.node.maxRss}** | **${exp.mem.node.firstMsTable}** |`,
     );
-    expectContains(
+    expectExact(
       'docs/benchmarks.md memory Bun sigflint row',
       bunMem,
       `| **sigflint** | **${exp.mem.bun.alloc}** | **${exp.mem.bun.gcCount}** | **${exp.mem.bun.gcMs}** | **${exp.mem.bun.maxRss}** | **${exp.mem.bun.firstMsTable}** |`,
     );
   }
-  expectContains(
+  expectExact(
     'docs/benchmarks.md memory import prose',
     benchDoc,
-    `Import plus the first signature takes a median ${exp.mem.node.firstMsProse} ms on Node and ${exp.mem.bun.firstMsProse} ms on Bun`,
+    `Import plus the first signature takes a median ${exp.mem.node.firstMsProse} ms on Node and ${exp.mem.bun.firstMsProse} ms on Bun,`,
   );
 
   const sizeBlock = extractBlock(benchDoc, 'size');
   if (sizeBlock === null) {
     errors.push('docs/benchmarks.md: missing <!-- BEGIN size --> block');
   } else {
-    expectContains(
+    expectExact(
       'docs/benchmarks.md size sigflint row',
       sizeBlock,
       `| **sigflint** | ${exp.size.sourceBytes} | ${exp.size.minifiedBytes} | ${exp.size.gzipBytes} | ${exp.size.brotliBytes} | ${exp.size.directDependencies} |  |`,
@@ -409,37 +491,42 @@ export function checkDocNumbers({ rootDir, readmeText, benchmarksDocText }) {
     label,
     tier,
   ] of /** @type {[string, { minifiedBytes: number, gzipBytes: number }][]} */ (exp.tiers.node)) {
-    expectContains(
+    expectExact(
       `docs/benchmarks.md size tiers ${label}`,
       benchDoc,
       `| ${label} | ${fmtInt(tier.minifiedBytes)} | ${fmtInt(tier.gzipBytes)} |`,
     );
   }
-  expectContains(
+  expectExact(
     'docs/benchmarks.md Bun/web entry sizes',
     benchDoc,
     `The Bun and web entries are ${fmtInt(exp.tiers.bunHeaders.minifiedBytes)} / ${fmtInt(exp.tiers.bunHeaders.gzipBytes)} and ${fmtInt(exp.tiers.webHeaders.minifiedBytes)} / ${fmtInt(exp.tiers.webHeaders.gzipBytes)} bytes for \`getAuthHeaders\``,
   );
 
-  expectContains(
+  expectExact(
     'docs/benchmarks.md corpus.json count',
     benchDoc,
     `| \`test/corpus.json\` | ${exp.corpus.s3} |`,
   );
-  expectContains(
+  expectExact(
     'docs/benchmarks.md corpus-general.json count',
     benchDoc,
     `| \`test/corpus-general.json\` | ${exp.corpus.general} |`,
   );
-  expectContains(
+  expectExact(
     'docs/benchmarks.md corpus-presign.json count',
     benchDoc,
     `| \`test/corpus-presign.json\` | ${exp.corpus.presign} |`,
   );
-  expectContains(
+  expectExact(
     'docs/benchmarks.md corpus-v4a.json count',
     benchDoc,
     `| \`test/corpus-v4a.json\` | ${exp.corpus.v4a} |`,
+  );
+  expectExact(
+    'docs/benchmarks.md corpus-stream.json counts',
+    benchDoc,
+    `| \`test/corpus-stream.json\` | ${exp.corpus.chunks} chunk chains, ${exp.corpus.events} event chains |`,
   );
 
   return errors;

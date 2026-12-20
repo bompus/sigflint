@@ -13,10 +13,39 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkDocNumbers } from '../bench/check-benchmarked.mjs';
+import { checkDocNumbers, loadExpectedFigures } from '../bench/check-benchmarked.mjs';
 
 const rootDir = fileURLToPath(new URL('..', import.meta.url));
 const skipCli = 'Deno' in globalThis ? 'The CLI child uses the Node/Bun runtime' : false;
+
+/** @param {string} s */
+const bumpDecimal = (s) => {
+  const decimals = s.includes('.') ? (s.split('.')[1]?.length ?? 0) : 0;
+  return (Number(s) + 10 ** -decimals).toFixed(decimals);
+};
+/** @param {string} s */
+const bumpInt = (s) => (Number(s.replace(/,/g, '')) + 1).toLocaleString('en-US');
+/** @param {string} v */
+const bumpVersion = (v) => {
+  const parts = v.split('.');
+  const last = Number(parts.at(-1) ?? 0) + 1;
+  return [...parts.slice(0, -1), String(last)].join('.');
+};
+/** @param {string} s */
+const bumpMeasured = (s) => s.replace(/[\d.]+/, (m) => bumpDecimal(m));
+
+/**
+ * Produce a stale README guaranteed to differ from the live expected lead S3 GET figure.
+ * @param {ReturnType<typeof loadExpectedFigures>} exp
+ */
+function makeStaleReadme(exp) {
+  const readme = readFileSync(join(rootDir, 'README.md'), 'utf8');
+  const from = `Signs an S3 GET in ${exp.nodeGetUs} µs`;
+  const to = `Signs an S3 GET in ${bumpDecimal(exp.nodeGetUs)} µs`;
+  const mutated = readme.replace(from, to);
+  assert.notEqual(mutated, readme, 'lead S3 GET mutation did not change README.md');
+  return mutated;
+}
 
 test('current README.md and docs/benchmarks.md match bench/results/', () => {
   const errors = checkDocNumbers({ rootDir });
@@ -24,21 +53,63 @@ test('current README.md and docs/benchmarks.md match bench/results/', () => {
 });
 
 test('stale headline figures in README.md fail the drift check', () => {
+  const exp = loadExpectedFigures(rootDir);
   const readme = readFileSync(join(rootDir, 'README.md'), 'utf8');
   const mutations = [
+    ['lead S3 GET time', makeStaleReadme(exp)],
     [
-      'lead S3 GET time',
-      readme.replace('Signs an S3 GET in 0.97 µs', 'Signs an S3 GET in 1.25 µs'),
+      'lead ratio',
+      readme.replace(
+        `${exp.nextRatio} times as fast`,
+        `${bumpDecimal(exp.nextRatio)} times as fast`,
+      ),
     ],
-    ['lead ratio', readme.replace('3.3 times as fast', '4.1 times as fast')],
-    ['lead corpus total', readme.replace('on 6,582 test requests', 'on 6,500 test requests')],
-    ['speed range', readme.replace('1.0 to 3.2 µs', '1.1 to 3.2 µs')],
-    ['runtime versions', readme.replace('Measured on Node 26.15.1', 'Measured on Node 26.14.0')],
+    [
+      'lead corpus total',
+      readme.replace(
+        `on ${exp.corpus.botocoreTotal} test requests`,
+        `on ${bumpInt(exp.corpus.botocoreTotal)} test requests`,
+      ),
+    ],
+    [
+      'speed range value',
+      readme.replace(
+        `${exp.nodeRangeLo} to ${exp.nodeRangeHi} µs`,
+        `${bumpDecimal(exp.nodeRangeLo)} to ${exp.nodeRangeHi} µs`,
+      ),
+    ],
+    [
+      'speed range extra leading digit',
+      readme.replace(
+        `**Fast.** ${exp.nodeRangeLo} to ${exp.nodeRangeHi} µs`,
+        `**Fast.** 1${exp.nodeRangeLo} to ${exp.nodeRangeHi} µs`,
+      ),
+    ],
+    [
+      'Node runtime version',
+      readme.replace(
+        `Measured on Node ${exp.nodeVer}`,
+        `Measured on Node ${bumpVersion(exp.nodeVer)}`,
+      ),
+    ],
+    [
+      'Bun runtime trailing digit',
+      readme.replace(`and Bun ${exp.bunVer} (`, `and Bun ${exp.bunVer}9 (`),
+    ],
     [
       'bundle size',
-      readme.replace('5.7 kB minified, 2.8 kB gzipped', '6.1 kB minified, 2.8 kB gzipped'),
+      readme.replace(
+        `${exp.size.minifiedKb} kB minified, ${exp.size.gzipKb} kB gzipped`,
+        `${bumpDecimal(exp.size.minifiedKb)} kB minified, ${exp.size.gzipKb} kB gzipped`,
+      ),
     ],
-    ['chart caption', readme.replace('3.24 µs with `lean-s3`', '3.99 µs with `lean-s3`')],
+    [
+      'chart caption next-fastest',
+      readme.replace(
+        `${exp.nextFastestUs} µs with \`${exp.nextFastestLib}\``,
+        `${bumpDecimal(exp.nextFastestUs)} µs with \`${exp.nextFastestLib}\``,
+      ),
+    ],
   ];
   for (const [label, mutated] of mutations) {
     assert.notEqual(mutated, readme, `mutation "${label}" did not change README.md`);
@@ -48,69 +119,132 @@ test('stale headline figures in README.md fail the drift check', () => {
 });
 
 test('stale headline figures in docs/benchmarks.md fail the drift check', () => {
+  const exp = loadExpectedFigures(rootDir);
   const benchDoc = readFileSync(join(rootDir, 'docs', 'benchmarks.md'), 'utf8');
+  const allSix = /** @type {[string, { minifiedBytes: number, gzipBytes: number }]} */ (
+    exp.tiers.node.find(([label]) => label === 'all six')
+  )[1];
   const mutations = [
     [
-      'intro runtime versions',
-      benchDoc.replace('on Node.js 26.15.1 and Bun 1.5.0', 'on Node.js 26.14.0 and Bun 1.4.5'),
+      'intro runtime versions (even if historical prose keeps old pair)',
+      benchDoc.replace(
+        new RegExp(
+          `(Speed, memory and import were measured again on \\d{4}-\\d{2}-\\d{2} on Node\\.js )${exp.nodeVer.replaceAll('.', '\\.')} and Bun ${exp.bunVer.replaceAll('.', '\\.')},`,
+        ),
+        `$1${bumpVersion(exp.nodeVer)} and Bun ${bumpVersion(exp.bunVer)},`,
+      ),
+    ],
+    [
+      'methodology current runtime versions',
+      benchDoc.replace(
+        `All current speed, memory and import measurements use Node ${exp.nodeVer} and Bun ${exp.bunVer},`,
+        `All current speed, memory and import measurements use Node ${bumpVersion(exp.nodeVer)} and Bun ${exp.bunVer},`,
+      ),
     ],
     [
       'Node speed row',
       benchDoc.replace(
-        '| **sigflint** | **0.97** | **1.27** |',
-        '| **sigflint** | **1.05** | **1.27** |',
+        `| **sigflint** | **${exp.nodeS3[0]}** | **${exp.nodeS3[1]}** |`,
+        `| **sigflint** | **${bumpDecimal(/** @type {string} */ (exp.nodeS3[0]))}** | **${exp.nodeS3[1]}** |`,
       ),
     ],
     [
       'Bun speed row',
       benchDoc.replace(
-        '| **sigflint** | **0.66** | **0.94** |',
-        '| **sigflint** | **0.75** | **0.94** |',
+        `| **sigflint** | **${exp.bunS3[0]}** | **${exp.bunS3[1]}** |`,
+        `| **sigflint** | **${bumpDecimal(/** @type {string} */ (exp.bunS3[0]))}** | **${exp.bunS3[1]}** |`,
+      ),
+    ],
+    [
+      'other-services Node heading',
+      benchDoc.replace(
+        `**Node ${exp.moreNodeVer}**, microseconds per call`,
+        `**Node ${bumpVersion(exp.moreNodeVer)}**, microseconds per call`,
+      ),
+    ],
+    [
+      'other-services Bun heading',
+      benchDoc.replace(
+        `**Bun ${exp.moreBunVer}**, microseconds per call`,
+        `**Bun ${bumpVersion(exp.moreBunVer)}**, microseconds per call`,
       ),
     ],
     [
       'other-services speed row',
       benchDoc.replace(
-        '| DynamoDB POST, JSON body | **1.32** |',
-        '| DynamoDB POST, JSON body | **1.99** |',
+        `| DynamoDB POST, JSON body | **${exp.nodeMore[0]}** |`,
+        `| DynamoDB POST, JSON body | **${bumpDecimal(/** @type {string} */ (exp.nodeMore[0]))}** |`,
       ),
     ],
     [
-      'SigV4a notes',
-      benchDoc.replace('SigV4a headers 17.08 / 15.15', 'SigV4a headers 18.00 / 15.15'),
+      'SigV4a notes trailing digit',
+      benchDoc.replace(
+        `SigV4a presigned URL ${exp.v4aPresignNode} / ${exp.v4aPresignBun},`,
+        `SigV4a presigned URL ${exp.v4aPresignNode} / ${exp.v4aPresignBun}9,`,
+      ),
     ],
     [
       'Node memory row',
       benchDoc.replace(
-        '| **sigflint** | **2.6 KiB** | **6** |',
-        '| **sigflint** | **3.1 KiB** | **6** |',
+        `| **sigflint** | **${exp.mem.node.alloc}** | **${exp.mem.node.gcCount}** |`,
+        `| **sigflint** | **${bumpMeasured(exp.mem.node.alloc)}** | **${exp.mem.node.gcCount}** |`,
       ),
     ],
     [
       'memory import prose',
       benchDoc.replace(
-        'median 2.33 ms on Node and 1.66 ms on Bun',
-        'median 2.99 ms on Node and 1.66 ms on Bun',
+        `median ${exp.mem.node.firstMsProse} ms on Node and ${exp.mem.bun.firstMsProse} ms on Bun,`,
+        `median ${bumpDecimal(exp.mem.node.firstMsProse)} ms on Node and ${exp.mem.bun.firstMsProse} ms on Bun,`,
       ),
     ],
     [
       'size row',
-      benchDoc.replace('| **sigflint** | 42,043 | 5,677 |', '| **sigflint** | 42,043 | 5,999 |'),
+      benchDoc.replace(
+        `| **sigflint** | ${exp.size.sourceBytes} | ${exp.size.minifiedBytes} |`,
+        `| **sigflint** | ${exp.size.sourceBytes} | ${bumpInt(exp.size.minifiedBytes)} |`,
+      ),
     ],
     [
       'tiers table',
-      benchDoc.replace('| all six | 12,263 | 5,118 |', '| all six | 12,999 | 5,118 |'),
+      benchDoc.replace(
+        `| all six | ${allSix.minifiedBytes.toLocaleString('en-US')} | ${allSix.gzipBytes.toLocaleString('en-US')} |`,
+        `| all six | ${(allSix.minifiedBytes + 1).toLocaleString('en-US')} | ${allSix.gzipBytes.toLocaleString('en-US')} |`,
+      ),
     ],
     [
       'Bun/web entry sizes',
       benchDoc.replace(
-        '5,036 / 2,529 and 5,235 / 2,593 bytes',
-        '5,036 / 2,529 and 5,999 / 2,593 bytes',
+        `${exp.tiers.bunHeaders.minifiedBytes.toLocaleString('en-US')} / ${exp.tiers.bunHeaders.gzipBytes.toLocaleString('en-US')} and ${exp.tiers.webHeaders.minifiedBytes.toLocaleString('en-US')} / ${exp.tiers.webHeaders.gzipBytes.toLocaleString('en-US')} bytes`,
+        `${exp.tiers.bunHeaders.minifiedBytes.toLocaleString('en-US')} / ${exp.tiers.bunHeaders.gzipBytes.toLocaleString('en-US')} and ${(exp.tiers.webHeaders.minifiedBytes + 1).toLocaleString('en-US')} / ${exp.tiers.webHeaders.gzipBytes.toLocaleString('en-US')} bytes`,
       ),
     ],
     [
-      'corpus count',
-      benchDoc.replace('| `test/corpus.json` | 3,360 |', '| `test/corpus.json` | 3,300 |'),
+      'correctness prose S3 count',
+      benchDoc.replace(
+        `(\`test/corpus.json\`, ${exp.corpus.s3} requests).`,
+        `(\`test/corpus.json\`, ${bumpInt(exp.corpus.s3)} requests).`,
+      ),
+    ],
+    [
+      'corpus table S3 count',
+      benchDoc.replace(
+        `| \`test/corpus.json\` | ${exp.corpus.s3} |`,
+        `| \`test/corpus.json\` | ${bumpInt(exp.corpus.s3)} |`,
+      ),
+    ],
+    [
+      'corpus-stream chunks count',
+      benchDoc.replace(
+        `| \`test/corpus-stream.json\` | ${exp.corpus.chunks} chunk chains, ${exp.corpus.events} event chains |`,
+        `| \`test/corpus-stream.json\` | ${bumpInt(exp.corpus.chunks)} chunk chains, ${exp.corpus.events} event chains |`,
+      ),
+    ],
+    [
+      'corpus-stream events count',
+      benchDoc.replace(
+        `| \`test/corpus-stream.json\` | ${exp.corpus.chunks} chunk chains, ${exp.corpus.events} event chains |`,
+        `| \`test/corpus-stream.json\` | ${exp.corpus.chunks} chunk chains, ${bumpInt(exp.corpus.events)} event chains |`,
+      ),
     ],
     [
       'missing speed block',
@@ -128,6 +262,7 @@ test(
   'CLI --docs-only exits 0 on current repo and exits 1 on stale README',
   { skip: skipCli },
   () => {
+    const exp = loadExpectedFigures(rootDir);
     const okOut = execFileSync(
       process.execPath,
       [join(rootDir, 'bench', 'check-benchmarked.mjs'), '--docs-only'],
@@ -146,11 +281,7 @@ test(
       symlinkSync(join(rootDir, 'bench', 'results'), join(dir, 'bench', 'results'));
       symlinkSync(join(rootDir, 'test'), join(dir, 'test'));
       copyFileSync(join(rootDir, 'docs', 'benchmarks.md'), join(dir, 'docs', 'benchmarks.md'));
-      const staleReadme = readFileSync(join(rootDir, 'README.md'), 'utf8').replace(
-        'Signs an S3 GET in 0.97 µs',
-        'Signs an S3 GET in 9.99 µs',
-      );
-      writeFileSync(join(dir, 'README.md'), staleReadme);
+      writeFileSync(join(dir, 'README.md'), makeStaleReadme(exp));
 
       assert.throws(
         () => {
@@ -197,6 +328,7 @@ test(
   'CLI default release gate fails on stale README even when benchmarked.json matches',
   { skip: skipCli },
   () => {
+    const exp = loadExpectedFigures(rootDir);
     const dir = mkdtempSync(join(tmpdir(), 'sigflint-release-gate-'));
     try {
       mkdirSync(join(dir, 'bench', 'results'), { recursive: true });
@@ -240,11 +372,7 @@ test(
       assert.match(passOut, /benchmarks recorded for version 1\.0\.6/);
       assert.match(passOut, /headline figures match/);
 
-      const staleReadme = readFileSync(join(dir, 'README.md'), 'utf8').replace(
-        'Signs an S3 GET in 0.97 µs',
-        'Signs an S3 GET in 9.99 µs',
-      );
-      writeFileSync(join(dir, 'README.md'), staleReadme);
+      writeFileSync(join(dir, 'README.md'), makeStaleReadme(exp));
 
       assert.throws(
         () => {
