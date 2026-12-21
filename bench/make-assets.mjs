@@ -1,9 +1,10 @@
 // Draws the README charts as static SVG (a dark and a light file for each) and fills the Markdown tables of
 // docs/benchmarks.md, all from the files in results/. Usage: node make-assets.mjs  ->  ../docs/*.svg and ../docs/benchmarks.md
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { compareLibraries } from './comparison-order.mjs';
+import { compareLibraries, sortBestFirst } from './comparison-order.mjs';
 import { fillBenchmarksDoc } from './fill-benchmarks-doc.mjs';
 import { fillMoreTables } from './fill-more-tables.mjs';
+import { fmtRate } from './rate.mjs';
 import {
   completeClientComparison,
   clientGroups,
@@ -13,6 +14,7 @@ import {
 import {
   CHART_THEMES as THEMES,
   escSvg,
+  linearTicks,
   readHeadlineSummary,
   summaryStrip,
   svgDoc,
@@ -55,8 +57,6 @@ const fmtInt = (n) => Math.round(n).toLocaleString('en-US');
  */
 const text = (x, y, s, { size = 13, fill, anchor = 'start', weight = 400, halo } = {}) =>
   `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" text-anchor="${anchor}" font-weight="${weight}"${halo ? ` stroke="${halo}" stroke-width="4" stroke-linejoin="round" paint-order="stroke"` : ''}>${esc(s)}</text>`;
-/** @param {number} v */
-const times = (v) => (v >= 10 ? v.toFixed(0) : v.toFixed(1));
 // sub is one line or an array of lines
 /**
  * @param {Theme} t
@@ -78,32 +78,30 @@ const header = (t, title, sub) =>
  */
 const doc = (t, mode, chartId, parts) => svgDoc(t, { id: `sigflint-${chartId}-${mode}`, ...parts });
 
-// Horizontal bars on a log axis (decades); rows: [{ label, value, ours, note }]. Returns { body, height }.
+// Horizontal bars on a linear axis from zero. Returns { body, height }.
 /**
  * @param {Theme} t
  * @param {BarRow[]} rows
- * @param {{ x0: number, plotW: number, top: number, lo: number, hi: number, unit: string }} axis
+ * @param {{ x0: number, plotW: number, top: number, max: number, unit: string }} axis
  */
-function logBars(t, rows, { x0, plotW, top, lo, hi, unit }) {
-  const rowH = 28,
-    span = Math.log10(hi / lo);
+function bars(t, rows, { x0, plotW, top, max, unit }) {
+  const rowH = 28;
   /** @param {number} v */
-  const gx = (v) => x0 + (plotW * Math.log10(v / lo)) / span;
+  const gx = (v) => x0 + (plotW * v) / max;
   let out = '';
-  for (let d = Math.log10(lo); d <= Math.log10(hi) + 1e-9; d++) {
-    const x = gx(10 ** d);
+  for (const v of linearTicks(max)) {
+    const x = gx(v);
     out +=
       `<line x1="${x}" y1="${top - 6}" x2="${x}" y2="${top + rows.length * rowH - 4}" stroke="${t.grid}"/>` +
-      text(
-        x,
-        top + rows.length * rowH + 12,
-        (10 ** d).toLocaleString('en-US', { maximumFractionDigits: 1 }),
-        { size: 11, fill: t.muted, anchor: 'middle' },
-      );
+      text(x, top + rows.length * rowH + 12, v.toLocaleString('en-US'), {
+        size: 11,
+        fill: t.muted,
+        anchor: 'middle',
+      });
   }
   let y = top;
   for (const r of rows) {
-    const w = Math.max(2, gx(r.value) - x0);
+    const w = gx(r.value) - x0;
     out += text(x0 - 10, y + 14, r.label, {
       size: 12,
       fill: r.ours ? t.text : t.muted,
@@ -313,11 +311,16 @@ out.speed = (t, mode) => {
     x0 = 190,
     plotW = 400;
   let o =
-    header(t, 'Time to sign one request, plain GET (lower is better)', [
-      `Median of ${speedRounds} separate processes per library and runtime; log scale. A plain GET, which every library here signs correctly.`,
+    header(t, 'Plain S3 GET signatures per second, one at a time (longer is better)', [
+      `Median of ${speedRounds} separate processes per library and runtime. Fastest first after sigflint; every library here signs this request correctly.`,
       'Measured on the shipped build; each process checks its signature before timing.',
     ]) + summaryStrip(t, { y: 78, w: panelW + 20, summary: headline.speedMemorySize });
   let y = 132;
+  const max = Math.max(
+    ...runtimes.flatMap((rt) =>
+      libs.map((l) => 1e9 / (cell(rt, 'bench-download', l)?.medianNs ?? Infinity)),
+    ),
+  );
   for (const rt of runtimes) {
     o += text(
       20,
@@ -328,27 +331,24 @@ out.speed = (t, mode) => {
       ),
       { size: 13, fill: t.text, weight: 600 },
     );
-    const rows = libs
-      .map((l) => ({ l, ns: cell(rt, 'bench-download', l)?.medianNs }))
-      .filter((r) => r.ns)
-      .sort((a, b) => compareLibraries(name(a.l), name(b.l)))
-      .map((r) => ({
-        label: name(r.l),
-        value: r.ns / 1000,
-        ours: r.l === 'sigflint',
-        valueLabel:
-          `${(r.ns / 1000).toFixed(r.ns < 10000 ? 2 : r.ns < 100000 ? 1 : 0)} µs` +
-          (r.l === 'sigflint'
-            ? ''
-            : `  (${times(r.ns / cell(rt, 'bench-download', 'sigflint').medianNs)}×)`),
-      }));
-    const g = logBars(t, rows, {
+    const rows = sortBestFirst(
+      libs
+        .map((l) => ({ l, ns: cell(rt, 'bench-download', l)?.medianNs }))
+        .filter((r) => r.ns)
+        .map((r) => ({
+          label: name(r.l),
+          value: 1e9 / r.ns,
+          ours: r.l === 'sigflint',
+          valueLabel: fmtRate(r.ns),
+        })),
+      'higher',
+    );
+    const g = bars(t, rows, {
       x0,
       plotW,
       top: y + 14,
-      lo: 0.1,
-      hi: 1000,
-      unit: 'microseconds per signature (log scale)',
+      max,
+      unit: 'signatures per second, one at a time',
     });
     o += g.body;
     y = g.height + 28;
@@ -356,16 +356,16 @@ out.speed = (t, mode) => {
   return doc(t, mode, 'speed', {
     w: panelW + 60,
     h: y,
-    title: 'Signing time per request',
+    title: 'Signatures per second, one at a time',
     note: speedNote,
-    desc: libs
+    desc: `Plain S3 GET signatures per second, one at a time, Node.js / Bun: ${libs
       .map((l) => {
         const vals = runtimes.map((rt) => cell(rt, 'bench-download', l)?.medianNs);
         return vals.every((ns) => typeof ns === 'number')
-          ? `${name(l)} ${vals.map((ns) => (/** @type {number} */ (ns) / 1000).toFixed(1)).join('/')} µs`
+          ? `${name(l)} ${vals.map((ns) => fmtRate(/** @type {number} */ (ns))).join(' / ')}`
           : `${name(l)} untimed`;
       })
-      .join(', '),
+      .join('; ')}`,
     body: o,
   });
 };
@@ -388,9 +388,9 @@ out.speed = (t, mode) => {
     if (s.status === 'unsupported') {
       return 'cannot sign';
     }
-    return `${(s.medianNs / 1000).toFixed(2)}`;
+    return fmtRate(s.medianNs);
   };
-  let md = `### Speed\n\nMicroseconds per signature, median of ${speedRounds} processes. “wrong signature” means the library’s result differed from botocore’s for that request, so it was not timed; a blank means the library does not offer that API.\n`;
+  let md = `### Speed\n\nSignatures per second, one at a time (higher is better), median of ${speedRounds} processes. sigflint first, then the other libraries alphabetically. “wrong signature” means the library’s result differed from botocore’s for that request, so it was not timed; a blank means the library does not offer that API.\n`;
   for (const rt of runtimes) {
     md += `\n**${hdr(rt)}**\n\n| Library | ${workloads.map((w) => w[1]).join(' | ')} |\n|---|${workloads.map(() => '--:').join('|')}|\n`;
     md +=
@@ -439,24 +439,25 @@ const sizeNote = [
   .filter(Boolean)
   .join(' ');
 out.size = (t, mode) => {
-  const rows = sizeRows
-    .map(([id, lib]) => ({ lib, s: sizes[id] }))
-    .sort((a, b) => compareLibraries(name(a.lib), name(b.lib)))
-    .map(({ lib, s }) => ({
-      label: name(lib),
-      value: s.gzipBytes / 1000,
-      ours: lib === 'sigflint',
-      valueLabel:
-        `${(s.gzipBytes / 1000).toFixed(1)} kB` +
-        (s.directDependencies ? `  (+${s.directDependencies} deps)` : ''),
-    }));
-  const g = logBars(t, rows, {
+  const rows = sortBestFirst(
+    sizeRows
+      .map(([id, lib]) => ({ lib, s: sizes[id] }))
+      .map(({ lib, s }) => ({
+        label: name(lib),
+        value: s.gzipBytes / 1000,
+        ours: lib === 'sigflint',
+        valueLabel:
+          `${(s.gzipBytes / 1000).toFixed(1)} kB` +
+          (s.directDependencies ? `  (+${s.directDependencies} deps)` : ''),
+      })),
+    'lower',
+  );
+  const g = bars(t, rows, {
     x0: 190,
     plotW: 400,
     top: 100,
-    lo: 0.1,
-    hi: 100,
-    unit: 'kilobytes, bundled and minified, then gzip (log scale)',
+    max: Math.max(...rows.map((r) => r.value)),
+    unit: 'kilobytes, bundled and minified, then gzip',
   });
   return doc(t, mode, 'size', {
     w: 760,
@@ -468,12 +469,12 @@ out.size = (t, mode) => {
       header(
         t,
         'Size once bundled (lower is better)',
-        'The signer and everything it imports, minified, then gzip. Node and Bun built-ins are not counted.',
+        'The signer and everything it imports, minified, then gzip. Smallest first after sigflint. Node and Bun built-ins are not counted.',
       ) +
       summaryStrip(t, {
         y: 60,
         w: 720,
-        summary: headline.sizeChartSummary,
+        summary: headline.speedMemorySize,
       }) +
       g.body,
   });
@@ -780,7 +781,7 @@ const moreLibs = ['aws4', 'aws4fetch', 'smithy', 'aws-sig', 'wdl', 'minio'];
 const findMore = (runtime, w) =>
   /** @type {MoreRow} */ (more.more.find((x) => x.runtime === runtime && x.workload === w));
 /**
- * The timed bars of one workload (sigflint first, then sorted by time) and the libraries that were not timed.
+ * The timed bars of one workload (sigflint first, then fastest first) and the libraries that were not timed.
  * @param {MoreRow} r
  */
 const moreRows = (r) => {
@@ -788,9 +789,9 @@ const moreRows = (r) => {
   const rows = [
     {
       label: 'sigflint',
-      value: r.sigflintNs / 1000,
+      value: 1e9 / r.sigflintNs,
       ours: true,
-      vl: `${(r.sigflintNs / 1000).toFixed(2)} µs`,
+      vl: fmtRate(r.sigflintNs),
     },
   ];
   /** @type {string[]} */
@@ -804,31 +805,31 @@ const moreRows = (r) => {
     } else {
       rows.push({
         label: name(l),
-        value: v.ns / 1000,
-        vl: `${(v.ns / 1000).toFixed(v.ns < 10000 ? 2 : v.ns < 100000 ? 1 : 0)} µs  (${times(v.times)}×${Math.abs(v.times - 1) * 100 > r.bandPct && /** @type {{ settled?: boolean }} */ (v).settled !== false ? '' : ', no clear change'})`,
+        value: 1e9 / v.ns,
+        vl: `${fmtRate(v.ns)}${Math.abs(v.times - 1) * 100 > r.bandPct && /** @type {{ settled?: boolean }} */ (v).settled !== false ? '' : ' (no clear change)'}`,
       });
     }
   }
-  rows.sort((a, b) => compareLibraries(a.label, b.label));
-  return { rows, wrong, cannot };
+  return { rows: sortBestFirst(rows, 'higher'), wrong, cannot };
 };
 /** @param {string} runtime */
 const speedMore = (runtime) => (/** @type {Theme} */ t, /** @type {string} */ mode) => {
   const x0 = 190,
     plotW = 470,
-    rowH = 22,
-    lo = 0.1,
-    hi = 1000;
+    rowH = 22;
+  const max = Math.max(
+    ...moreWorkloads.flatMap(([w]) => moreRows(findMore(runtime, w)).rows.map((r) => r.value)),
+  );
   /** @param {number} v */
-  const gx = (v) => x0 + (plotW * Math.log10(v / lo)) / Math.log10(hi / lo);
+  const gx = (v) => x0 + (plotW * v) / max;
   const runtimeName = `${runtime === 'node' ? 'Node.js' : 'Bun'} ${/** @type {string} */ (more.versions[runtime]).split(' ')[1]}`;
   const bands = moreWorkloads.map(([w]) => findMore(runtime, w).bandPct);
-  const sigUs = moreWorkloads.map(([w]) => findMore(runtime, w).sigflintNs / 1000);
+  const sigNs = moreWorkloads.map(([w]) => findMore(runtime, w).sigflintNs);
   const rtKey = runtime === 'node' ? 'nodeNs' : 'bunNs';
-  const v4aHdr = (/** @type {any} */ (more.alone)['sigv4a-header'][rtKey] / 1000).toFixed(2);
-  const v4aPre = (/** @type {any} */ (more.alone)['sigv4a-presign'][rtKey] / 1000).toFixed(2);
+  const v4aHdr = fmtRate(/** @type {any} */ (more.alone)['sigv4a-header'][rtKey]);
+  const v4aPre = fmtRate(/** @type {any} */ (more.alone)['sigv4a-presign'][rtKey]);
   const rtGzipKb = runtime === 'bun' ? headline.bunGzipKb : headline.gzipKb;
-  const stripText = `Speed (${runtimeName}): ${Math.min(...sigUs).toFixed(2)}–${Math.max(...sigUs).toFixed(2)} µs · SigV4a: ${v4aHdr} / ${v4aPre} µs · Headers: ${rtGzipKb} kB gzip`;
+  const stripText = `Per second, one at a time: ${fmtRate(Math.max(...sigNs))}–${fmtRate(Math.min(...sigNs))} · SigV4a: ${v4aHdr} headers / ${v4aPre} presigned · Headers: ${rtGzipKb} kB gzip`;
   let o = '',
     y = 116;
   const top = y;
@@ -837,7 +838,7 @@ const speedMore = (runtime) => (/** @type {Theme} */ t, /** @type {string} */ mo
     o += text(20, y, label, { size: 13, fill: t.text, weight: 600 });
     y += 10;
     for (const row of rows) {
-      const wBar = Math.max(2, gx(row.value) - x0);
+      const wBar = gx(row.value) - x0;
       o += text(x0 - 10, y + 14, row.label, {
         size: 12,
         fill: row.ours ? t.text : t.muted,
@@ -864,17 +865,17 @@ const speedMore = (runtime) => (/** @type {Theme} */ t, /** @type {string} */ mo
     y += 18;
   }
   let grid = '';
-  for (let d = -1; d <= 3; d++) {
+  for (const v of linearTicks(max)) {
     grid +=
-      `<line x1="${gx(10 ** d)}" y1="${top - 12}" x2="${gx(10 ** d)}" y2="${y - 14}" stroke="${t.grid}"/>` +
-      text(gx(10 ** d), y - 2, (10 ** d).toLocaleString('en-US'), {
+      `<line x1="${gx(v)}" y1="${top - 12}" x2="${gx(v)}" y2="${y - 14}" stroke="${t.grid}"/>` +
+      text(gx(v), y - 2, v.toLocaleString('en-US'), {
         size: 11,
         fill: t.muted,
         anchor: 'middle',
       });
   }
   y += 14;
-  o += text(x0 + plotW / 2, y, 'microseconds per signature (log scale)', {
+  o += text(x0 + plotW / 2, y, 'signatures per second, one at a time', {
     size: 11,
     fill: t.muted,
     anchor: 'middle',
@@ -884,26 +885,26 @@ const speedMore = (runtime) => (/** @type {Theme} */ t, /** @type {string} */ mo
   o += text(
     20,
     y,
-    `Median of ${moreRounds} fresh processes per library. (N×): that library’s time divided by sigflint’s. Reporting band on ${runtimeName}: ${band}.`,
+    `Median of ${moreRounds} fresh processes per library, fastest first after sigflint. Reporting band on ${runtimeName}: ${band}.`,
     { size: 11, fill: t.muted },
   );
   y += 22;
   return doc(t, mode, `speed-more-${runtime}`, {
     w: 800,
     h: y,
-    title: `Signing time, other services and presigned URLs, ${runtimeName}`,
+    title: `Signatures per second, one at a time: other services and presigned URLs, ${runtimeName}`,
     note: unmeasured,
     desc: moreWorkloads
       .map(([w, label]) => {
         const r = findMore(runtime, w);
-        return `${label}: sigflint ${(r.sigflintNs / 1000).toFixed(2)} µs`;
+        return `${label}: sigflint ${fmtRate(r.sigflintNs)} signatures per second`;
       })
       .join('; '),
     body:
       header(
         t,
-        'Other services and presigned URLs: time to sign one request (lower is better)',
-        `${runtimeName}, log scale. Only libraries that sign the request correctly are timed.`,
+        'Other services and presigned URLs: signatures per second, one at a time (longer is better)',
+        `${runtimeName}. Only libraries that sign the request correctly are timed.`,
       ) +
       summaryStrip(t, { y: 60, w: 760, summary: stripText }) +
       grid +
@@ -936,7 +937,7 @@ out['size-tiers'] = (t, mode) => {
     summaryStrip(t, {
       y: 60,
       w: 740,
-      summary: `Headers: ${hdrGzip} kB gzip · All six signers: ${allGzip} kB gzip (${allMin} kB min) · Speed: ${headline.nodeSpeedUs} µs Node`,
+      summary: `Headers: ${hdrGzip} kB gzip · All six signers: ${allGzip} kB gzip (${allMin} kB min) · Speed: ${headline.nodeRate} signatures per second on Node, one at a time`,
     });
   for (let kb = 0; kb <= maxKb; kb++) {
     o +=

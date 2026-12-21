@@ -40,8 +40,8 @@ const bumpMeasured = (s) => s.replace(/[\d.]+/, (m) => bumpDecimal(m));
  */
 function makeStaleReadme(exp) {
   const readme = readFileSync(join(rootDir, 'README.md'), 'utf8');
-  const from = `Signs an S3 GET in ${exp.nodeGetUs} µs`;
-  const to = `Signs an S3 GET in ${bumpDecimal(exp.nodeGetUs)} µs`;
+  const from = `Signs about ${exp.nodeGetAbout} S3 GET`;
+  const to = `Signs about ${bumpInt(exp.nodeGetAbout)} S3 GET`;
   const mutated = readme.replace(from, to);
   assert.notEqual(mutated, readme, 'lead S3 GET mutation did not change README.md');
   return mutated;
@@ -56,7 +56,7 @@ test('stale headline figures in README.md fail the drift check', () => {
   const exp = loadExpectedFigures(rootDir);
   const readme = readFileSync(join(rootDir, 'README.md'), 'utf8');
   const mutations = [
-    ['lead S3 GET time', makeStaleReadme(exp)],
+    ['lead S3 GET rate', makeStaleReadme(exp)],
     [
       'lead ratio',
       readme.replace(
@@ -74,15 +74,15 @@ test('stale headline figures in README.md fail the drift check', () => {
     [
       'speed range value',
       readme.replace(
-        `${exp.nodeRangeLo} to ${exp.nodeRangeHi} µs`,
-        `${bumpDecimal(exp.nodeRangeLo)} to ${exp.nodeRangeHi} µs`,
+        `${exp.nodeRangeLo} to ${exp.nodeRangeHi} single-region`,
+        `${bumpInt(exp.nodeRangeLo)} to ${exp.nodeRangeHi} single-region`,
       ),
     ],
     [
       'speed range extra leading digit',
       readme.replace(
-        `**Fast.** ${exp.nodeRangeLo} to ${exp.nodeRangeHi} µs`,
-        `**Fast.** 1${exp.nodeRangeLo} to ${exp.nodeRangeHi} µs`,
+        `**Fast.** About ${exp.nodeRangeLo} to`,
+        `**Fast.** About 1${exp.nodeRangeLo} to`,
       ),
     ],
     [
@@ -106,8 +106,8 @@ test('stale headline figures in README.md fail the drift check', () => {
     [
       'chart caption next-fastest',
       readme.replace(
-        `${exp.nextFastestUs} µs with \`${exp.nextFastestLib}\``,
-        `${bumpDecimal(exp.nextFastestUs)} µs with \`${exp.nextFastestLib}\``,
+        `the fastest of the other libraries, ${exp.nextFastestRate}.`,
+        `the fastest of the other libraries, ${bumpInt(exp.nextFastestRate)}.`,
       ),
     ],
   ];
@@ -147,7 +147,7 @@ test('stale headline figures in docs/benchmarks.md fail the drift check', () => 
       'Node speed row',
       benchDoc.replace(
         `| **sigflint** | **${exp.nodeS3[0]}** | **${exp.nodeS3[1]}** |`,
-        `| **sigflint** | **${bumpDecimal(/** @type {string} */ (exp.nodeS3[0]))}** | **${exp.nodeS3[1]}** |`,
+        `| **sigflint** | **${bumpInt(/** @type {string} */ (exp.nodeS3[0]))}** | **${exp.nodeS3[1]}** |`,
       ),
     ],
     [
@@ -158,7 +158,7 @@ test('stale headline figures in docs/benchmarks.md fail the drift check', () => 
       'Bun speed row',
       benchDoc.replace(
         `| **sigflint** | **${exp.bunS3[0]}** | **${exp.bunS3[1]}** |`,
-        `| **sigflint** | **${bumpDecimal(/** @type {string} */ (exp.bunS3[0]))}** | **${exp.bunS3[1]}** |`,
+        `| **sigflint** | **${bumpInt(/** @type {string} */ (exp.bunS3[0]))}** | **${exp.bunS3[1]}** |`,
       ),
     ],
     [
@@ -168,22 +168,22 @@ test('stale headline figures in docs/benchmarks.md fail the drift check', () => 
     [
       'other-services Node heading',
       benchDoc.replace(
-        `**Node ${exp.moreNodeVer}**, microseconds per call`,
-        `**Node ${bumpVersion(exp.moreNodeVer)}**, microseconds per call`,
+        `**Node ${exp.moreNodeVer}**, signatures per second, one at a time`,
+        `**Node ${bumpVersion(exp.moreNodeVer)}**, signatures per second, one at a time`,
       ),
     ],
     [
       'other-services Bun heading',
       benchDoc.replace(
-        `**Bun ${exp.moreBunVer}**, microseconds per call`,
-        `**Bun ${bumpVersion(exp.moreBunVer)}**, microseconds per call`,
+        `**Bun ${exp.moreBunVer}**, signatures per second, one at a time`,
+        `**Bun ${bumpVersion(exp.moreBunVer)}**, signatures per second, one at a time`,
       ),
     ],
     [
       'other-services speed row',
       benchDoc.replace(
         `| DynamoDB POST, JSON body | **${exp.nodeMore[0]}** |`,
-        `| DynamoDB POST, JSON body | **${bumpDecimal(/** @type {string} */ (exp.nodeMore[0]))}** |`,
+        `| DynamoDB POST, JSON body | **${bumpInt(/** @type {string} */ (exp.nodeMore[0]))}** |`,
       ),
     ],
     [
@@ -203,8 +203,8 @@ test('stale headline figures in docs/benchmarks.md fail the drift check', () => 
     [
       'memory import prose',
       benchDoc.replace(
-        `median ${exp.mem.node.firstMsProse} ms on Node and ${exp.mem.bun.firstMsProse} ms on Bun,`,
-        `median ${bumpDecimal(exp.mem.node.firstMsProse)} ms on Node and ${exp.mem.bun.firstMsProse} ms on Bun,`,
+        `median ${exp.mem.node.firstMs} ms on Node and ${exp.mem.bun.firstMs} ms on Bun,`,
+        `median ${bumpDecimal(exp.mem.node.firstMs)} ms on Node and ${exp.mem.bun.firstMs} ms on Bun,`,
       ),
     ],
     [
@@ -288,6 +288,7 @@ test(
         join(rootDir, 'bench', 'check-benchmarked.mjs'),
         join(dir, 'bench', 'check-benchmarked.mjs'),
       );
+      copyFileSync(join(rootDir, 'bench', 'rate.mjs'), join(dir, 'bench', 'rate.mjs'));
       symlinkSync(join(rootDir, 'bench', 'results'), join(dir, 'bench', 'results'));
       symlinkSync(join(rootDir, 'test'), join(dir, 'test'));
       copyFileSync(join(rootDir, 'docs', 'benchmarks.md'), join(dir, 'docs', 'benchmarks.md'));
@@ -350,6 +351,7 @@ test(
         join(rootDir, 'bench', 'check-benchmarked.mjs'),
         join(dir, 'bench', 'check-benchmarked.mjs'),
       );
+      copyFileSync(join(rootDir, 'bench', 'rate.mjs'), join(dir, 'bench', 'rate.mjs'));
       for (const f of [
         'speed-summary.json',
         'speed-more-summary.json',

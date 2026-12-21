@@ -3,12 +3,13 @@
 // One chart per resource (bars per signer, one panel per runtime, start at zero, median with the min-max range of the rounds as a whisker).
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { compareLibraries } from './comparison-order.mjs';
+import { compareLibraries, sortBestFirst } from './comparison-order.mjs';
 import { clientIds } from './client-correctness-data.mjs';
 import {
   CHART_THEMES as THEMES,
   escSvg,
   readOptionalSpeedSize,
+  speedSegment,
   summaryStrip,
   svgDoc,
 } from './make-svg-helpers.mjs';
@@ -83,8 +84,9 @@ const unitFmt = {
         ? `${(v / 1024).toFixed(1)} KiB`
         : `${Math.round(v)} B`,
   ms: (v) => `${v >= 100 ? v.toFixed(0) : v.toFixed(1)} ms`,
+  // startup, which someone waits on
+  waitMs: (v) => `${v.toFixed(2)} ms`,
   '': (v) => `${Math.round(v)}`,
-  µs: (v) => `${v >= 100 ? v.toFixed(0) : v.toFixed(1)} µs`,
 };
 
 // charts: metric id, workload ('-' for process-level), title, subtitle
@@ -94,14 +96,14 @@ const CHARTS = [
     metric: 'allocBytes',
     workload: 'bench-download',
     title: 'Heap allocated per signature',
-    sub: 'Plain GET, managed heap only, lower is better',
+    sub: 'Plain GET, managed heap only, lower is better; lowest first after sigflint',
   },
   {
     file: 'memory-gc',
     metric: 'gcMs',
     workload: 'bench-download',
     title: 'Garbage-collection pause per 10,000 signatures',
-    sub: 'Plain GET, stop-the-world time, lower is better',
+    sub: 'Plain GET, stop-the-world time, lower is better; lowest first after sigflint',
   },
 ];
 
@@ -126,7 +128,7 @@ function axis(max, unit) {
   const suffix = unit === 'B' ? { 1: 'B', 1024: 'KiB', 1048576: 'MiB' }[div] : unit;
   /** @param {number} v */
   const label = (v) =>
-    `${+(v / div).toFixed(2)}${unit === 'B' || unit === 'ms' || unit === 'µs' ? ' ' + suffix : ''}`;
+    `${+(v / div).toFixed(2)}${unit === 'B' || unit === 'ms' ? ' ' + suffix : ''}`;
   return { ticks, top: /** @type {number} */ (ticks.at(-1)), label };
 }
 
@@ -137,10 +139,13 @@ function axis(max, unit) {
  * @param {{ x0: number, plotW: number, top: number, unit: string }} layout
  */
 function panel(t, rt, cells, { x0, plotW, top, unit }) {
-  const rows = ORDER.filter((a) => cells.arms[a]).map((a) => ({
-    arm: a,
-    .../** @type {ArmStats} */ (cells.arms[a]),
-  }));
+  const rows = sortBestFirst(
+    ORDER.filter((a) => cells.arms[a]).map((a) => {
+      const stats = /** @type {ArmStats} */ (cells.arms[a]);
+      return { arm: a, label: NAMES[a] ?? a, value: stats.median, ...stats };
+    }),
+    'lower',
+  );
   const max = Math.max(...rows.map((r) => r.max));
   const rowH = 26;
   const ax = axis(max, unit);
@@ -164,7 +169,7 @@ function panel(t, rt, cells, { x0, plotW, top, unit }) {
   let y = top;
   for (const r of rows) {
     const ours = r.arm === 'sigflint-A';
-    out += text(x0 - 10, y + 14, NAMES[r.arm] ?? r.arm, {
+    out += text(x0 - 10, y + 14, r.label, {
       fill: ours ? t.text : t.muted,
       anchor: 'end',
       weight: ours ? 700 : 400,
@@ -227,10 +232,7 @@ for (const ch of CHARTS) {
     v !== undefined ? `${(v / 1024).toFixed(1)} KiB` : 'not measured';
   const fmtGc = (/** @type {number | undefined} */ v) =>
     v !== undefined ? `${v.toFixed(1)} ms` : 'not measured';
-  const speedSeg =
-    campaignHeadline.nodeSpeedUs && campaignHeadline.bunSpeedUs
-      ? `Speed: ${campaignHeadline.nodeSpeedUs} / ${campaignHeadline.bunSpeedUs} µs`
-      : null;
+  const speedSeg = speedSegment(campaignHeadline);
   const sizeSeg = campaignHeadline.gzipKb ? `Size: ${campaignHeadline.gzipKb} kB gzip` : null;
   const memSeg =
     ch.metric === 'allocBytes'
@@ -337,7 +339,7 @@ let md = '';
 for (const rt of ['node', 'bun']) {
   md += `\n**${runtimeLabel(rt)}**, plain GET of one key:\n\n| Library | ${COLS.map((c) => c[0]).join(' | ')} |\n|---|${COLS.map(() => '--:').join('|')}|\n`;
   for (const arm of ORDER) {
-    md += `| ${FULL[arm] ?? arm} | ${COLS.map(([, m, wl]) => fmtCell(cell(m, rt, wl), arm, cell(m, rt, wl)?.unit ?? '')).join(' | ')} |\n`;
+    md += `| ${FULL[arm] ?? arm} | ${COLS.map(([, m, wl]) => fmtCell(cell(m, rt, wl), arm, m === 'firstMs' ? 'waitMs' : (cell(m, rt, wl)?.unit ?? ''))).join(' | ')} |\n`;
   }
 }
 // allocation comparisons without a clear increase (listed beside the range so it is not read as covering them)

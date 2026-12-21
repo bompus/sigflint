@@ -11,7 +11,7 @@ export function fillBenchmarksDoc(docPath, tables, moreTable) {
   // fill the marked blocks in the README: the chart (dark and light) and the table under it
   const sections = [
     ['correctness', 'Bar chart: how many requests each library signs the same as botocore'],
-    ['speed', 'Bar chart: time to sign one request on Node.js and Bun'],
+    ['speed', 'Bar chart: plain S3 GET signatures per second, one at a time, on Node.js and Bun'],
     ['size', 'Bar chart: bundled, minified and gzipped size of each library'],
     ['runtimes', 'Grid: which runtimes each library runs on'],
   ];
@@ -36,9 +36,12 @@ export function fillBenchmarksDoc(docPath, tables, moreTable) {
     ],
     [
       'speed-more-node',
-      'Bar chart: time to sign other-service and presigned-URL requests on Node.js',
+      'Bar chart: other-service and presigned-URL signatures per second, one at a time, on Node.js',
     ],
-    ['speed-more-bun', 'Bar chart: time to sign other-service and presigned-URL requests on Bun'],
+    [
+      'speed-more-bun',
+      'Bar chart: other-service and presigned-URL signatures per second, one at a time, on Bun',
+    ],
     [
       'size-tiers',
       'Bar chart: gzipped and minified size of sigflint for each combination of signers',

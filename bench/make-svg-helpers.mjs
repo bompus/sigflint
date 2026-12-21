@@ -1,6 +1,7 @@
 // Shared SVG accessibility envelope and compact 1-line summary strip for benchmark charts.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fmtRate } from './rate.mjs';
 
 /** @param {unknown} s */
 export const escSvg = (s) =>
@@ -39,6 +40,13 @@ export const CHART_THEMES = {
 /** @typedef {typeof CHART_THEMES.dark} ChartTheme */
 
 /**
+ * Break text into lines of at most `chars` characters, at spaces.
+ * @param {string} s
+ * @param {number} chars
+ */
+const wrapWords = (s, chars) => s.match(new RegExp(`\\S.{0,${chars - 1}}(?=\\s|$)`, 'g')) ?? [];
+
+/**
  * Wrap an SVG chart body with role="img", unique title/desc ids, aria-labelledby, and background rect.
  * @param {{ bg: string, muted: string }} theme
  * @param {{ id: string, w: number, h: number, title: string, desc: string, body: string, note?: string }} parts
@@ -49,8 +57,11 @@ export function svgDoc(theme, { id, w, h, title, desc, body, note }) {
   let out = body;
   let height = h;
   if (note) {
-    height += 28;
-    out += `<text x="20" y="${height - 12}" font-size="11" fill="${theme.muted}" text-anchor="start" font-weight="400">${escSvg(note)}</text>`;
+    height += 12;
+    for (const line of wrapWords(note, Math.floor((w - 40) / 5.7))) {
+      height += 16;
+      out += `<text x="20" y="${height - 12}" font-size="11" fill="${theme.muted}" text-anchor="start" font-weight="400">${escSvg(line)}</text>`;
+    }
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${height}" viewBox="0 0 ${w} ${height}" role="img" aria-labelledby="${titleId} ${descId}" ${SVG_FONT}>
 <title id="${titleId}">${escSvg(title)}</title><desc id="${descId}">${escSvg(desc)}</desc>
@@ -58,6 +69,17 @@ export function svgDoc(theme, { id, w, h, title, desc, body, note }) {
 ${out}
 </svg>
 `;
+}
+
+/**
+ * Tick positions from zero up to max, in steps of 1, 2 or 5 times a power of ten.
+ * @param {number} max
+ */
+export function linearTicks(max) {
+  const raw = max / 5,
+    pow = 10 ** Math.floor(Math.log10(raw));
+  const step = /** @type {number} */ ([1, 2, 5, 10].find((m) => m * pow >= raw)) * pow;
+  return Array.from({ length: Math.floor(max / step) + 1 }, (_, i) => i * step);
 }
 
 /**
@@ -83,9 +105,9 @@ export function summaryStrip(theme, { x = 20, y, w, label = 'Summary', summary }
  */
 export function readOptionalSpeedSize(resultsDir) {
   /** @type {string | null} */
-  let nodeSpeedUs = null;
+  let nodeRate = null;
   /** @type {string | null} */
-  let bunSpeedUs = null;
+  let bunRate = null;
   const speedPath = join(resultsDir, 'speed-summary.json');
   if (existsSync(speedPath)) {
     const speed = JSON.parse(readFileSync(speedPath, 'utf8'));
@@ -95,15 +117,13 @@ export function readOptionalSpeedSize(resultsDir) {
     const nodeNs = nodeKey ? speed.cells[nodeKey]?.arms?.['sigflint-A']?.medianNs : undefined;
     const bunNs = bunKey ? speed.cells[bunKey]?.arms?.['sigflint-A']?.medianNs : undefined;
     if (typeof nodeNs === 'number') {
-      nodeSpeedUs = (nodeNs / 1000).toFixed(2);
+      nodeRate = fmtRate(nodeNs);
     }
     if (typeof bunNs === 'number') {
-      bunSpeedUs = (bunNs / 1000).toFixed(2);
+      bunRate = fmtRate(bunNs);
     }
   }
 
-  /** @type {string | null} */
-  let minKb = null;
   /** @type {string | null} */
   let gzipKb = null;
   /** @type {string | null} */
@@ -113,9 +133,6 @@ export function readOptionalSpeedSize(resultsDir) {
   const sizesPath = join(resultsDir, 'sizes.json');
   if (existsSync(sizesPath)) {
     const sizes = JSON.parse(readFileSync(sizesPath, 'utf8'));
-    if (typeof sizes['sigflint-node']?.minifiedBytes === 'number') {
-      minKb = (sizes['sigflint-node'].minifiedBytes / 1000).toFixed(1);
-    }
     if (typeof sizes['sigflint-node']?.gzipBytes === 'number') {
       gzipKb = (sizes['sigflint-node'].gzipBytes / 1000).toFixed(1);
     }
@@ -127,7 +144,7 @@ export function readOptionalSpeedSize(resultsDir) {
     }
   }
 
-  return { nodeSpeedUs, bunSpeedUs, minKb, gzipKb, bunGzipKb, deps };
+  return { nodeRate, bunRate, gzipKb, bunGzipKb, deps };
 }
 
 /**
@@ -148,6 +165,15 @@ function formatPairSegment(label, nodeVal, bunVal, unit) {
     return `${label}: ${bunVal} ${unit} Bun`;
   }
   return null;
+}
+
+/**
+ * The speed part of a summary strip, or null when a campaign has no speed results.
+ * @param {{ nodeRate: string | null, bunRate: string | null }} rates
+ */
+export function speedSegment({ nodeRate, bunRate }) {
+  const parts = [nodeRate && `${nodeRate} Node`, bunRate && `${bunRate} Bun`].filter(Boolean);
+  return parts.length ? `Signatures/s, one at a time: ${parts.join(' / ')}` : null;
 }
 
 /**
@@ -176,31 +202,16 @@ export function readHeadlineSummary(resultsDir) {
     bunAllocKiB = allocMed('bun');
   }
 
-  const speedSeg =
-    base.nodeSpeedUs && base.bunSpeedUs
-      ? `Speed: ${base.nodeSpeedUs} µs Node / ${base.bunSpeedUs} µs Bun`
-      : formatPairSegment('Speed', base.nodeSpeedUs, base.bunSpeedUs, 'µs');
+  const speedSeg = speedSegment(base);
   const memSeg = formatPairSegment('Memory', nodeAllocKiB, bunAllocKiB, 'KiB/call');
   const sizeSeg =
     base.gzipKb !== null
       ? `Size: ${base.gzipKb} kB gzip${base.deps !== null ? ` (${base.deps} deps)` : ''}`
       : null;
-  const fullSizeSeg =
-    base.minKb !== null && base.gzipKb !== null
-      ? `Size: ${base.minKb} kB min / ${base.gzipKb} kB gzip${base.deps !== null ? ` (${base.deps} deps)` : ''}`
-      : sizeSeg;
-
   return {
     ...base,
     nodeAllocKiB,
     bunAllocKiB,
     speedMemorySize: [speedSeg, memSeg, sizeSeg].filter(Boolean).join(' · '),
-    sizeChartSummary: [
-      formatPairSegment('Speed', base.nodeSpeedUs, base.bunSpeedUs, 'µs'),
-      memSeg,
-      fullSizeSeg,
-    ]
-      .filter(Boolean)
-      .join(' · '),
   };
 }

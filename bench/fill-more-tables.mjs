@@ -1,5 +1,6 @@
 // Fills the other-service speed tables and notes of docs/benchmarks.md from results/speed-more-summary.json (called by make-assets.mjs).
 import { readFileSync, writeFileSync } from 'node:fs';
+import { fmtRate } from './rate.mjs';
 
 /** @typedef {{ ns: number, times: number, settled?: boolean }} MoreTiming */
 /** @typedef {{ runtime: string, workload: string, sigflintNs: number, bandPct: number, libraries: Record<string, MoreTiming | string> }} MoreRow */
@@ -55,10 +56,10 @@ export function fillMoreTables(docPath, summary) {
         if (v.settled === false) {
           unsettledMore++;
         }
-        return `${(v.ns / 1000).toFixed(2)} (${v.times.toFixed(1)}×${v.settled === false ? ', no clear change' : ''})`;
+        return `${fmtRate(v.ns)} (${v.times.toFixed(1)}×${v.settled === false ? ', no clear change' : ''})`;
       });
       lines.push(
-        `| ${/** @type {string} */ (moreLabels[w])} | **${(r.sigflintNs / 1000).toFixed(2)}** | ${cells.join(' | ')} |`,
+        `| ${/** @type {string} */ (moreLabels[w])} | **${fmtRate(r.sigflintNs)}** | ${cells.join(' | ')} |`,
       );
     }
     return lines.join('\n');
@@ -71,10 +72,10 @@ export function fillMoreTables(docPath, summary) {
   const nodeMore = speedMoreTable('node'),
     bunMore = speedMoreTable('bun');
   /** @param {string} k @param {'nodeNs' | 'bunNs'} rt */
-  const us = (k, rt) => (/** @type {any} */ (alone)[k][rt] / 1000).toFixed(2);
+  const rate = (k, rt) => fmtRate(/** @type {any} */ (alone)[k][rt]);
   const moreNotes = `“Wrong signature” means the result differed from botocore's for that request, so it was not timed; for \`aws4\` that is the headers it adds and signs itself (see above), and \`minio\` signs S3 only. Reporting bands: Node ${bandRange('node')}, Bun ${bandRange('bun')}. ${unsettledMore === 0 ? 'All measured library comparisons are outside their bands and have non-overlapping ranges.' : `${unsettledMore} measured comparisons are unsettled and shown as no clear change.`}
 
-  Only sigflint offers SigV4a (\`@smithy/signature-v4\` also offers chunked uploads and event streams, which were not timed here). Microseconds per call, Node / Bun: SigV4a headers ${us('sigv4a-header', 'nodeNs')} / ${us('sigv4a-header', 'bunNs')}, SigV4a presigned URL ${us('sigv4a-presign', 'nodeNs')} / ${us('sigv4a-presign', 'bunNs')}, one 64 KiB chunk ${us('chunk-64k', 'nodeNs')} / ${us('chunk-64k', 'bunNs')}, the last chunk with a trailer ${us('chunk-end-trailer', 'nodeNs')} / ${us('chunk-end-trailer', 'bunNs')}, a 4 KiB event ${us('event-4k', 'nodeNs')} / ${us('event-4k', 'bunNs')}. SigV4a is dominated by the ECDSA signature.`;
+  Only sigflint offers SigV4a (\`@smithy/signature-v4\` also offers chunked uploads and event streams, which were not timed here). Calls per second, one at a time, Node / Bun: SigV4a headers ${rate('sigv4a-header', 'nodeNs')} / ${rate('sigv4a-header', 'bunNs')}, SigV4a presigned URL ${rate('sigv4a-presign', 'nodeNs')} / ${rate('sigv4a-presign', 'bunNs')}, one 64 KiB chunk ${rate('chunk-64k', 'nodeNs')} / ${rate('chunk-64k', 'bunNs')}, the last chunk with a trailer ${rate('chunk-end-trailer', 'nodeNs')} / ${rate('chunk-end-trailer', 'bunNs')}, a 4 KiB event ${rate('event-4k', 'nodeNs')} / ${rate('event-4k', 'bunNs')}. SigV4a is dominated by the ECDSA signature.`;
   let docText = readFileSync(docPath, 'utf8');
   for (const [key, body] of [
     ['speed-more-node-table', nodeMore],

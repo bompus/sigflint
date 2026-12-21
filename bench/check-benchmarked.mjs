@@ -6,13 +6,12 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { fmtRate } from './rate.mjs';
 
 /** @param {string} p */
 const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
 /** @param {number} n */
 const fmtInt = (n) => Math.round(n).toLocaleString('en-US');
-/** @param {number} v */
-const fmtOneOrTwo = (v) => (v < 1 ? v.toFixed(2) : v.toFixed(1));
 /** @param {number} v */
 const fmtBytes = (v) =>
   v >= 1048576
@@ -86,15 +85,15 @@ export function loadExpectedFigures(rootDir) {
   }
 
   /** @param {string} rt @param {string} wl @param {string} arm */
-  const speedUs = (rt, wl, arm) => {
+  const speedNs = (rt, wl, arm) => {
     const entry = speed.cells[`${rt}|${wl}`]?.arms?.[arm];
     if (!entry || typeof entry.medianNs !== 'number') {
       throw new Error(`Missing speed medianNs for ${rt}|${wl}|${arm}`);
     }
-    return entry.medianNs / 1000;
+    return entry.medianNs;
   };
 
-  const nodeGet = speedUs(nodeRuntime, 'bench-download', 'sigflint-A');
+  const nodeGet = speedNs(nodeRuntime, 'bench-download', 'sigflint-A');
   const nodeDownloadArms = Object.entries(speed.cells[nodeDownloadKey].arms).filter(
     ([id, a]) => !id.startsWith('sigflint') && a.status === 'ok' && typeof a.medianNs === 'number',
   );
@@ -106,8 +105,8 @@ export function loadExpectedFigures(rootDir) {
     );
   }
   const nextFastestLib = displayName(nextFastest[0]);
-  const nextFastestUs = nextFastest[1].medianNs / 1000;
-  const nextRatio = nextFastestUs / nodeGet;
+  const nextFastestNs = nextFastest[1].medianNs;
+  const nextRatio = nextFastestNs / nodeGet;
 
   const bunDownloadArms = Object.entries(speed.cells[bunDownloadKey].arms).filter(
     ([id, a]) => !id.startsWith('sigflint') && a.status === 'ok' && typeof a.medianNs === 'number',
@@ -121,20 +120,20 @@ export function loadExpectedFigures(rootDir) {
   }
   const nodeDownloadCompetitors = nodeDownloadArms.map(([id, a]) => [
     displayName(id),
-    (a.medianNs / 1000).toFixed(2),
+    fmtRate(a.medianNs),
   ]);
   const bunDownloadCompetitors = bunDownloadArms.map(([id, a]) => [
     displayName(id),
-    (a.medianNs / 1000).toFixed(2),
+    fmtRate(a.medianNs),
   ]);
 
   const s3Workloads = ['bench-download', 'bench-part-put', 'bench-encode', 'bench-body-1k'];
-  const nodeS3Us = s3Workloads.map((w) => speedUs(nodeRuntime, w, 'sigflint-A'));
-  const bunS3Us = s3Workloads.map((w) => speedUs(bunRuntime, w, 'sigflint-A'));
+  const nodeS3Ns = s3Workloads.map((w) => speedNs(nodeRuntime, w, 'sigflint-A'));
+  const bunS3Ns = s3Workloads.map((w) => speedNs(bunRuntime, w, 'sigflint-A'));
 
   const moreWorkloads = ['any-post-json', 'any-token', 'any-query', 'presign-any', 'presign-s3'];
   /** @param {'node' | 'bun'} rt @param {string} wl */
-  const moreSigflintUs = (rt, wl) => {
+  const moreSigflintNs = (rt, wl) => {
     const row = more.more.find(
       (/** @type {{ runtime: string, workload: string }} */ r) =>
         r.runtime === rt && r.workload === wl,
@@ -142,17 +141,17 @@ export function loadExpectedFigures(rootDir) {
     if (!row || typeof row.sigflintNs !== 'number') {
       throw new Error(`Missing speed-more-summary row for ${rt}|${wl}`);
     }
-    return row.sigflintNs / 1000;
+    return row.sigflintNs;
   };
-  const nodeMoreUs = moreWorkloads.map((w) => moreSigflintUs('node', w));
-  const bunMoreUs = moreWorkloads.map((w) => moreSigflintUs('bun', w));
+  const nodeMoreNs = moreWorkloads.map((w) => moreSigflintNs('node', w));
+  const bunMoreNs = moreWorkloads.map((w) => moreSigflintNs('bun', w));
 
-  const nodeSingleRegion = [...nodeS3Us, ...nodeMoreUs];
-  const bunSingleRegion = [...bunS3Us, ...bunMoreUs];
-  const v4aHeaderNode = more.alone['sigv4a-header'].nodeNs / 1000;
-  const v4aHeaderBun = more.alone['sigv4a-header'].bunNs / 1000;
-  const v4aPresignNode = more.alone['sigv4a-presign'].nodeNs / 1000;
-  const v4aPresignBun = more.alone['sigv4a-presign'].bunNs / 1000;
+  const nodeSingleRegion = [...nodeS3Ns, ...nodeMoreNs];
+  const bunSingleRegion = [...bunS3Ns, ...bunMoreNs];
+  const v4aHeaderNode = more.alone['sigv4a-header'].nodeNs;
+  const v4aHeaderBun = more.alone['sigv4a-header'].bunNs;
+  const v4aPresignNode = more.alone['sigv4a-presign'].nodeNs;
+  const v4aPresignBun = more.alone['sigv4a-presign'].bunNs;
   const v4aAll = [v4aHeaderNode, v4aHeaderBun, v4aPresignNode, v4aPresignBun];
 
   /** @type {number[]} */
@@ -204,46 +203,43 @@ export function loadExpectedFigures(rootDir) {
     moreBunVer,
     memNodeVer,
     memBunVer,
-    nodeGetUs: nodeGet.toFixed(2),
+    nodeGetRate: fmtRate(nodeGet),
+    nodeGetAbout: fmtRate(nodeGet, 2),
     nextFastestLib,
-    nextFastestUs: nextFastestUs.toFixed(2),
+    nextFastestRate: fmtRate(nextFastestNs),
     nextRatio: nextRatio.toFixed(1),
-    bunNextFastestLib: displayName(bunNextFastest[0]),
-    bunNextFastestUs: (bunNextFastest[1].medianNs / 1000).toFixed(2),
     nodeDownloadCompetitors,
     bunDownloadCompetitors,
-    nodeRangeLo: Math.min(...nodeSingleRegion).toFixed(1),
-    nodeRangeHi: Math.max(...nodeSingleRegion).toFixed(1),
-    bunRangeLo: fmtOneOrTwo(Math.min(...bunSingleRegion)),
-    bunRangeHi: fmtOneOrTwo(Math.max(...bunSingleRegion)),
-    v4aLo: String(Math.round(Math.min(...v4aAll))),
-    v4aHi: String(Math.round(Math.max(...v4aAll))),
-    v4aHeaderNode: v4aHeaderNode.toFixed(2),
-    v4aHeaderBun: v4aHeaderBun.toFixed(2),
-    v4aPresignNode: v4aPresignNode.toFixed(2),
-    v4aPresignBun: v4aPresignBun.toFixed(2),
+    nodeRangeLo: fmtRate(Math.max(...nodeSingleRegion), 2),
+    nodeRangeHi: fmtRate(Math.min(...nodeSingleRegion), 2),
+    bunRangeLo: fmtRate(Math.max(...bunSingleRegion), 2),
+    bunRangeHi: fmtRate(Math.min(...bunSingleRegion), 2),
+    v4aLo: fmtRate(Math.max(...v4aAll), 2),
+    v4aHi: fmtRate(Math.min(...v4aAll), 2),
+    v4aHeaderNode: fmtRate(v4aHeaderNode),
+    v4aHeaderBun: fmtRate(v4aHeaderBun),
+    v4aPresignNode: fmtRate(v4aPresignNode),
+    v4aPresignBun: fmtRate(v4aPresignBun),
     multLo: Math.min(...multipliers).toFixed(1),
     multHi: String(Math.round(Math.max(...multipliers))),
-    nodeS3: nodeS3Us.map((v) => v.toFixed(2)),
-    bunS3: bunS3Us.map((v) => v.toFixed(2)),
-    nodeMore: nodeMoreUs.map((v) => v.toFixed(2)),
-    bunMore: bunMoreUs.map((v) => v.toFixed(2)),
+    nodeS3: nodeS3Ns.map((v) => fmtRate(v)),
+    bunS3: bunS3Ns.map((v) => fmtRate(v)),
+    nodeMore: nodeMoreNs.map((v) => fmtRate(v)),
+    bunMore: bunMoreNs.map((v) => fmtRate(v)),
     mem: {
       node: {
         alloc: fmtBytes(memMedian('allocBytes', 'node', 'bench-download')),
         gcCount: String(Math.round(memMedian('gcCount', 'node', 'bench-download'))),
         gcMs: fmtMs(memMedian('gcMs', 'node', 'bench-download')),
         maxRss: fmtBytes(memMedian('maxRss', 'node', '-')),
-        firstMsTable: fmtMs(memMedian('firstMs', 'node', '-')),
-        firstMsProse: memMedian('firstMs', 'node', '-').toFixed(2),
+        firstMs: memMedian('firstMs', 'node', '-').toFixed(2),
       },
       bun: {
         alloc: fmtBytes(memMedian('allocBytes', 'bun', 'bench-download')),
         gcCount: String(Math.round(memMedian('gcCount', 'bun', 'bench-download'))),
         gcMs: fmtMs(memMedian('gcMs', 'bun', 'bench-download')),
         maxRss: fmtBytes(memMedian('maxRss', 'bun', '-')),
-        firstMsTable: fmtMs(memMedian('firstMs', 'bun', '-')),
-        firstMsProse: memMedian('firstMs', 'bun', '-').toFixed(2),
+        firstMs: memMedian('firstMs', 'bun', '-').toFixed(2),
       },
     },
     size: {
@@ -336,7 +332,7 @@ export function checkDocNumbers({ rootDir, readmeText, benchmarksDocText }) {
   expectExact(
     'README.md lead S3 GET headline',
     readme,
-    `Signs an S3 GET in ${exp.nodeGetUs} µs on Node, ${exp.nextRatio} times as fast as the next fastest library (\`${exp.nextFastestLib}\`), with the same signatures as botocore on ${exp.corpus.botocoreTotal} test requests.`,
+    `Signs about ${exp.nodeGetAbout} S3 GET requests per second on Node, one at a time, ${exp.nextRatio} times as fast as the next fastest library (\`${exp.nextFastestLib}\`), with the same signatures as botocore on ${exp.corpus.botocoreTotal} test requests.`,
   );
   expectExact(
     'README.md correctness counts',
@@ -346,12 +342,12 @@ export function checkDocNumbers({ rootDir, readmeText, benchmarksDocText }) {
   expectExact(
     'README.md speed range',
     readme,
-    `**Fast.** ${exp.nodeRangeLo} to ${exp.nodeRangeHi} µs per single-region header or presigned-URL signature on Node and ${exp.bunRangeLo} to ${exp.bunRangeHi} µs on Bun (multi-region SigV4a takes about ${exp.v4aLo} to ${exp.v4aHi} µs),`,
+    `**Fast.** About ${exp.nodeRangeLo} to ${exp.nodeRangeHi} single-region header or presigned-URL signatures per second on Node and ${exp.bunRangeLo} to ${exp.bunRangeHi} on Bun, one at a time (multi-region SigV4a: about ${exp.v4aLo} to ${exp.v4aHi}),`,
   );
   expectExact(
     'README.md speed multiplier and runtime versions',
     readme,
-    `The other libraries take ${exp.multLo} to ${exp.multHi} times as long on the requests they sign correctly on Node and Bun. Measured on Node ${exp.nodeVer} and Bun ${exp.bunVer} (`,
+    `sigflint is ${exp.multLo} to ${exp.multHi} times as fast as the other libraries on the requests they sign correctly on Node and Bun. Measured on Node ${exp.nodeVer} and Bun ${exp.bunVer} (`,
   );
   expectExact(
     'README.md bundle size',
@@ -361,7 +357,7 @@ export function checkDocNumbers({ rootDir, readmeText, benchmarksDocText }) {
   expectExact(
     'README.md speed chart caption',
     readme,
-    `On Node ${exp.nodeVer}, signing a plain S3 GET takes ${exp.nodeGetUs} µs with sigflint and ${exp.nextFastestUs} µs with \`${exp.nextFastestLib}\`,`,
+    `On Node ${exp.nodeVer}, sigflint signs ${exp.nodeGetRate} plain S3 GETs per second and \`${exp.nextFastestLib}\`, the fastest of the other libraries, ${exp.nextFastestRate}.`,
   );
 
   // --- docs/benchmarks.md headline tables and prose ---
@@ -397,11 +393,11 @@ export function checkDocNumbers({ rootDir, readmeText, benchmarksDocText }) {
       nodeSection,
       `| **sigflint** | ${exp.nodeS3.map((v) => `**${v}**`).join(' | ')} |`,
     );
-    for (const [lib, us] of exp.nodeDownloadCompetitors) {
+    for (const [lib, rate] of exp.nodeDownloadCompetitors) {
       expectExact(
         `docs/benchmarks.md speed Node ${lib} plain GET`,
         nodeSection,
-        `| ${lib} | ${us} |`,
+        `| ${lib} | ${rate} |`,
       );
     }
     expectExact(
@@ -409,11 +405,11 @@ export function checkDocNumbers({ rootDir, readmeText, benchmarksDocText }) {
       bunSection,
       `| **sigflint** | ${exp.bunS3.map((v) => `**${v}**`).join(' | ')} |`,
     );
-    for (const [lib, us] of exp.bunDownloadCompetitors) {
+    for (const [lib, rate] of exp.bunDownloadCompetitors) {
       expectExact(
         `docs/benchmarks.md speed Bun ${lib} plain GET`,
         bunSection,
-        `| ${lib} | ${us} |`,
+        `| ${lib} | ${rate} |`,
       );
     }
   }
@@ -421,12 +417,12 @@ export function checkDocNumbers({ rootDir, readmeText, benchmarksDocText }) {
   expectExact(
     'docs/benchmarks.md other-services Node heading',
     benchDoc,
-    `**Node ${exp.moreNodeVer}**, microseconds per call`,
+    `**Node ${exp.moreNodeVer}**, signatures per second, one at a time`,
   );
   expectExact(
     'docs/benchmarks.md other-services Bun heading',
     benchDoc,
-    `**Bun ${exp.moreBunVer}**, microseconds per call`,
+    `**Bun ${exp.moreBunVer}**, signatures per second, one at a time`,
   );
 
   const moreLabels = [
@@ -484,18 +480,18 @@ export function checkDocNumbers({ rootDir, readmeText, benchmarksDocText }) {
     expectExact(
       'docs/benchmarks.md memory Node sigflint row',
       nodeMem,
-      `| **sigflint** | **${exp.mem.node.alloc}** | **${exp.mem.node.gcCount}** | **${exp.mem.node.gcMs}** | **${exp.mem.node.maxRss}** | **${exp.mem.node.firstMsTable}** |`,
+      `| **sigflint** | **${exp.mem.node.alloc}** | **${exp.mem.node.gcCount}** | **${exp.mem.node.gcMs}** | **${exp.mem.node.maxRss}** | **${exp.mem.node.firstMs} ms** |`,
     );
     expectExact(
       'docs/benchmarks.md memory Bun sigflint row',
       bunMem,
-      `| **sigflint** | **${exp.mem.bun.alloc}** | **${exp.mem.bun.gcCount}** | **${exp.mem.bun.gcMs}** | **${exp.mem.bun.maxRss}** | **${exp.mem.bun.firstMsTable}** |`,
+      `| **sigflint** | **${exp.mem.bun.alloc}** | **${exp.mem.bun.gcCount}** | **${exp.mem.bun.gcMs}** | **${exp.mem.bun.maxRss}** | **${exp.mem.bun.firstMs} ms** |`,
     );
   }
   expectExact(
     'docs/benchmarks.md memory import prose',
     benchDoc,
-    `Import plus the first signature takes a median ${exp.mem.node.firstMsProse} ms on Node and ${exp.mem.bun.firstMsProse} ms on Bun,`,
+    `Import plus the first signature takes a median ${exp.mem.node.firstMs} ms on Node and ${exp.mem.bun.firstMs} ms on Bun,`,
   );
 
   const sizeBlock = extractBlock(benchDoc, 'size');

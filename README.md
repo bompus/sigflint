@@ -21,7 +21,7 @@
 
 Fast AWS Signature Version 4 request signing for every AWS service, with no dependencies. It runs on Node.js, Bun, Deno, Cloudflare Workers and browsers.
 
-Signs an S3 GET in 1.05 µs on Node, 3.1 times as fast as the next fastest library (`lean-s3`), with the same signatures as botocore on 6,582 test requests.
+Signs about 950,000 S3 GET requests per second on Node, one at a time, 3.1 times as fast as the next fastest library (`lean-s3`), with the same signatures as botocore on 6,582 test requests.
 
 ```js
 import { getAuthHeaders } from 'sigflint';
@@ -37,16 +37,16 @@ const response = await fetch(url, { headers });
 It signs requests with the `Authorization` header or as a presigned URL, for S3 and for any other service (`service: 'dynamodb'`, `'sqs'`, `'execute-api'`, ...), and it also does multi-region signatures (SigV4a), chunked uploads and event streams.
 
 - **Correct.** It returns the same signature as botocore for all 3,360 S3 requests in its test corpus, and for 1,622 requests to other services and 1,600 presigned URLs. For S3, only the four AWS-published examples in that corpus check path and query normalization independently ([why](docs/benchmarks.md#s3-path-and-query-normalization)). SigV4a signatures verify against the AWS CRT's, and every chunk and event signature in the test corpus matches the AWS SDK's. See [how it is tested](docs/benchmarks.md#how-it-is-tested).
-- **Fast.** 1.1 to 3.2 µs per single-region header or presigned-URL signature on Node and 0.65 to 2.8 µs on Bun (multi-region SigV4a takes about 15 to 18 µs), and 1.6 to 2.7 µs per S3 header signature on Deno. The other libraries take 1.5 to 78 times as long on the requests they sign correctly on Node and Bun. Measured on Node 26.15.1 and Bun 1.5.0 (Tinybench, 2026-12-21) and, with an earlier timer, Deno 2.9.6; see [speed](docs/benchmarks.md#speed).
+- **Fast.** About 310,000 to 950,000 single-region header or presigned-URL signatures per second on Node and 360,000 to 1,500,000 on Bun, one at a time (multi-region SigV4a: about 54,000 to 66,000), and 380,000 to 610,000 S3 header signatures per second on Deno. sigflint is 1.5 to 78 times as fast as the other libraries on the requests they sign correctly on Node and Bun. Measured on Node 26.15.1 and Bun 1.5.0 (Tinybench, 2026-12-21) and, with an earlier timer, Deno 2.9.6; see [speed](docs/benchmarks.md#speed).
 - **Small, and you pay only for what you import.** Signing headers is 5.7 kB minified, 2.8 kB gzipped; presigned URLs, SigV4a, chunked uploads and event streams each add to a bundle only when imported. Nothing to install with it. See [size](docs/benchmarks.md#size).
 - **Everywhere.** One import on Node, Bun, Deno and Cloudflare Workers, with or without `nodejs_compat`. See [runtimes](#runtimes).
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bompus/sigflint/HEAD/docs/speed-dark.svg?v=1">
-  <img alt="Bar chart: time in microseconds to sign one S3 request on Node.js and Bun, for sigflint and nine other libraries" src="docs/speed-light.svg?v=1">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bompus/sigflint/HEAD/docs/speed-dark.svg?v=2">
+  <img alt="Bar chart: S3 GET signatures per second, one at a time, on Node.js and Bun, for sigflint and nine other libraries" src="docs/speed-light.svg?v=2">
 </picture>
 
-Microseconds per signature; lower is better. On Node 26.15.1, signing a plain S3 GET takes 1.05 µs with sigflint and 3.28 µs with `lean-s3`, the fastest of the other libraries.
+Signatures per second, one at a time; longer bars are better. On Node 26.15.1, sigflint signs 948,000 plain S3 GETs per second and `lean-s3`, the fastest of the other libraries, 305,000.
 
 ## Install
 

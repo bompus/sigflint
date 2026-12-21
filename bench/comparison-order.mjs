@@ -9,6 +9,22 @@ export function compareLibraries(a, b) {
   );
 }
 
+/**
+ * Order the bars of a chart of one measurement: sigflint first, then best to worst, ties alphabetically.
+ * @template {{ label: string, value: number }} T
+ * @param {T[]} rows
+ * @param {'higher' | 'lower'} better
+ */
+export function sortBestFirst(rows, better) {
+  const sign = better === 'higher' ? -1 : 1;
+  return rows.toSorted(
+    (a, b) =>
+      Number(b.label === 'sigflint') - Number(a.label === 'sigflint') ||
+      sign * (a.value - b.value) ||
+      compareLibraries(a.label, b.label),
+  );
+}
+
 /** Keep hand-written library rows and library columns in the generated order.
  * @param {string} markdown
  */

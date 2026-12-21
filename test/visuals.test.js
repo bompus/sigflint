@@ -106,7 +106,11 @@ test(
       const gcSvg = readFileSync(join(outDir, 'memory-gc-dark.svg'), 'utf8');
       assert.match(allocSvg, /not measured Bun/);
       assert.match(gcSvg, /not measured Bun/);
-      assert.doesNotMatch(allocSvg, /Speed:/, 'alternate dir without speed-summary omits Speed');
+      assert.doesNotMatch(
+        allocSvg,
+        /Signatures\/s/,
+        'alternate dir without speed-summary omits Speed',
+      );
       assert.doesNotMatch(allocSvg, /Size:/, 'alternate dir without sizes.json omits Size');
       const updatedDoc = readFileSync(docCopy, 'utf8');
       assert.match(updatedDoc, /\| \*\*sigflint\*\* \| Not measured \|/);
@@ -127,8 +131,8 @@ test(
         { stdio: 'pipe' },
       );
       const archiveAlloc = readFileSync(join(archiveOut, 'memory-alloc-dark.svg'), 'utf8');
-      assert.match(archiveAlloc, /Speed: 1\.00 \/ 0\.65 µs/);
-      assert.doesNotMatch(archiveAlloc, /Speed: 0\.97 \/ 0\.66 µs/);
+      assert.match(archiveAlloc, /one at a time: 1,000,000 Node \/ 1,530,000 Bun/);
+      assert.doesNotMatch(archiveAlloc, /948,000 Node/);
       assert.doesNotMatch(archiveAlloc, /Size:/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
