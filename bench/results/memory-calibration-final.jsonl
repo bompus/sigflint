@@ -1,12 +1,12 @@
-{"arm":"calib","candidate":"calib","runtime":"node 26.15.1","mode":"alloc","workload":"(load)","status":"ok","heapBytes":-1592,"externalBytes":-1875817,"rssBytes":-1826816,"rssAfterLoad":65527808,"rt":"node"}
-{"arm":"calib","candidate":"calib","runtime":"node 26.15.1","mode":"alloc","workload":"calib-512","status":"ok","heapBytesPerCall":3990,"extBytesPerCall":0,"rawHeapBytesPerCall":4164.6,"controlHeapBytesPerCall":174.2,"keptChunks":40,"droppedChunks":0,"controlKept":40,"rt":"node"}
+{"arm":"calib","candidate":"calib","runtime":"node 26.15.1","mode":"alloc","workload":"(load)","status":"ok","heapBytes":-1656,"externalBytes":-1875781,"rssBytes":0,"rssAfterLoad":65433600,"rt":"node"}
+{"arm":"calib","candidate":"calib","runtime":"node 26.15.1","mode":"alloc","workload":"calib-512","status":"ok","heapBytesPerCall":3990,"extBytesPerCall":0,"rawHeapBytesPerCall":4164.6,"controlHeapBytesPerCall":174.2,"keptChunks":40,"droppedChunks":0,"controlKept":39,"rt":"node"}
 {"arm":"calib","candidate":"calib","runtime":"node 26.15.1","mode":"alloc","workload":"calib-2048","status":"ok","heapBytesPerCall":17259,"extBytesPerCall":0,"rawHeapBytesPerCall":17433.16,"controlHeapBytesPerCall":174.2,"keptChunks":40,"droppedChunks":0,"controlKept":40,"rt":"node"}
-{"arm":"calib","candidate":"calib","runtime":"node 26.15.1","mode":"alloc","workload":"(process)","status":"ok","maxRssBytes":138145792,"rt":"node"}
-{"arm":"calib","candidate":"calib","runtime":"bun 1.5.0","mode":"alloc","workload":"(load)","status":"ok","heapBytes":6815,"externalBytes":196608,"rssBytes":458752,"rssAfterLoad":38023168,"rt":"bun"}
+{"arm":"calib","candidate":"calib","runtime":"node 26.15.1","mode":"alloc","workload":"(process)","status":"ok","maxRssBytes":137490432,"rt":"node"}
+{"arm":"calib","candidate":"calib","runtime":"bun 1.5.0","mode":"alloc","workload":"(load)","status":"ok","heapBytes":5791,"externalBytes":0,"rssBytes":196608,"rssAfterLoad":44302336,"rt":"bun"}
 {"arm":"calib","candidate":"calib","runtime":"bun 1.5.0","mode":"alloc","workload":"calib-512","status":"pending-log","na":10000,"rt":"bun"}
 {"arm":"calib","candidate":"calib","runtime":"bun 1.5.0","mode":"alloc","workload":"calib-2048","status":"pending-log","na":10000,"rt":"bun"}
-{"arm":"calib","candidate":"calib","runtime":"bun 1.5.0","mode":"alloc","workload":"(process)","status":"ok","maxRssBytes":48185344,"rt":"bun"}
-{"arm":"calib","round":1,"workload":"calib-512","region":"alloc-real","calls":10000,"collections":12,"heapBytes":66921472,"heapBytesPerCall":6692.1472,"rt":"bun"}
+{"arm":"calib","candidate":"calib","runtime":"bun 1.5.0","mode":"alloc","workload":"(process)","status":"ok","maxRssBytes":54616064,"rt":"bun"}
+{"arm":"calib","round":1,"workload":"calib-512","region":"alloc-real","calls":10000,"collections":12,"heapBytes":66923520,"heapBytesPerCall":6692.352,"rt":"bun"}
 {"arm":"calib","round":1,"workload":"calib-512","region":"alloc-control","calls":10000,"collections":1,"heapBytes":1027072,"heapBytesPerCall":102.7072,"rt":"bun"}
 {"arm":"calib","round":1,"workload":"calib-2048","region":"alloc-real","calls":10000,"collections":36,"heapBytes":194663424,"heapBytesPerCall":19466.3424,"rt":"bun"}
 {"arm":"calib","round":1,"workload":"calib-2048","region":"alloc-control","calls":10000,"collections":1,"heapBytes":1015808,"heapBytesPerCall":101.5808,"rt":"bun"}

@@ -5,7 +5,7 @@
 ### Changed
 
 - Simplified SigV4a key sharing and path and query encoding, reducing built bundle sizes.
-- Refreshed benchmark charts and tables in `docs/benchmarks.md` for Node 26.15.1 and Bun 1.5.0.
+- Refreshed speed, memory, import and size benchmarks in `docs/benchmarks.md` on Node 26.15.1 and Bun 1.5.0.
 
 ### Fixed
 
