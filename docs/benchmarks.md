@@ -52,7 +52,7 @@ Matches against botocore with the same key and clock. Compare libraries within a
 | aws4fetch | Serialized URL | 1.0.20 | 1,408 / 1,520 | 0 | 790 / 1,838 | Not applicable |
 | aws-sig | Serialized URL | 2.1.0 | 379 / 1,520 | 0 | 65 / 1,838 | Not applicable |
 | minio | Serialized URL | 8.0.7 | 526 / 1,520 | 0 | 40 / 1,838 | Not applicable |
-| @smithy/signature-v4 | Serialized URL | 5.7.5 | 904 / 1,520 | 0 | 333 / 1,838 | Not applicable |
+| @smithy/signature-v4 | Serialized URL | 5.7.6 | 904 / 1,520 | 0 | 333 / 1,838 | Not applicable |
 | @wdl-dev/aws-sigv4 | Serialized URL | 3.0.4 | 1,174 / 1,520 | 0 | 234 / 1,838 | Not applicable |
 | **sigflint** | Decoded key | 1.0.7 | 1,520 / 1,520 | 0 | 1,252 / 1,252 (588 unsupported) | 578 / 578 |
 | lean-s3 | Decoded key | 0.11.2 source | 1,293 / 1,520 | 0 | 1,013 / 1,252 (588 unsupported) | 458 / 578 |
@@ -348,7 +348,7 @@ All figures use five rounds on the shipped built files with five timed fresh imp
 | minio |  | 331,126 | 83,404 | 74,781 | 13 | 2,092,892 |
 | s3-lite-client |  | 2,442 | 1,176 | 1,037 | 0 | 308,520 |
 | s3mini |  | 32,926 | 10,190 | 9,283 | 0 | 276,956 |
-| @smithy/signature-v4 |  | 166,279 | 52,794 | 45,772 | 3 | 106,908 |
+| @smithy/signature-v4 |  | 172,237 | 55,165 | 47,781 | 3 | 107,404 |
 | tiny-oss |  | 6,685 | 3,098 | 2,683 |  |  |
 | @wdl-dev/aws-sigv4 |  | 15,979 | 5,451 | 5,006 | 0 | 82,832 |
 
@@ -393,7 +393,7 @@ Each runs against the synchronous source, the built file that Node and Bun load,
 
 ## Methodology and limits
 
-- Correctness and runtime probes use the dependencies pinned in `bench/bun.lock` (until 2026-11-05 in `bench/package-lock.json`, which stays in git history; the [lock change note](../bench/results/lockfile-change-20261105.md) says what moved). The speed, memory, import and size figures of 2026-12-21 use `bench/bun.lock` and `bench/package.json` at the commit that adds the [measurement protocol note](../bench/archive/protocol-release-1.0.7.md) (Smithy `signature-v4` 5.7.5; the [2026-12-01 note](../bench/archive/protocol-node-26.14.0-bun-1.4.5.md) says why no freeze file was used); the 1.0.4 figures of 2026-11-01 used the lock recorded in `bench/results/release-1.0.4-freeze.json`. `bench/frozen/versions.txt` names the older cohort of the frozen regression baseline, which was not run. A dependency update does not remeasure those figures.
+- Correctness and runtime probes use the dependencies pinned in `bench/bun.lock` (until 2026-11-05 in `bench/package-lock.json`, which stays in git history; the [lock change note](../bench/results/lockfile-change-20261105.md) says what moved). The speed, memory and import figures of 2026-12-21 use `bench/bun.lock` and `bench/package.json` at the commit that adds the [measurement protocol note](../bench/archive/protocol-release-1.0.7.md) (Smithy `signature-v4` 5.7.5; the [2026-12-01 note](../bench/archive/protocol-node-26.14.0-bun-1.4.5.md) says why no freeze file was used); the correctness screens (`screen.mjs`, `compat-clients.mjs`) and size figures (`sizes.mjs`) were refreshed on 2026-12-21 after updating `@smithy/signature-v4` to 5.7.6, `@aws-crypto/sha256-js` to 6.0.1, `tinybench` to 6.2.5 and `wrangler` to 4.176.2; the 1.0.4 figures of 2026-11-01 used the lock recorded in `bench/results/release-1.0.4-freeze.json`. `bench/frozen/versions.txt` names the older cohort of the frozen regression baseline, which was not run. A dependency update does not remeasure the timed figures.
 - Speed: two rounds per library and runtime for both matrices, a count chosen before the run to keep the benchmark short; the protocol extends to five only for comparisons it cannot settle, and none of the speed comparisons needed it. Each arm, round and runtime pair is one admitted unit. Runtime and library order are reversed on even rounds. Sigflint runs twice as an A/A noise control. Each process validates its signature before timing at least 10 batches of 1,000 calls in about half a second. The band is the larger of 3% and twice the larger A/A spread. Every library-against-sigflint speed gap is far outside its band. Protocol: the [measurement protocol note](../bench/archive/protocol-release-1.0.7.md), which repeats the [2026-12-18 note](../bench/archive/protocol-node-26.15.1-bun-1.5.0.md) and the [2026-12-01 note](../bench/archive/protocol-node-26.14.0-bun-1.4.5.md), and follows the [release 1.0.4 protocol](../bench/archive/protocol-release-1.0.4.md).
 - Memory: 5 rounds (two measured first, three added for the comparisons that two rounds left unsettled, as the protocol declares), each process under a 2 GB cgroup cap; allocation is counted differently on Node (heap growth between collections) and Bun (the engine's collector log), checked against a known allocator to within 10%, so Node and Bun numbers are not compared with each other. The protocol was written before the run ([`bench/memory-protocol.md`](../bench/memory-protocol.md)).
 - The requests are synthetic and the signing date is fixed, so each library's signing-key cache behaves as it would within one day. Nothing here measures a network request, and a single signature is microseconds beside it.

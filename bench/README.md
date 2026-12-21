@@ -17,3 +17,10 @@ This directory holds the benchmark harness, committed results and chart generato
 - `frozen/` stores the frozen baseline copies used for regression checks.
 - `compat/` and `size-entries/` hold runtime compatibility probes and bundle-size entry points.
 - `archive/` keeps dated per-run protocol notes (`protocol-*.md`) and historical or one-off scripts so they remain auditable without cluttering the top level.
+
+## Dependencies and audit notes
+
+`bench/` is private and never published to npm; `sigflint` itself has zero runtime dependencies.
+
+- `@types/node` is listed in `bench/package.json` `devDependencies` to match the root package, because `wrangler` pulls `@types/node@18` transitively via `cloudflare` and would otherwise shadow Node 26 types during `bun run types:bench`.
+- `bun audit --cwd bench` reports five upstream-unfixed transitive advisories under `minio@8.0.7` (the latest `minio` release): `decode-uri-component@0.2.2` (1 high, 1 moderate via CommonJS `query-string@7.1.3`; the patched `0.5.1` release is ESM-only) and `stream-json@1.9.1` (3 moderate; fixed in `3.6.0`, two major versions ahead). Neither package is exercised by the benchmark harness, which calls only `minio`'s `signV4` function.

@@ -4,7 +4,7 @@
   "corpusSha256": "a4f907d61241c241f2bc13edf4cd81f71f7b8d93043cea891b0360191efb9cfe",
   "presignCorpusSha256": "b87350155d161c69312ea40b03b1ad98d6434afe1831377cd915c247718fac19",
   "generalCorpusSha256": "014989b79e5499d1932fc822868f1de6d345e0e778a877a7b326b0aca4b60d7b",
-  "dependencyLockSha256": "89c04b8799064e630469364895751338d6ce4227c4262c536aa5d3cc52df60ac",
+  "dependencyLockSha256": "540ce9a57952b844a198f935ad7be33985f08de4f1f141f5b2d89e4f5b9b4836",
   "corpusCases": 3360,
   "ordinaryCases": 1520,
   "edgeBaseline": {

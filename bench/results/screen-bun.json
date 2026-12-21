@@ -157,7 +157,7 @@
   },
   "smithy": {
    "label": "@smithy/signature-v4",
-   "version": "5.7.5",
+   "version": "5.7.6",
    "unsupported": 0,
    "byTag": {
     "well-formed": {
@@ -211,7 +211,7 @@
   },
   "smithy-pre": {
    "label": "@smithy/signature-v4 (pre-encoded input)",
-   "version": "5.7.5",
+   "version": "5.7.6",
    "unsupported": 0,
    "byTag": {
     "well-formed": {
@@ -252,7 +252,7 @@
   },
   "smithy-web": {
    "label": "@smithy/signature-v4 (web SHA-256)",
-   "version": "5.7.5",
+   "version": "5.7.6",
    "unsupported": 0,
    "byTag": {
     "well-formed": {

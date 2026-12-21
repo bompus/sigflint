@@ -42,11 +42,11 @@
   "dependencyNames": []
  },
  "smithy": {
-  "bundledBytes": 356911,
-  "minifiedBytes": 166279,
-  "gzipBytes": 52794,
-  "brotliBytes": 45772,
-  "unpackedBytes": 106908,
+  "bundledBytes": 370655,
+  "minifiedBytes": 172237,
+  "gzipBytes": 55165,
+  "brotliBytes": 47781,
+  "unpackedBytes": 107404,
   "directDependencies": 3,
   "dependencyNames": [
    "@smithy/core",
