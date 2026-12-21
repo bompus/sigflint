@@ -185,9 +185,15 @@ test('committed SVG banners match scripts/make-banners.mjs output and README ref
   }
 
   const readme = readFileSync(join(rootDir, 'README.md'), 'utf8');
-  assert.match(readme, /srcset="docs\/assets\/banner-dark\.svg\?v=\d+"/);
+  assert.match(
+    readme,
+    /srcset="https:\/\/raw\.githubusercontent\.com\/bompus\/sigflint\/HEAD\/docs\/assets\/banner-dark\.svg\?v=\d+"/,
+  );
   assert.match(readme, /src="docs\/assets\/banner-light\.svg\?v=\d+"/);
-  assert.match(readme, /srcset="docs\/speed-dark\.svg\?v=\d+"/);
+  assert.match(
+    readme,
+    /srcset="https:\/\/raw\.githubusercontent\.com\/bompus\/sigflint\/HEAD\/docs\/speed-dark\.svg\?v=\d+"/,
+  );
   assert.match(readme, /src="docs\/speed-light\.svg\?v=\d+"/);
   assert.doesNotMatch(readme, /docs\/assets\/banner-(dark|light)\.png/);
 });
