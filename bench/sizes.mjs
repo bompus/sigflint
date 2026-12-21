@@ -124,7 +124,9 @@ const src = (f) => {
   return { bytes: Buffer.byteLength(t), lines: t.split('\n').length - 1 };
 };
 // (every module the entry imports; the bundles above hold only the header signer)
-const modules = ['base', 'presign', 'v4a', 'chunks', 'events'].map((m) => `../src/${m}.js`);
+const modules = ['base', 'presign', 'v4a', 'ecdsa-node', 'chunks', 'events'].map(
+  (m) => `../src/${m}.js`,
+);
 // both entries were measured in the loop above
 const node = /** @type {SizeRow} */ (out['sigflint-node']),
   bun = /** @type {SizeRow} */ (out['sigflint-bun']);

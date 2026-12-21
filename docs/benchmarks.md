@@ -340,7 +340,7 @@ All figures use five rounds on the shipped built files with five timed fresh imp
 
 | Library | Source, all signers (bytes) | Bundled + minified (bytes) | + gzip | + brotli | Direct dependencies | Installed on disk (bytes) |
 |---|--:|--:|--:|--:|--:|--:|
-| **sigflint** | 40,635 | 5,659 | 2,775 | 2,559 | 0 |  |
+| **sigflint** | 42,079 | 5,659 | 2,775 | 2,559 | 0 |  |
 | aws4 |  | 9,025 | 3,234 | 2,985 | 0 | 23,399 |
 | aws4fetch |  | 7,428 | 2,912 | 2,633 | 0 | 65,541 |
 | aws-sig |  | 9,937 | 4,152 | 3,836 | 0 | 270,403 |

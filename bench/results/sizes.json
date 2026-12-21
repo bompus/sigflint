@@ -5,8 +5,8 @@
   "gzipBytes": 2775,
   "brotliBytes": 2559,
   "source": {
-   "bytes": 40635,
-   "lines": 1130
+   "bytes": 42079,
+   "lines": 1173
   },
   "directDependencies": 0,
   "dependencyNames": []
@@ -17,8 +17,8 @@
   "gzipBytes": 2526,
   "brotliBytes": 2323,
   "source": {
-   "bytes": 38842,
-   "lines": 1091
+   "bytes": 40286,
+   "lines": 1134
   },
   "directDependencies": 0,
   "dependencyNames": []
