@@ -312,8 +312,8 @@ out.speed = (t, mode) => {
     plotW = 400;
   let o =
     header(t, 'Plain S3 GET signatures per second, one at a time (longer is better)', [
-      `Median of ${speedRounds} separate processes per library and runtime. Fastest first after sigflint; every library here signs this request correctly.`,
-      'Measured on the shipped build; each process checks its signature before timing.',
+      `Median of ${speedRounds} separate processes per library and runtime. Fastest first after sigflint.`,
+      'Measured on the shipped build. Every library here signs this request correctly, checked in each process before timing.',
     ]) + summaryStrip(t, { y: 78, w: panelW + 20, summary: headline.speedMemorySize });
   let y = 132;
   const max = Math.max(
@@ -469,7 +469,7 @@ out.size = (t, mode) => {
       header(
         t,
         'Size once bundled (lower is better)',
-        'The signer and everything it imports, minified, then gzip. Smallest first after sigflint. Node and Bun built-ins are not counted.',
+        'The signer and everything it imports, minified, then gzip; smallest first after sigflint. Runtime built-ins not counted.',
       ) +
       summaryStrip(t, {
         y: 60,
@@ -903,8 +903,8 @@ const speedMore = (runtime) => (/** @type {Theme} */ t, /** @type {string} */ mo
     body:
       header(
         t,
-        'Other services and presigned URLs: signatures per second, one at a time (longer is better)',
-        `${runtimeName}. Only libraries that sign the request correctly are timed.`,
+        'Signatures per second, one at a time (longer is better)',
+        `Other services and presigned URLs on ${runtimeName}. Only libraries that sign the request correctly are timed.`,
       ) +
       summaryStrip(t, { y: 60, w: 760, summary: stripText }) +
       grid +

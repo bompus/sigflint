@@ -47,6 +47,26 @@ test('every generated SVG chart and banner has role="img" and unique title/desc 
   }
 });
 
+test('every chart title and subtitle fits the chart width in the wider fallback fonts', () => {
+  for (const f of readdirSync(docsDir).filter((name) => name.endsWith('.svg'))) {
+    const svg = readFileSync(join(docsDir, f), 'utf8');
+    const width = Number(svg.match(/<svg [^>]*?width="(\d+)"/)?.[1]);
+    const lines = [
+      ...svg.matchAll(
+        /<text x="20" y="(\d+)" font-size="(\d+)"[^>]*font-weight="(\d+)"[^>]*>([^<]+)</g,
+      ),
+    ].filter((m) => Number(m[1]) <= 65);
+    assert.ok(lines.length > 0, `${f}: no title found`);
+    for (const m of lines) {
+      const [size, weight, line] = /** @type {[string, string, string]} */ (m.slice(2));
+      // average character width of DejaVu Sans, the widest font of the stack, as a share of the font size
+      const share = Number(weight) >= 600 ? 0.58 : 0.5;
+      const need = Math.ceil(line.length * Number(size) * share);
+      assert.ok(need <= width - 20, `${f}: "${line}" needs ${need} px and has ${width - 20} px`);
+    }
+  }
+});
+
 test('speed, memory, and size SVG charts include accurate 1-line summary strips', () => {
   const expectedCharts = [
     'speed',
