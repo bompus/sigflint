@@ -33,26 +33,26 @@
   <rect width="1280" height="320" fill="url(#sigflint-banner-light-grid)"/>
   <rect width="1280" height="320" fill="url(#sigflint-banner-light-glow-a)"/>
   <rect width="1280" height="320" fill="url(#sigflint-banner-light-glow-b)"/>
-  <g transform="translate(90, 74)">
-    <g aria-hidden="true" transform="translate(0, 26)">
+  <g transform="translate(88, 68)">
+    <g aria-hidden="true" transform="translate(0, 32)">
       <rect x="0" y="0" width="110" height="14" rx="7" fill="url(#sigflint-banner-light-mark)"/>
       <rect x="0" y="29" width="74" height="14" rx="7" fill="url(#sigflint-banner-light-mark)"/>
       <rect x="0" y="58" width="96" height="14" rx="7" fill="url(#sigflint-banner-light-mark)"/>
       <rect x="0" y="87" width="56" height="14" rx="7" fill="url(#sigflint-banner-light-mark)"/>
       <path d="M98 70 L102 91 L123 95 L102 99 L98 120 L94 99 L73 95 L94 91 Z" fill="url(#sigflint-banner-light-mark)"/>
     </g>
-    <g transform="translate(174, 0)">
-      <text x="0" y="64" font-size="70" font-weight="800" letter-spacing="-2" fill="url(#sigflint-banner-light-brand)">sigflint</text>
-      <text x="2" y="106" font-size="25" font-weight="400" fill="#334155">Fast SigV4 and SigV4a signing for every AWS service</text>
-      <g transform="translate(0, 128)">
-      <rect x="0" y="0" width="234" height="34" rx="17" fill="rgba(255, 255, 255, 0.72)" stroke="#334155" stroke-opacity="0.55" stroke-width="1.4"/>
-      <text x="117" y="22" font-size="15.5" font-weight="500" fill="#0f172a" text-anchor="middle">Headers and presigned URLs</text>
-      <rect x="246" y="0" width="82" height="34" rx="17" fill="rgba(255, 255, 255, 0.72)" stroke="#334155" stroke-opacity="0.55" stroke-width="1.4"/>
-      <text x="287" y="22" font-size="15.5" font-weight="500" fill="#0f172a" text-anchor="middle">SigV4a</text>
-      <rect x="340" y="0" width="292" height="34" rx="17" fill="rgba(255, 255, 255, 0.72)" stroke="#334155" stroke-opacity="0.55" stroke-width="1.4"/>
-      <text x="486" y="22" font-size="15.5" font-weight="500" fill="#0f172a" text-anchor="middle">Chunked uploads and event streams</text>
-      <rect x="644" y="0" width="158" height="34" rx="17" fill="rgba(255, 255, 255, 0.72)" stroke="#334155" stroke-opacity="0.55" stroke-width="1.4"/>
-      <text x="723" y="22" font-size="15.5" font-weight="500" fill="#0f172a" text-anchor="middle">No dependencies</text>
+    <g transform="translate(172, 0)">
+      <text x="0" y="72" font-size="74" font-weight="800" letter-spacing="-2" fill="url(#sigflint-banner-light-brand)">sigflint</text>
+      <text x="2" y="114" font-size="25" font-weight="400" fill="#334155">Fast SigV4 and SigV4a signing for every AWS service</text>
+      <g transform="translate(0, 140)">
+      <rect x="0" y="0" width="242" height="34" rx="17" fill="rgba(255, 255, 255, 0.72)" stroke="#334155" stroke-opacity="0.55" stroke-width="1.4"/>
+      <text x="121" y="22" font-size="15.5" font-weight="600" fill="#0f172a" text-anchor="middle">Headers and presigned URLs</text>
+      <rect x="254" y="0" width="84" height="34" rx="17" fill="rgba(255, 255, 255, 0.72)" stroke="#334155" stroke-opacity="0.55" stroke-width="1.4"/>
+      <text x="296" y="22" font-size="15.5" font-weight="600" fill="#0f172a" text-anchor="middle">SigV4a</text>
+      <rect x="350" y="0" width="304" height="34" rx="17" fill="rgba(255, 255, 255, 0.72)" stroke="#334155" stroke-opacity="0.55" stroke-width="1.4"/>
+      <text x="502" y="22" font-size="15.5" font-weight="600" fill="#0f172a" text-anchor="middle">Chunked uploads and event streams</text>
+      <rect x="666" y="0" width="164" height="34" rx="17" fill="rgba(255, 255, 255, 0.72)" stroke="#334155" stroke-opacity="0.55" stroke-width="1.4"/>
+      <text x="748" y="22" font-size="15.5" font-weight="600" fill="#0f172a" text-anchor="middle">No dependencies</text>
       </g>
     </g>
   </g>

@@ -1,7 +1,7 @@
 <h1 align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
-    <img src="docs/assets/banner-light.svg" alt="sigflint: Fast SigV4 and SigV4a signing for every AWS service" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg?v=1">
+    <img src="docs/assets/banner-light.svg?v=1" alt="sigflint: Fast SigV4 and SigV4a signing for every AWS service" width="100%">
   </picture>
 </h1>
 
@@ -42,8 +42,8 @@ It signs requests with the `Authorization` header or as a presigned URL, for S3 
 - **Everywhere.** One import on Node, Bun, Deno and Cloudflare Workers, with or without `nodejs_compat`. See [runtimes](#runtimes).
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/speed-dark.svg">
-  <img alt="Bar chart: time in microseconds to sign one S3 request on Node.js and Bun, for sigflint and nine other libraries" src="docs/speed-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/speed-dark.svg?v=1">
+  <img alt="Bar chart: time in microseconds to sign one S3 request on Node.js and Bun, for sigflint and nine other libraries" src="docs/speed-light.svg?v=1">
 </picture>
 
 Microseconds per signature; lower is better. On Node 26.15.1, signing a plain S3 GET takes 1.05 µs with sigflint and 3.28 µs with `lean-s3`, the fastest of the other libraries.

@@ -9,21 +9,28 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const FONT = `system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif`;
 
+const NAME = 'sigflint';
+const TAGLINE = 'Fast SigV4 and SigV4a signing for every AWS service';
+const FACTS = 'Zero dependencies · Node, Bun, Deno, Workers, browsers · MIT';
+const URL_TEXT = 'github.com/bompus/sigflint';
+
 const THEMES = {
   dark: {
-    bgStart: '#070b14',
-    bgMid: '#0b1322',
-    bgEnd: '#091522',
+    bgStart: '#070b18',
+    bgMid: '#0a1024',
+    bgEnd: '#081220',
     glowTeal: '#14b8a6',
     glowTealOpacity: '0.16',
     glowIndigo: '#6366f1',
     glowIndigoOpacity: '0.18',
     grid: '#94a3b8',
     gridOpacity: '0.06',
-    brandStart: '#6ee7d8',
+    brandStart: '#5eead4',
     brandMid: '#67b7f7',
     brandEnd: '#8ba4fb',
     subtitle: '#cbd5e1',
+    facts: '#94a3b8',
+    factsStrong: '#e2e8f0',
     pillBg: 'rgba(15, 23, 42, 0.55)',
     pillStroke: '#94a3b8',
     pillStrokeOpacity: '0.65',
@@ -43,6 +50,8 @@ const THEMES = {
     brandMid: '#1d6fa5',
     brandEnd: '#3b4cc0',
     subtitle: '#334155',
+    facts: '#475569',
+    factsStrong: '#0f172a',
     pillBg: 'rgba(255, 255, 255, 0.72)',
     pillStroke: '#334155',
     pillStrokeOpacity: '0.55',
@@ -53,20 +62,36 @@ const THEMES = {
 /** @typedef {typeof THEMES.dark} BannerTheme */
 
 const PILLS = [
-  { label: 'Headers and presigned URLs', width: 234 },
-  { label: 'SigV4a', width: 82 },
-  { label: 'Chunked uploads and event streams', width: 292 },
-  { label: 'No dependencies', width: 158 },
+  { label: 'Headers and presigned URLs', width: 242 },
+  { label: 'SigV4a', width: 84 },
+  { label: 'Chunked uploads and event streams', width: 304 },
+  { label: 'No dependencies', width: 164 },
 ];
 
 /** @param {string} s */
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /**
- * Render the sigflint banner artwork (four staggered bars + four-point spark, wordmark, tagline, feature pills).
- * @param {{ id: string, theme: BannerTheme, width: number, height: number, offsetX: number, offsetY: number, title: string, desc: string }} opts
+ * Render the sigflint staggered-bars and four-point-spark mark.
+ * @param {string} markId
+ * @param {number} scale
  */
-export function renderBannerSvg({ id, theme, width, height, offsetX, offsetY, title, desc }) {
+function renderMark(markId, scale) {
+  const shapes = [
+    `      <rect x="0" y="0" width="110" height="14" rx="7" fill="url(#${markId})"/>`,
+    `      <rect x="0" y="29" width="74" height="14" rx="7" fill="url(#${markId})"/>`,
+    `      <rect x="0" y="58" width="96" height="14" rx="7" fill="url(#${markId})"/>`,
+    `      <rect x="0" y="87" width="56" height="14" rx="7" fill="url(#${markId})"/>`,
+    `      <path d="M98 70 L102 91 L123 95 L102 99 L98 120 L94 99 L73 95 L94 91 Z" fill="url(#${markId})"/>`,
+  ].join('\n');
+  return scale === 1 ? shapes : `    <g transform="scale(${scale})">\n${shapes}\n    </g>`;
+}
+
+/**
+ * Render the sigflint banner or stacked social-preview artwork.
+ * @param {{ id: string, theme: BannerTheme, width: number, height: number, layout: 'banner' | 'social', title: string, desc: string }} opts
+ */
+export function renderBannerSvg({ id, theme, width, height, layout, title, desc }) {
   const titleId = `${id}-title`;
   const descId = `${id}-desc`;
   const bgId = `${id}-bg`;
@@ -76,15 +101,48 @@ export function renderBannerSvg({ id, theme, width, height, offsetX, offsetY, ti
   const brandId = `${id}-brand`;
   const markId = `${id}-mark`;
 
+  const pillHeight = layout === 'social' ? 42 : 34;
+  const pillFont = layout === 'social' ? 18 : 15.5;
+  const pillScale = layout === 'social' ? 1.18 : 1;
+  const pillTextY = layout === 'social' ? 27 : 22;
+
   let pillX = 0;
   const pillEls = PILLS.map((p) => {
+    const w = Math.round(p.width * pillScale);
     const x = pillX;
-    pillX += p.width + 12;
+    pillX += w + 12;
     return [
-      `      <rect x="${x}" y="0" width="${p.width}" height="34" rx="17" fill="${theme.pillBg}" stroke="${theme.pillStroke}" stroke-opacity="${theme.pillStrokeOpacity}" stroke-width="1.4"/>`,
-      `      <text x="${x + p.width / 2}" y="22" font-size="15.5" font-weight="500" fill="${theme.pillText}" text-anchor="middle">${esc(p.label)}</text>`,
+      `      <rect x="${x}" y="0" width="${w}" height="${pillHeight}" rx="${pillHeight / 2}" fill="${theme.pillBg}" stroke="${theme.pillStroke}" stroke-opacity="${theme.pillStrokeOpacity}" stroke-width="1.4"/>`,
+      `      <text x="${x + w / 2}" y="${pillTextY}" font-size="${pillFont}" font-weight="600" fill="${theme.pillText}" text-anchor="middle">${esc(p.label)}</text>`,
     ].join('\n');
   }).join('\n');
+
+  const body =
+    layout === 'banner'
+      ? `  <g transform="translate(88, 68)">
+    <g aria-hidden="true" transform="translate(0, 32)">
+${renderMark(markId, 1)}
+    </g>
+    <g transform="translate(172, 0)">
+      <text x="0" y="72" font-size="74" font-weight="800" letter-spacing="-2" fill="url(#${brandId})">${NAME}</text>
+      <text x="2" y="114" font-size="25" font-weight="400" fill="${theme.subtitle}">${esc(TAGLINE)}</text>
+      <g transform="translate(0, 140)">
+${pillEls}
+      </g>
+    </g>
+  </g>`
+      : `  <g transform="translate(96, 100)">
+    <g aria-hidden="true" transform="translate(0, 0)">
+${renderMark(markId, 0.84)}
+    </g>
+    <text x="0" y="216" font-size="104" font-weight="800" letter-spacing="-2.5" fill="url(#${brandId})">${NAME}</text>
+    <text x="2" y="272" font-size="34" font-weight="400" fill="${theme.subtitle}">${esc(TAGLINE)}</text>
+    <g transform="translate(0, 314)">
+${pillEls}
+    </g>
+  </g>
+  <text x="96" y="586" font-size="21" font-weight="400" fill="${theme.facts}">${esc(FACTS)}</text>
+  <text x="1184" y="586" font-size="21" font-weight="700" fill="${theme.factsStrong}" text-anchor="end">${esc(URL_TEXT)}</text>`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="${titleId} ${descId}" font-family="${FONT}">
   <title id="${titleId}">${esc(title)}</title>
@@ -121,22 +179,7 @@ export function renderBannerSvg({ id, theme, width, height, offsetX, offsetY, ti
   <rect width="${width}" height="${height}" fill="url(#${gridId})"/>
   <rect width="${width}" height="${height}" fill="url(#${glowA})"/>
   <rect width="${width}" height="${height}" fill="url(#${glowB})"/>
-  <g transform="translate(${offsetX}, ${offsetY})">
-    <g aria-hidden="true" transform="translate(0, 26)">
-      <rect x="0" y="0" width="110" height="14" rx="7" fill="url(#${markId})"/>
-      <rect x="0" y="29" width="74" height="14" rx="7" fill="url(#${markId})"/>
-      <rect x="0" y="58" width="96" height="14" rx="7" fill="url(#${markId})"/>
-      <rect x="0" y="87" width="56" height="14" rx="7" fill="url(#${markId})"/>
-      <path d="M98 70 L102 91 L123 95 L102 99 L98 120 L94 99 L73 95 L94 91 Z" fill="url(#${markId})"/>
-    </g>
-    <g transform="translate(174, 0)">
-      <text x="0" y="64" font-size="70" font-weight="800" letter-spacing="-2" fill="url(#${brandId})">sigflint</text>
-      <text x="2" y="106" font-size="25" font-weight="400" fill="${theme.subtitle}">Fast SigV4 and SigV4a signing for every AWS service</text>
-      <g transform="translate(0, 128)">
-${pillEls}
-      </g>
-    </g>
-  </g>
+${body}
 </svg>
 `;
 }
@@ -149,10 +192,11 @@ ${pillEls}
  * @param {number} height
  */
 function renderSvgToPng(svgPath, pngPath, width, height) {
+  const finder = process.platform === 'win32' ? 'where' : 'which';
   /** @param {string} cmd */
   const has = (cmd) => {
     try {
-      execFileSync('which', [cmd], { stdio: 'ignore' });
+      execFileSync(finder, [cmd], { stdio: 'ignore' });
       return true;
     } catch {
       return false;
@@ -198,6 +242,7 @@ function renderSvgToPng(svgPath, pngPath, width, height) {
           '--headless=new',
           '--disable-gpu',
           '--hide-scrollbars',
+          `--user-data-dir=${join(tmp, 'profile')}`,
           '--force-device-scale-factor=1',
           `--window-size=${width},${height}`,
           `--screenshot=${pngPath}`,
@@ -221,9 +266,8 @@ function renderSvgToPng(svgPath, pngPath, width, height) {
  */
 export function generateBanners({ outDir, renderPng = false }) {
   mkdirSync(outDir, { recursive: true });
-  const title = 'sigflint: Fast SigV4 and SigV4a signing for every AWS service';
-  const desc =
-    'sigflint banner: Fast SigV4 and SigV4a signing for every AWS service — Headers and presigned URLs, SigV4a, Chunked uploads and event streams, No dependencies.';
+  const title = `${NAME}: ${TAGLINE}`;
+  const desc = `${NAME} banner: ${TAGLINE} — ${PILLS.map((p) => p.label).join(', ')}.`;
 
   const outputs = [
     {
@@ -233,8 +277,7 @@ export function generateBanners({ outDir, renderPng = false }) {
         theme: THEMES.dark,
         width: 1280,
         height: 320,
-        offsetX: 90,
-        offsetY: 74,
+        layout: 'banner',
         title,
         desc,
       }),
@@ -246,8 +289,7 @@ export function generateBanners({ outDir, renderPng = false }) {
         theme: THEMES.light,
         width: 1280,
         height: 320,
-        offsetX: 90,
-        offsetY: 74,
+        layout: 'banner',
         title,
         desc,
       }),
@@ -259,10 +301,9 @@ export function generateBanners({ outDir, renderPng = false }) {
         theme: THEMES.dark,
         width: 1280,
         height: 640,
-        offsetX: 152,
-        offsetY: 234,
+        layout: 'social',
         title,
-        desc,
+        desc: `${desc} ${FACTS}.`,
       }),
     },
   ];
