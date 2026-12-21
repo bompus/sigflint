@@ -25,6 +25,10 @@ there, close the pull request with a comment naming the landing commit.
 A change users will notice gets a `CHANGELOG.md` entry under `Unreleased` in
 the same commit. Changelog entries describe completed changes.
 
+Before a release benchmark run, check root, `bench/` and `conformance/streams/`
+dependencies (`bun outdated`, `bun audit` and open Dependabot PRs) so the
+comparison cohort and lockfiles are current before measuring.
+
 Before every version bump, re-run the speed, memory, import and size
 measurements on the code being released (`bench/`, with the protocol's host
 lock and no other work running), regenerate the charts and tables, correct
