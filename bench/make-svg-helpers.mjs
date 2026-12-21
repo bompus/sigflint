@@ -128,8 +128,6 @@ export function readOptionalSpeedSize(resultsDir) {
   let gzipKb = null;
   /** @type {string | null} */
   let bunGzipKb = null;
-  /** @type {number | null} */
-  let deps = null;
   const sizesPath = join(resultsDir, 'sizes.json');
   if (existsSync(sizesPath)) {
     const sizes = JSON.parse(readFileSync(sizesPath, 'utf8'));
@@ -139,12 +137,9 @@ export function readOptionalSpeedSize(resultsDir) {
     if (typeof sizes['sigflint-bun']?.gzipBytes === 'number') {
       bunGzipKb = (sizes['sigflint-bun'].gzipBytes / 1000).toFixed(1);
     }
-    if (typeof sizes['sigflint-node']?.directDependencies === 'number') {
-      deps = sizes['sigflint-node'].directDependencies;
-    }
   }
 
-  return { nodeRate, bunRate, gzipKb, bunGzipKb, deps };
+  return { nodeRate, bunRate, gzipKb, bunGzipKb };
 }
 
 /**
@@ -172,8 +167,8 @@ function formatPairSegment(label, nodeVal, bunVal, unit) {
  * @param {{ nodeRate: string | null, bunRate: string | null }} rates
  */
 export function speedSegment({ nodeRate, bunRate }) {
-  const parts = [nodeRate && `${nodeRate} Node`, bunRate && `${bunRate} Bun`].filter(Boolean);
-  return parts.length ? `Signatures/s, one at a time: ${parts.join(' / ')}` : null;
+  const parts = [nodeRate && `${nodeRate}/s Node`, bunRate && `${bunRate}/s Bun`].filter(Boolean);
+  return parts.length ? `Speed, one at a time: ${parts.join(', ')}` : null;
 }
 
 /**
@@ -204,10 +199,7 @@ export function readHeadlineSummary(resultsDir) {
 
   const speedSeg = speedSegment(base);
   const memSeg = formatPairSegment('Memory', nodeAllocKiB, bunAllocKiB, 'KiB/call');
-  const sizeSeg =
-    base.gzipKb !== null
-      ? `Size: ${base.gzipKb} kB gzip${base.deps !== null ? ` (${base.deps} deps)` : ''}`
-      : null;
+  const sizeSeg = base.gzipKb !== null ? `Size: ${base.gzipKb} kB gzip` : null;
   return {
     ...base,
     nodeAllocKiB,

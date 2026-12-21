@@ -937,7 +937,7 @@ out['size-tiers'] = (t, mode) => {
     summaryStrip(t, {
       y: 60,
       w: 740,
-      summary: `Headers: ${hdrGzip} kB gzip · All six signers: ${allGzip} kB gzip (${allMin} kB min) · Speed: ${headline.nodeRate} signatures per second on Node, one at a time`,
+      summary: `Headers: ${hdrGzip} kB gzip · All six signers: ${allGzip} kB gzip (${allMin} kB min) · Speed, one at a time: ${headline.nodeRate}/s Node`,
     });
   for (let kb = 0; kb <= maxKb; kb++) {
     o +=

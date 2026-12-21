@@ -61,7 +61,14 @@ test('speed, memory, and size SVG charts include accurate 1-line summary strips'
     for (const mode of ['dark', 'light']) {
       const file = join(docsDir, `${chart}-${mode}.svg`);
       const svg = readFileSync(file, 'utf8');
-      assert.match(svg, />Summary<\/text>/, `${file}: missing Summary strip badge`);
+      const strip = svg.match(
+        /<rect x="(\d+)" y="\d+" width="(\d+)" height="26".*?>Summary<\/text><text x="(\d+)"[^>]*>([^<]+)</,
+      );
+      assert.ok(strip, `${file}: missing Summary strip`);
+      // 6 px per character covers the wider fallback fonts (Noto Sans, DejaVu Sans) at 11.5 px
+      const need = /** @type {string} */ (strip[4]).length * 6;
+      const room = Number(strip[1]) + Number(strip[2]) - Number(strip[3]);
+      assert.ok(need <= room, `${file}: summary needs ${need} px and has ${room} px`);
     }
   }
 
@@ -106,11 +113,7 @@ test(
       const gcSvg = readFileSync(join(outDir, 'memory-gc-dark.svg'), 'utf8');
       assert.match(allocSvg, /not measured Bun/);
       assert.match(gcSvg, /not measured Bun/);
-      assert.doesNotMatch(
-        allocSvg,
-        /Signatures\/s/,
-        'alternate dir without speed-summary omits Speed',
-      );
+      assert.doesNotMatch(allocSvg, /Speed/, 'alternate dir without speed-summary omits Speed');
       assert.doesNotMatch(allocSvg, /Size:/, 'alternate dir without sizes.json omits Size');
       const updatedDoc = readFileSync(docCopy, 'utf8');
       assert.match(updatedDoc, /\| \*\*sigflint\*\* \| Not measured \|/);
@@ -131,8 +134,8 @@ test(
         { stdio: 'pipe' },
       );
       const archiveAlloc = readFileSync(join(archiveOut, 'memory-alloc-dark.svg'), 'utf8');
-      assert.match(archiveAlloc, /one at a time: 1,000,000 Node \/ 1,530,000 Bun/);
-      assert.doesNotMatch(archiveAlloc, /948,000 Node/);
+      assert.match(archiveAlloc, /one at a time: 1,000,000\/s Node, 1,530,000\/s Bun/);
+      assert.doesNotMatch(archiveAlloc, /948,000\/s Node/);
       assert.doesNotMatch(archiveAlloc, /Size:/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
