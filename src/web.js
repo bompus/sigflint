@@ -300,6 +300,17 @@ function inOrder() {
 }
 
 /**
+ * Starts hashing at once, so the hashes of several chunks or messages run side by side while their signatures wait their turn. The caller awaits the
+ * result later; until then a failure must not count as unhandled.
+ * @param {Uint8Array} data
+ */
+function hashNow(data) {
+  const hash = hexHash(data);
+  hash.catch(() => {});
+  return hash;
+}
+
+/**
  * Signs an aws-chunked upload chunk by chunk; the same shape as the other entries, with promises.
  * @param {import('./base.js').SigV4Headers} authHeaders - the headers getAuthHeaders returned for the request
  * @param {import('./base.js').Credentials} credentials
@@ -317,14 +328,16 @@ export function chunkSigner(authHeaders, credentials) {
   // chunks are signed one after the other: a call waits for the one before it
   const inTurn = inOrder();
   /** @param {Uint8Array} data */
-  const sign = (data) =>
-    inTurn(
+  const sign = (data) => {
+    const hash = hashNow(data);
+    return inTurn(
       async () =>
         (previous = await signWith(
           await keyPromise,
-          chunkStringToSign(seed.datetime, seed.scope, previous, await hexHash(data)),
+          chunkStringToSign(seed.datetime, seed.scope, previous, await hash),
         )),
     );
+  };
   return {
     async chunk(data) {
       if (data.length === 0) {
@@ -374,12 +387,14 @@ export function eventSigner(authHeaders, credentials) {
   return {
     async sign(message, now = Date.now()) {
       const own = copyOf(message); // the caller may reuse its buffer once this returns, as on the synchronous entries
+      const hash = hashNow(own);
       return inTurn(async () => {
         const { datetime, scope, date } = eventScope(now, seed.region, seed.service);
         const header = dateHeader(now);
+        const headerHash = hashNow(header);
         previous = await signWith(
           await getSigningKey(credentials.secretAccessKey, date, seed.region, seed.service),
-          eventStringToSign(datetime, scope, previous, await hexHash(header), await hexHash(own)),
+          eventStringToSign(datetime, scope, previous, await headerHash, await hash),
         );
         return frameEvent(header, previous, own);
       });

@@ -187,3 +187,18 @@ for (const [name, { chunkSigner, eventSigner }] of entries) {
     assert.deepEqual(failures.slice(0, 5), []);
   });
 }
+
+test('an event frame has the same checksums without zlib', async () => {
+  const frame = [new Uint8Array(15).fill(3), 'ab'.repeat(32), new Uint8Array(300).fill(200)];
+  const descriptor = Object.getOwnPropertyDescriptor(process, 'getBuiltinModule') ?? {};
+  // the checksum function is looked up once per module, so each lookup gets its own copy of the module
+  const native = await import(`../src/events.js?${'native'}`);
+  const loop = await import(`../src/events.js?${'loop'}`);
+  const expected = native.frameEvent(...frame);
+  try {
+    Object.defineProperty(process, 'getBuiltinModule', { value: undefined, configurable: true });
+    assert.deepEqual(loop.frameEvent(...frame), expected);
+  } finally {
+    Object.defineProperty(process, 'getBuiltinModule', descriptor);
+  }
+});

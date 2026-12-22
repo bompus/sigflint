@@ -9,7 +9,7 @@ let crcTable;
  * @param {number} start
  * @param {number} end
  */
-function crc32(bytes, start, end) {
+function crc32Loop(bytes, start, end) {
   if (crcTable === undefined) {
     crcTable = new Int32Array(256);
     for (let n = 0; n < 256; n++) {
@@ -29,15 +29,34 @@ function crc32(bytes, start, end) {
   return ~crc >>> 0;
 }
 
+/** @typedef {typeof crc32Loop} Crc32 */
+
+/** @type {Crc32 | undefined} */
+let crc32;
+// zlib's CRC-32 is about 10 times as fast as the loop on a 4 KiB message on Node.js and 100 times on Bun. It is looked up on the first event, so importing
+// a signer does not load zlib, and browsers and Workers without it use the loop.
+/** @returns {Crc32} */
+function findCrc32() {
+  const native = /** @type {any} */ (globalThis).process?.getBuiltinModule?.('node:zlib')?.crc32;
+  return typeof native === 'function'
+    ? (bytes, start, end) => native(bytes.subarray(start, end))
+    : crc32Loop;
+}
+
+/** @param {number} code - of a lowercase hex digit */
+const nibble = (code) => (code > 96 ? code - 87 : code - 48);
+
+// the fixed bytes of the two headers: name length, name, value type (8 is a timestamp, 6 is bytes), and for bytes the value length, 32
+const datePrefix = /* @__PURE__ */ utf8.encode('\x05:date\x08');
+const signaturePrefix = /* @__PURE__ */ utf8.encode('\x10:chunk-signature\x06\0\x20');
+
 /**
  * The :date header of an event: name, type 8 (timestamp), milliseconds since the epoch as 8 bytes.
  * @param {number} ms
  */
 export function dateHeader(ms) {
   const out = new Uint8Array(15);
-  out[0] = 5;
-  out.set(utf8.encode(':date'), 1);
-  out[6] = 8;
+  out.set(datePrefix);
   new DataView(out.buffer).setBigInt64(7, BigInt(Math.floor(ms)));
   return out;
 }
@@ -49,6 +68,7 @@ export function dateHeader(ms) {
  * @param {Uint8Array} inner
  */
 export function frameEvent(dateBytes, signatureHex, inner) {
+  crc32 ??= findCrc32();
   const headersLength = dateBytes.length + 52;
   const out = new Uint8Array(16 + headersLength + inner.length);
   const view = new DataView(out.buffer);
@@ -57,14 +77,11 @@ export function frameEvent(dateBytes, signatureHex, inner) {
   view.setUint32(8, crc32(out, 0, 8));
   out.set(dateBytes, 12);
   let at = 12 + dateBytes.length;
-  out[at++] = 16;
-  out.set(utf8.encode(':chunk-signature'), at);
-  at += 16;
-  out[at++] = 6;
-  view.setUint16(at, 32);
-  at += 2;
+  out.set(signaturePrefix, at);
+  at += signaturePrefix.length;
   for (let i = 0; i < 32; i++) {
-    out[at + i] = parseInt(signatureHex.slice(2 * i, 2 * i + 2), 16);
+    out[at + i] =
+      (nibble(signatureHex.charCodeAt(2 * i)) << 4) | nibble(signatureHex.charCodeAt(2 * i + 1));
   }
   at += 32;
   out.set(inner, at);

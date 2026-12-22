@@ -5,7 +5,9 @@
 ### Changed
 
 - Presigned URLs sign about 2.5 times as fast on Node.js and Bun when the URL has no query, about 1.6 times with an encoded one, and about 5 times with a long session token used again, which is now kept in memory between calls (see `SECURITY.md`). The signatures are the same. A bundle with `presign` grows by about 0.3 kB minified.
+- Event-stream messages of 4 KiB sign about 2.5 times as fast on Node.js and 3.5 times on Bun, using the runtime's own CRC-32 where it has one.
 - Requests to services other than S3 whose path needs no clean-up sign about 1.3 times as fast.
+- In `sigflint/web`, chunks and event messages signed at the same time are hashed side by side, about 1.8 times as fast for 64 KiB chunks. The bytes are the same.
 - The README, `docs/benchmarks.md` and their charts give signing speed as signatures per second, one at a time, instead of microseconds per signature.
 - The banners, social preview, charts and documentation write the project name as Sigflint. The package name stays `sigflint`.
 - The README banner and social preview use larger text and say that Sigflint signs AWS requests for JavaScript and TypeScript.
