@@ -4,6 +4,7 @@ import {
   canonicalPath,
   canonicalQuery,
   insert,
+  headerLines,
   headerValue,
   signHeaderName,
   amzDatetime,
@@ -18,9 +19,51 @@ export const encodeQueryPart = (text) =>
     (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase(),
   );
 
+/** encodeQueryPart, remembering the last text: a credential changes once a day and a session token every few hours. */
+function rememberingEncoder() {
+  let last = '';
+  let encoded = '';
+  return (/** @type {string} */ text) => {
+    if (text !== last) {
+      encoded = encodeQueryPart(text);
+      last = text;
+    }
+    return encoded;
+  };
+}
+const encodeCredential = /* @__PURE__ */ rememberingEncoder();
+const encodeToken = /* @__PURE__ */ rememberingEncoder();
+
+/**
+ * The canonical query of the URL's own parameters and the authentication ones, which are canonical and in order already.
+ * @param {string} search - url.search
+ * @param {string} auth
+ */
+function mergeQuery(search, auth) {
+  const own = canonicalQuery(search);
+  if (own === '') {
+    return auth;
+  }
+  if (own.startsWith('X-Amz-') || own.includes('&X-Amz-')) {
+    return canonicalQuery(`?${own}&${auth}`); // may sort between the authentication parameters
+  }
+  // no name starts with X-Amz-, so every authentication parameter goes in one place: before the first name that sorts after it
+  let start = 0;
+  while (start < own.length && own.slice(start, own.indexOf('=', start)) < 'X-Amz-') {
+    const end = own.indexOf('&', start);
+    start = end === -1 ? own.length : end + 1;
+  }
+  return start === 0
+    ? `${auth}&${own}`
+    : start === own.length
+      ? `${own}&${auth}`
+      : `${own.slice(0, start)}${auth}&${own.slice(start)}`;
+}
+
 /**
  * Everything up to the hashing for a presigned URL. `request.expires` is the lifetime in seconds (default 3600). Only the host and request.signHeaders are
- * signed; S3 URLs are always UNSIGNED-PAYLOAD, other services sign the body hash. `extra` is appended to the authentication parameters.
+ * signed; S3 URLs are always UNSIGNED-PAYLOAD, other services sign the body hash. `extra` is an authentication parameter that sorts between X-Amz-Expires and
+ * X-Amz-Security-Token.
  * @param {import('./base.js').SignRequest} request
  * @param {import('./base.js').Credentials} credentials
  * @param {string} payloadHash
@@ -30,12 +73,13 @@ export const encodeQueryPart = (text) =>
 export function preparePresign(request, credentials, payloadHash, scheme = symmetric, extra = '') {
   const { url, signHeaders } = request;
   const method = request.method.toUpperCase();
-  if (url.protocol !== 'https:' && url.protocol !== 'http:') {
+  const { protocol, host, pathname, search } = url;
+  if (protocol !== 'https:' && protocol !== 'http:') {
     throw new TypeError('presign needs an http or https URL');
   }
   if (
-    url.search.length > 1 &&
-    (url.search.includes('X-Amz-Signature=') || url.search.includes('X-Amz-Algorithm='))
+    search.length > 1 &&
+    (search.includes('X-Amz-Signature=') || search.includes('X-Amz-Algorithm='))
   ) {
     throw new TypeError('the URL is already presigned');
   }
@@ -48,31 +92,29 @@ export function preparePresign(request, credentials, payloadHash, scheme = symme
   const datetime = amzDatetime(request.now ?? Date.now());
   const date = datetime.slice(0, 8);
   const credentialScope = scheme.scope(date, region, service);
-  const names = ['host'];
-  const values = [url.host];
+  let canonicalHeaders = `host:${host}\n`;
+  let signedHeaders = 'host';
+  let encodedHeaders = 'host';
   if (signHeaders !== undefined) {
+    const list = ['host', host];
     for (const name of Object.keys(signHeaders)) {
       insert(
-        names,
-        values,
+        list,
         signHeaderName(name, /** @type {string} */ (signHeaders[name])),
         headerValue(signHeaders[name]),
       );
     }
+    ({ canonicalHeaders, signedHeaders } = headerLines(list));
+    encodedHeaders = encodeQueryPart(signedHeaders);
   }
-  let canonicalHeaders = '';
-  for (let i = 0; i < names.length; i++) {
-    canonicalHeaders += `${names[i]}:${values[i]}\n`;
-  }
-  const signedHeaders = names.join(';');
-  let auth = `X-Amz-Algorithm=${scheme.algorithm}&X-Amz-Credential=${encodeQueryPart(`${credentials.accessKeyId}/${credentialScope}`)}&X-Amz-Date=${datetime}&X-Amz-Expires=${expires}&X-Amz-SignedHeaders=${encodeQueryPart(signedHeaders)}`;
-  if (credentials.sessionToken) {
-    auth += `&X-Amz-Security-Token=${encodeQueryPart(credentials.sessionToken)}`;
-  }
-  auth += extra;
-  const query = url.search.length > 1 ? url.search + '&' + auth : '?' + auth;
+  const start = `X-Amz-Algorithm=${scheme.algorithm}&X-Amz-Credential=${encodeCredential(`${credentials.accessKeyId}/${credentialScope}`)}&X-Amz-Date=${datetime}&X-Amz-Expires=${expires}`;
+  const signed = `&X-Amz-SignedHeaders=${encodedHeaders}`;
+  const token = credentials.sessionToken
+    ? `&X-Amz-Security-Token=${encodeToken(credentials.sessionToken)}`
+    : '';
+  const query = `${search.length > 1 ? search + '&' : '?'}${start}${signed}${token}${extra}`;
   const hash = service === 's3' || request.unsignedPayload ? 'UNSIGNED-PAYLOAD' : payloadHash;
-  const canonicalRequest = `${method}\n${canonicalPath(service, url.pathname)}\n${canonicalQuery(query)}\n${canonicalHeaders}\n${signedHeaders}\n${hash}`;
+  const canonicalRequest = `${method}\n${canonicalPath(service, pathname)}\n${mergeQuery(search, start + extra + token + signed)}\n${canonicalHeaders}\n${signedHeaders}\n${hash}`;
   return {
     canonicalRequest,
     datetime,
@@ -82,7 +124,7 @@ export function preparePresign(request, credentials, payloadHash, scheme = symme
     credentialScope,
     signedHeaders,
     algorithm: scheme.algorithm,
-    base: url.origin + url.pathname,
+    base: `${protocol}//${host}${pathname}`,
     query,
   };
 }

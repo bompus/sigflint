@@ -1,4 +1,5 @@
 // Node.js, Deno and Cloudflare Workers with the nodejs_compat flag: node:crypto.
+import { Buffer } from 'node:buffer';
 import crypto from 'node:crypto';
 import { createSigner, createKeys } from './base.js';
 import { createPresigner } from './presign.js';
@@ -7,17 +8,13 @@ import { ecdsa } from './ecdsa-node.js';
 import { createChunkSigner } from './chunks.js';
 import { createEventSigner } from './events.js';
 
-const utf8 = /* @__PURE__ */ new TextEncoder();
 const maxData = 1024;
-const inner = /* @__PURE__ */ new Uint8Array(64 + maxData); // the ipad block, then the data
-const outer = /* @__PURE__ */ new Uint8Array(64 + 32); // the opad block, then the inner digest
-const data = /* @__PURE__ */ inner.subarray(64);
+const inner = /* @__PURE__ */ Buffer.alloc(64 + maxData); // the ipad block, then the data
+const outer = /* @__PURE__ */ Buffer.alloc(64 + 32); // the opad block, then the inner digest
 /** @type {Uint8Array[]} */
 const innerViews = [];
 /** @type {Uint8Array | undefined} */
 let blockKey;
-/** @param {number} c */
-const nibble = (c) => (c > 96 ? c - 87 : c - 48);
 
 // HMAC-SHA-256 as two one-shot hashes over preallocated buffers: it avoids creating a Hmac object per signature.
 // Only a key of at most 64 bytes is handled; the signing key is always 32 bytes.
@@ -35,11 +32,12 @@ function hmacHexOneShot(key, text) {
       outer[i] = /** @type {number} */ (outer[i]) ^ /** @type {number} */ (key[i]);
     }
   }
-  const end = 64 + utf8.encodeInto(text, data).written;
-  const hex = crypto.hash('sha256', (innerViews[end] ??= inner.subarray(0, end)), 'hex');
-  for (let i = 0; i < 32; i++) {
-    outer[64 + i] = (nibble(hex.charCodeAt(2 * i)) << 4) | nibble(hex.charCodeAt(2 * i + 1));
-  }
+  const end = 64 + inner.write(text, 64);
+  outer.write(
+    crypto.hash('sha256', (innerViews[end] ??= inner.subarray(0, end)), 'latin1'),
+    64,
+    'latin1',
+  );
   return crypto.hash('sha256', outer, 'hex');
 }
 

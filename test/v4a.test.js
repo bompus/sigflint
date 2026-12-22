@@ -158,3 +158,21 @@ for (const [name, { getAuthHeadersV4a, presignV4a }] of entries) {
     );
   });
 }
+
+for (const [name, { getAuthHeadersV4a }] of entries) {
+  test(`${name}: regionSet replaces a signHeaders entry, and later changes to the request do not count`, async () => {
+    const request = {
+      method: 'GET',
+      url: new URL('https://bucket.s3.amazonaws.com/key'),
+      regionSet: '*',
+      signHeaders: { 'x-amz-region-set': 'line\nbreak', 'x-custom': '1' },
+      now,
+    };
+    const pending = getAuthHeadersV4a(request, credentials);
+    request.regionSet = 'us-east-1';
+    request.signHeaders['x-custom'] = '2';
+    const headers = await pending;
+    assert.equal(headers['x-amz-region-set'], '*');
+    assert.equal(headers['x-custom'], '1');
+  });
+}

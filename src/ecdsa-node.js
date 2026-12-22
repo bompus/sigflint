@@ -24,20 +24,38 @@ function privateKey(d) {
 
 /** @type {Map<string, crypto.KeyObject>} */
 const keys = /* @__PURE__ */ new Map();
+// the key used last is checked first, which skips building the lookup string on repeated calls
+let lastAccessKeyId = '';
+let lastSecret = '';
+/** @type {crypto.KeyObject | undefined} */
+let lastKey;
+/**
+ * @param {crypto.KeyObject} key
+ * @param {string} text
+ */
+const signDer = (key, text) => crypto.sign('sha256', text, key).toString('hex'); // DER is the default for an EC key
+
 /**
  * @param {import('./base.js').Credentials} credentials
  * @param {string} text
  * @param {import('./base.js').Primitives['hmac']} hmac
  */
 export function ecdsa(credentials, text, hmac) {
-  const id = `${credentials.accessKeyId}/${credentials.secretAccessKey}`;
+  const { accessKeyId, secretAccessKey } = credentials;
+  if (lastKey !== undefined && accessKeyId === lastAccessKeyId && secretAccessKey === lastSecret) {
+    return signDer(lastKey, text);
+  }
+  const id = `${accessKeyId}/${secretAccessKey}`;
   let key = keys.get(id);
   if (key === undefined) {
-    key = privateKey(deriveP256(hmac, credentials.accessKeyId, credentials.secretAccessKey));
+    key = privateKey(deriveP256(hmac, accessKeyId, secretAccessKey));
     if (keys.size >= 1000) {
       keys.delete(/** @type {string} */ (keys.keys().next().value));
     }
     keys.set(id, key);
   }
-  return crypto.sign('sha256', text, { key, dsaEncoding: 'der' }).toString('hex');
+  lastAccessKeyId = accessKeyId;
+  lastSecret = secretAccessKey;
+  lastKey = key;
+  return signDer(key, text);
 }

@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { entries } from './entry.js';
 import { credentials, now, toMs } from './helpers.js';
+import { preparePresign } from '../src/presign.js';
+import { canonicalQuery } from '../src/base.js';
 
 const corpus = JSON.parse(readFileSync(new URL('./corpus-presign.json', import.meta.url), 'utf8'));
 
@@ -68,4 +70,28 @@ test('the lifetime defaults to an hour, and the URL keeps its path and original 
   assert.equal(link.searchParams.get('versionId'), '3');
   assert.equal(link.searchParams.get('X-Amz-Expires'), '3600');
   assert.equal(link.searchParams.get('X-Amz-Date'), '20130524T000000Z');
+});
+
+test('the canonical query built from the parts is the one that sorting the whole URL gives', () => {
+  const names = ['a', 'W', 'X', 'X-Amz', 'X-Amz-', 'X-Amz-Acl', 'X-Amz-Foo', 'X-Amz-Zed', 'Y'];
+  names.push('x-amz-acl', '%58-Amz-Foo', 'é', '~', '0', 'a b', '');
+  const queries = ['', '?', '?&', '?b&a=1&a=0', '?a==', '?a=%zz&b=+'];
+  for (const first of names) {
+    queries.push(`?${first}`, `?${first}=1`);
+    for (const second of names) {
+      queries.push(`?${first}=2&${second}=1`);
+    }
+  }
+  for (const search of queries) {
+    for (const sessionToken of [undefined, 'tok/en==']) {
+      const prepared = preparePresign(
+        { method: 'GET', url: new URL(`https://b.example/k${search}`), region: 'us-east-1', now },
+        { ...credentials, ...(sessionToken ? { sessionToken } : {}) },
+        '',
+        undefined,
+        '&X-Amz-Region-Set=%2A',
+      );
+      assert.equal(prepared.canonicalRequest.split('\n')[2], canonicalQuery(prepared.query));
+    }
+  }
 });

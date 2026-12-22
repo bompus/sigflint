@@ -25,6 +25,7 @@ export const symmetric = {
 };
 
 const reSafePath = /^[A-Za-z0-9\-._~/]*$/;
+const rePlainSegments = /^(?:\/[A-Za-z0-9\-_~][A-Za-z0-9\-._~]*)*\/?$/; // no empty segment and none that starts with a dot
 const reSafeQuery = /^[A-Za-z0-9\-._~=&]*$/;
 const reSpaces = /[ \t]+/g;
 const reDirty = /\t| {2}/;
@@ -99,6 +100,9 @@ function canonicalEncode(string, table) {
 
 /** @param {string} pathname */
 function canonicalPathGeneral(pathname) {
+  if (rePlainSegments.test(pathname)) {
+    return pathname === '' ? '/' : pathname; // nothing to resolve or encode
+  }
   const parts = pathname.split('/');
   const kept = [];
   for (let i = 0; i < parts.length; i++) {
@@ -163,37 +167,28 @@ export function canonicalQuery(search) {
   const query = search.slice(1);
   const simple = reSafeQuery.test(query);
   if (simple) {
-    // Plain characters, one '=' per parameter, in order: the canonical query is the query (a name without a value gets a '='). Anything else, including two
-    // parameters with the same name and value, is left to the general code below.
-    let out = '';
+    // Plain characters, one '=' per parameter, names in order and all different: the canonical query is the query. Anything else is left to the general
+    // code below.
     let previousName = '';
-    let previousValue = '';
     let start = 0;
-    for (;;) {
-      let end = query.indexOf('&', start);
-      if (end === -1) {
-        end = query.length;
-      }
-      let eq = query.indexOf('=', start);
-      if (eq === -1 || eq > end) {
-        eq = end;
-      }
+    let eq = query.indexOf('=');
+    while (eq > start) {
       const name = query.slice(start, eq);
-      const value = query.slice(eq + 1, end);
-      if (
-        end === start ||
-        eq === start ||
-        value.includes('=') ||
-        (start > 0 && (name < previousName || (name === previousName && value <= previousValue)))
-      ) {
+      const end = query.indexOf('&', start);
+      if (name <= previousName || (end !== -1 && end < eq)) {
         break;
       }
-      out += (start === 0 ? '' : '&') + name + '=' + value;
-      if (end === query.length) {
-        return out;
+      eq = query.indexOf('=', eq + 1);
+      if (end === -1) {
+        if (eq === -1) {
+          return query;
+        }
+        break;
+      }
+      if (eq !== -1 && eq < end) {
+        break;
       }
       previousName = name;
-      previousValue = value;
       start = end + 1;
     }
   }
@@ -232,27 +227,40 @@ export function canonicalQuery(search) {
 }
 
 /**
- * Inserts into the name-ordered lists, replacing an entry with the same name.
- * @param {string[]} names
- * @param {string[]} values
+ * Inserts into a name-ordered list of name, value, name, value..., replacing the value of an entry with the same name.
+ * @param {string[]} list
  * @param {string} name
  * @param {string} value
  */
-export function insert(names, values, name, value) {
-  let i = names.length;
-  while (i > 0 && /** @type {string} */ (names[i - 1]) > name) {
-    i--;
+export function insert(list, name, value) {
+  let i = list.length;
+  while (i > 0 && /** @type {string} */ (list[i - 2]) > name) {
+    i -= 2;
   }
-  if (i > 0 && names[i - 1] === name) {
-    values[i - 1] = value;
+  if (i > 0 && list[i - 2] === name) {
+    list[i - 1] = value;
     return;
   }
-  for (let j = names.length; j > i; j--) {
-    names[j] = /** @type {string} */ (names[j - 1]);
-    values[j] = /** @type {string} */ (values[j - 1]);
+  for (let j = list.length; j > i; j -= 2) {
+    list[j] = /** @type {string} */ (list[j - 2]);
+    list[j + 1] = /** @type {string} */ (list[j - 1]);
   }
-  names[i] = name;
-  values[i] = value;
+  list[i] = name;
+  list[i + 1] = value;
+}
+
+/**
+ * The canonical headers, one `name:value` line each, and the list of their names, from such a list. It is not empty.
+ * @param {string[]} list
+ */
+export function headerLines(list) {
+  let signedHeaders = /** @type {string} */ (list[0]);
+  let canonicalHeaders = signedHeaders + ':' + list[1] + '\n';
+  for (let i = 2; i < list.length; i += 2) {
+    canonicalHeaders += list[i] + ':' + list[i + 1] + '\n';
+    signedHeaders += ';' + list[i];
+  }
+  return { canonicalHeaders, signedHeaders };
 }
 
 /**
@@ -389,56 +397,28 @@ export function prepare(request, credentials, payloadHash, scheme = symmetric) {
       : `host:${url.host}\nx-amz-date:${datetime}\n`;
     signedHeaders = withHash ? 'host;x-amz-content-sha256;x-amz-date' : 'host;x-amz-date';
   } else {
-    // the extra headers (and the session token) in name order, then merged with the ones that are always signed;
-    // a header named like one of those, or like an earlier extra, replaces it
-    /** @type {string[]} */
-    const names = [];
-    /** @type {string[]} */
-    const values = [];
+    // the headers that are always signed, in name order; the session token and the extra headers are inserted among them,
+    // and one named like an earlier one replaces it
+    const list = withHash
+      ? ['host', url.host, 'x-amz-content-sha256', payloadHash, 'x-amz-date', datetime]
+      : ['host', url.host, 'x-amz-date', datetime];
     if (sessionToken) {
       headers['x-amz-security-token'] = sessionToken;
-      insert(names, values, 'x-amz-security-token', sessionToken.trim());
+      insert(list, 'x-amz-security-token', sessionToken.trim());
     }
     for (const name of extraNames) {
       const value = /** @type {string} */ (
         /** @type {Record<string, string>} */ (signHeaders)[name]
       );
       const lowerName = signHeaderName(name, value);
+      const signedValue = headerValue(value);
       headers[lowerName] = value;
-      insert(names, values, lowerName, headerValue(value));
-    }
-    const baseNames = withHash
-      ? ['host', 'x-amz-content-sha256', 'x-amz-date']
-      : ['host', 'x-amz-date'];
-    const baseValues = withHash ? [url.host, payloadHash, datetime] : [url.host, datetime];
-    const nBase = baseNames.length;
-    canonicalHeaders = '';
-    signedHeaders = '';
-    let i = 0;
-    let j = 0;
-    while (i < names.length || j < nBase) {
-      let name;
-      let value;
-      if (
-        j === nBase ||
-        (i < names.length &&
-          /** @type {string} */ (names[i]) <= /** @type {string} */ (baseNames[j]))
-      ) {
-        name = /** @type {string} */ (names[i]);
-        value = /** @type {string} */ (values[i++]);
-        if (j < nBase && name === baseNames[j]) {
-          j++;
-        }
-      } else {
-        name = /** @type {string} */ (baseNames[j]);
-        value = /** @type {string} */ (baseValues[j++]);
-      }
-      if (name === 'x-amz-content-sha256') {
-        payloadHash = value;
+      insert(list, lowerName, signedValue);
+      if (lowerName === 'x-amz-content-sha256') {
+        payloadHash = signedValue;
       } // a caller-supplied one replaces the computed one
-      canonicalHeaders += `${name}:${value}\n`;
-      signedHeaders += signedHeaders === '' ? name : ';' + name;
     }
+    ({ canonicalHeaders, signedHeaders } = headerLines(list));
   }
 
   const canonicalRequest = `${method}\n${canonicalPath(service, url.pathname)}\n${canonicalQuery(url.search)}\n${canonicalHeaders}\n${signedHeaders}\n${payloadHash}`;
