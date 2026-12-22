@@ -20,6 +20,7 @@
         "s3mini": "^1.0.3",
         "sigflint": "link:..",
         "tiny-oss": "https://codeload.github.com/Alex1990/tiny-oss/tar.gz/a0e9b54ee5d59c2f0a03d374680fd138d0a7c3fe",
+        "tinybench": "^6.2.5",
       },
       "devDependencies": {
         "@types/node": "^26.6.12",
@@ -403,6 +404,8 @@
     "through2": ["through2@4.0.2", "", { "dependencies": { "readable-stream": "3" } }, "sha512-iOqSav00cVxEEICeD7TjLB1sueEL+81Wpzp2bY17uZjZN0pWZPuo4suZ/61VujxmqSGFfgOcNuTZ85QJwNZQpw=="],
 
     "tiny-oss": ["tiny-oss@https://codeload.github.com/Alex1990/tiny-oss/tar.gz/a0e9b54ee5d59c2f0a03d374680fd138d0a7c3fe", { "dependencies": { "js-base64": "^3.9.3" } }, "sha512-rfwA1uN9AYanaF+eHWmu3svx37NTgvT00UJtLdps/BWYWyI6Bwi4Q6ct4oCdEmU4CVJcvGaiQiwKMsosRAwTJQ=="],
+
+    "tinybench": ["tinybench@6.2.6", "", {}, "sha512-0VTuwLCnhglnPcrN1N4QAE2OIjYP25YJy6/o5YEYG6I9vrJ+z60WX4tLgozOyxo4M5P0XwLO/SnwPfH+mlR/Yg=="],
 
     "tr46": ["tr46@0.0.3", "", {}, "sha512-N3WMsuqV66lT30CrXNbEjx4GEwlow3v6rr4mCcv6prnfwhS01rkgyFdjPNBYd9br7LpXV1+Emh01fHnq2Gdgrw=="],
 

@@ -1,8 +1,12 @@
-// Times JavaScript operations side by side.
+// Times JavaScript operations side by side. Tinybench times every block; this file only decides whose turn it is.
+import { Bench } from 'tinybench';
+import { quantile } from './quantile.mjs';
 
 /** Length of one timed block, and how many blocks each operation gets. */
 const BLOCK_MS = 4;
 const BLOCKS = 60;
+/** Tinybench runs a block once each time it is asked to; the warm-up below is shared out in turns like the blocks. */
+const ONE_BLOCK = { time: 0, iterations: 1, warmup: false, throws: true };
 
 /**
  * Times many operations side by side: every operation runs one short block in turn, again and again, so whatever else the machine is doing slows all of them
@@ -14,34 +18,55 @@ const BLOCKS = 60;
  */
 export async function timeTogether(operations) {
   let sink = 0;
-  /** @param {T} operation @param {number} calls */
-  const block = async ({ call, isSync }, calls) => {
-    const start = performance.now();
-    if (isSync) {
-      for (let i = 0; i < calls; i++) {
-        sink += /** @type {string} */ (call()).length;
-      }
-    } else {
-      for (let i = 0; i < calls; i++) {
-        sink += (await call()).length;
-      }
+  const state = operations.map((operation) => {
+    const { call, isSync } = operation;
+    const s = {
+      operation,
+      calls: 1,
+      ns: /** @type {number[]} */ ([]),
+      bench: new Bench(ONE_BLOCK),
+    };
+    s.bench.add(
+      'block',
+      isSync
+        ? () => {
+            for (let i = 0; i < s.calls; i++) {
+              sink += /** @type {string} */ (call()).length;
+            }
+          }
+        : async () => {
+            for (let i = 0; i < s.calls; i++) {
+              sink += (await call()).length;
+            }
+          },
+      { async: !isSync }, // stated, so Tinybench does not call the block once more to find out
+    );
+    return s;
+  });
+  /** Runs one block and returns its time in milliseconds. @param {(typeof state)[number]} s */
+  const block = async ({ bench }) => {
+    bench.reset(); // a completed task does not run again without it
+    await bench.run();
+    const result = /** @type {import('tinybench').Task} */ (bench.tasks[0]).result;
+    if (result.state !== 'completed' || result.latency.samplesCount !== 1) {
+      throw new Error(`Tinybench block ended in state ${result.state}`);
     }
-    return performance.now() - start;
+    return result.latency.mean;
   };
-  const state = operations.map((operation) => ({
-    operation,
-    calls: 1,
-    ns: /** @type {number[]} */ ([]),
-  }));
   // warm-up: grow each block to BLOCK_MS, then settle its size over a few more passes while the compilers finish
   for (const s of state) {
-    while ((await block(s.operation, s.calls)) < BLOCK_MS) {
+    while ((await block(s)) < BLOCK_MS) {
+      if (s.calls > 1e7) {
+        throw new Error(
+          'a block of ten million calls still takes no time: the block is not running',
+        );
+      }
       s.calls *= 2;
     }
   }
   for (let pass = 0; pass < 25; pass++) {
     for (const s of state) {
-      const ms = await block(s.operation, s.calls);
+      const ms = await block(s);
       s.calls = Math.max(1, Math.round((s.calls * BLOCK_MS) / Math.max(ms, BLOCK_MS / 8)));
     }
   }
@@ -49,12 +74,9 @@ export async function timeTogether(operations) {
     const turn = pass % state.length;
     const order = [...state.slice(turn), ...state.slice(0, turn)];
     for (const s of pass % 2 ? order.reverse() : order) {
-      s.ns.push(((await block(s.operation, s.calls)) * 1e6) / s.calls);
+      s.ns.push(((await block(s)) * 1e6) / s.calls);
     }
   }
-  /** @param {number[]} values @param {number} share */
-  const quantile = (values, share) =>
-    /** @type {number} */ (values.toSorted((a, b) => a - b)[Math.floor(share * values.length)]);
   return state.map(({ operation, calls, ns }) => {
     return {
       operation,

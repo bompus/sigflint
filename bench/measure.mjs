@@ -65,7 +65,7 @@ async function run(command, env = {}) {
   if (code !== 0) {
     throw new Error(`exit ${code}: ${command.join(' ')}\n${err.slice(-2000)}`);
   }
-  return { out, err, usage: /** @type {any} */ (child.resourceUsage()) };
+  return { out, err };
 }
 
 if (parts.includes('speed')) {
@@ -183,28 +183,44 @@ if (parts.includes('memory')) {
 if (parts.includes('import')) {
   /** @type {[string, string][]} */
   const arms = [['none', 'none'], ...ARMS];
+  const report = `${results}/hyperfine.json`;
   for (let round = 1; round <= ROUNDS; round++) {
     for (let rep = 0; rep <= STARTS; rep++) {
-      for (const [arm, id] of rotate(arms, rep * 5 + round)) {
-        for (const rt of rotate(RUNTIMES, rep)) {
-          const start = performance.now();
-          const { usage } = await run([rt, `${here}import-once.mjs`, id, `${artifacts}/${rt}.js`]);
-          const wallMs = performance.now() - start;
-          if (rep > 0) {
-            // the first start of each only fills the file cache
-            const row = { round, rep, kind: 'import', armTag: arm, rt, status: 'ok', wallMs };
-            save('memory-raw.jsonl', [
-              {
-                ...row,
-                cpuMs: Number(usage.cpuTime.total) / 1000,
-                peakRssBytes: usage.maxRSS,
-              },
-            ]);
-          }
-        }
+      // one Hyperfine call times one start of every library on both runtimes, so the starts take turns
+      const turn = rotate(arms, rep * 5 + round).flatMap(([arm, id]) =>
+        rotate(RUNTIMES, rep).map((rt) => ({
+          arm,
+          rt,
+          command: `${rt} ${here}import-once.mjs ${id} ${artifacts}/${rt}.js`,
+        })),
+      );
+      await run([
+        'hyperfine',
+        ...['-N', '--style', 'none', '--runs', '1', '--export-json', report],
+        ...turn.map(({ command }) => command),
+      ]);
+      const timed = JSON.parse(await Bun.file(report).text());
+      if (timed.schema_version !== 2 || timed.results.length !== turn.length) {
+        throw new Error('unexpected Hyperfine report');
+      }
+      if (rep > 0) {
+        // the first start of each only fills the file cache
+        save(
+          'memory-raw.jsonl',
+          turn.map(({ arm, rt }, i) => {
+            const [start] = timed.results[i].measurements;
+            return {
+              ...{ round, rep, kind: 'import', armTag: arm, rt, status: 'ok' },
+              wallMs: start.time_wall_clock.value * 1000,
+              cpuMs: start.time_cpu.value * 1000,
+              peakRssBytes: start.memory_peak_resident.value,
+            };
+          }),
+        );
       }
     }
     log(`import ${round}/${ROUNDS}`);
   }
+  await Bun.file(report).delete();
 }
 log('done');

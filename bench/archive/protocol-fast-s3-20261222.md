@@ -17,9 +17,9 @@ Declared 2026-12-22, before the run that counts. It replaces the method of [the 
 
 `bun bench/measure.mjs <artifact dir> <results dir>`.
 
-- **Speed:** all libraries run in one process per runtime, in turn, in blocks of about 4 ms, 60 blocks for each library and workload after a warm-up; the order turns and flips on every pass. A process's figure is the time per call of the fastest tenth of a library's blocks, and a round's figure is a library's best of 3 processes spread over the run; 2 rounds. Each library must first return botocore's signature.
+- **Speed:** all libraries run in one process per runtime, in turn, in blocks of about 4 ms, each timed by Tinybench 6.2.5, 60 blocks for each library and workload after a warm-up; the order turns and flips on every pass. A process's figure is the time per call of the fastest tenth of a library's blocks, and a round's figure is a library's best of 3 processes spread over the run; 2 rounds. Each library must first return botocore's signature.
 - **Memory:** `memory.mjs` as before, one process per library, runtime and round, 3 rounds. Allocation processes run 4 at a time, because allocated bytes do not depend on load; the ones that also give CPU and collection times run alone.
-- **Import:** cold starts of every library in turn, 10 per round after one discarded, 3 rounds, less the same process without a library.
+- **Import:** cold starts of every library in turn, each timed by Hyperfine 2.0.0, 10 per round after one discarded, 3 rounds, less the same process without a library.
 - **Load:** the run takes the host's benchmark lock but does not wait for a quiet machine. The earlier method ran one library at a time, minutes apart, and spent most of its time waiting for a quiet machine.
 
 ## Checks made before the run
@@ -33,8 +33,8 @@ Until this run the adapters of `fast-s3`, `lean-s3`, `s3-lite-client` and `tiny-
 
 ## Runs that do not count
 
-Three runs with the earlier method on 2026-12-22 were stopped: the first after 4 units because `src/` was about to change, the second after part A because fast-s3's times exposed the adapter fault, and the third after 6 units, to change the method. Units of the third were used only for the check above.
+A complete run of this method at 15:22 MST on 2026-12-22 used timing loops written here instead of Tinybench and Hyperfine. It was replaced by one that uses them, before anything was released. Across all speed rows the median difference between the two is under 1%; one row, `aws4fetch` on the DynamoDB request on Node, differs by 35%. A run in between was stopped by its time limit, because Tinybench does not run a finished task again until it is reset. Before that, three runs with the earlier method were stopped: the first after 4 units because `src/` was about to change, the second after part A because fast-s3's times exposed the adapter fault, and the third after 6 units, to change the method. Units of the third were used only for the check above.
 
 ## Result for the WebCrypto libraries
 
-Against the 1.0.7 run, which waited for a quiet machine, `wdl`, `s3-lite-client` and `s3mini` came out within 14% either way, and `aws4fetch` 6 to 29% slower. No library's place in the comparison depends on that.
+Against the 1.0.7 run, which waited for a quiet machine, `wdl`, `s3-lite-client` and `s3mini` came out within 14% either way, and `aws4fetch` 6 to 22% slower. No library's place in the comparison depends on that.

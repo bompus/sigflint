@@ -127,3 +127,12 @@ for (const baseline of ['missing', 'error']) {
     assert.doesNotMatch(table, /NaN|undefined/);
   });
 }
+
+test('the fastest tenth is the nearest rank', { skip }, async () => {
+  const { quantile } = await import(new URL('bench/quantile.mjs', root).href);
+  /** @param {number} n */
+  const upTo = (n) => Array.from({ length: n }, (_, i) => n - i);
+  assert.equal(quantile(upTo(10), 0.1), 1);
+  assert.equal(quantile(upTo(60), 0.1), 6);
+  assert.equal(quantile(upTo(60), 0.5), 30);
+});

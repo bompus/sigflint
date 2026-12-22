@@ -1,6 +1,7 @@
 // Summarizes bench/results/memory-raw.jsonl under the criteria in memory-protocol.md.
 // Usage: node analyze-memory.mjs <raw.jsonl> <summary.json>   (prints a markdown report)
 import { readFileSync, writeFileSync } from 'node:fs';
+import { quantile } from './quantile.mjs';
 
 const [rawPath, outPath] = process.argv.slice(2);
 const rows = readFileSync(/** @type {string} */ (rawPath), 'utf8')
@@ -149,8 +150,9 @@ if (oldFormat.length) {
 }
 /** @param {{ wallMs: number }[]} starts */
 const fastest = (starts) =>
-  /** @type {number} */ (
-    starts.map((x) => x.wallMs).toSorted((a, b) => a - b)[Math.floor(starts.length / 10)]
+  quantile(
+    starts.map((x) => x.wallMs),
+    0.1,
   );
 for (const r of importRows) {
   (imp[`${r.rt}|${r.armTag}|${r.round}`] ??= []).push(r);
