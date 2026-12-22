@@ -1,8 +1,8 @@
 # Benchmarks, tests and limits
 
-How sigflint compares with the other libraries, and how it is checked. The summary is in the [README](../README.md). Tables put sigflint first as the reference, then alternatives alphabetically by displayed name; the speed, size and memory charts put sigflint first, then the others best to worst. Correctness rows stay grouped by input method.
+How Sigflint compares with the other libraries, and how it is checked. The summary is in the [README](../README.md). Tables put Sigflint first as the reference, then alternatives alphabetically by displayed name; the speed, size and memory charts put Sigflint first, then the others best to worst. Correctness rows stay grouped by input method.
 
-The speed, memory, import and size figures below describe the unminified Node and Bun builds of sigflint 1.0.7 (`src/` tree `8936136d`), built with Bun 1.5.0. Speed, memory and import were measured again on 2026-12-21 on Node.js 26.15.1 and Bun 1.5.0, with the same Tinybench and Hyperfine runners as the 2026-12-18 run on the 1.0.6 builds (`bench/archive/protocol-node-26.15.1-bun-1.5.0.md`), the 2026-12-01 run on Node.js 26.14.0 and Bun 1.4.5 (whose pooled records are in `bench/results/node-26.14.0-bun-1.4.5-pooled/`) and the 2026-11-01 run on Node.js 26.13.0 and Bun 1.4.4 (`bench/results/release-1.0.4*`). The size figures were measured on 2026-12-21 with Bun 1.5.0's bundler on the same `src/` tree. Those runners replaced the hand-written timers used for releases before 1.0.4, so these figures are not comparable with those of the earlier releases. Builds, checks and publishing use Bun 1.5.0.
+The speed, memory, import and size figures below describe the unminified Node and Bun builds of Sigflint 1.0.7 (`src/` tree `8936136d`), built with Bun 1.5.0. Speed, memory and import were measured again on 2026-12-21 on Node.js 26.15.1 and Bun 1.5.0, with the same Tinybench and Hyperfine runners as the 2026-12-18 run on the 1.0.6 builds (`bench/archive/protocol-node-26.15.1-bun-1.5.0.md`), the 2026-12-01 run on Node.js 26.14.0 and Bun 1.4.5 (whose pooled records are in `bench/results/node-26.14.0-bun-1.4.5-pooled/`) and the 2026-11-01 run on Node.js 26.13.0 and Bun 1.4.4 (`bench/results/release-1.0.4*`). The size figures were measured on 2026-12-21 with Bun 1.5.0's bundler on the same `src/` tree. Those runners replaced the hand-written timers used for releases before 1.0.4, so these figures are not comparable with those of the earlier releases. Builds, checks and publishing use Bun 1.5.0.
 
 The speed matrices use two fresh processes per library and runtime; memory and import use five rounds. A/A controls and reporting bands accompany the results. Raw evidence and reproducible protocols are linked under Methodology and limits.
 
@@ -61,7 +61,7 @@ Matches against botocore with the same key and clock. Compare libraries within a
 | tiny-oss | Decoded key | 1.2.0 source | 993 / 1,519 | 1 | 513 / 1,252 (588 unsupported) | 316 / 578 |
 <!-- END correctness -->
 
-The reference is botocore's S3 signer (`S3SigV4Auth`), run with a fixed clock on the same requests after `conformance/oracle.py` has normalized each path and query, plus the four example signatures printed in the S3 documentation. “Ordinary requests” are valid S3 requests: keys and queries with spaces, unicode, reserved characters, repeated and unsorted parameters. “Edge cases” are requests a strict reading of the specification covers but most libraries do not: a stray `%` or invalid UTF-8 in the URL, a raw `+` in the path, a query pair with an empty name, and headers some libraries never sign (`date`, `range`). The 316 requests with a session token are edge cases too: each library is given the token as it takes one (a credentials option, or the `x-amz-security-token` header that the SDKs send), and sigflint passes all 316. The `aws-sig` and `@wdl-dev/aws-sigv4` adapters are given the request body whatever the method: `aws-sig` hashes the body it is given and ignores the hash header, and `@wdl-dev/aws-sigv4` adds and signs a Content-Type when its body is a string, so it gets bytes. An earlier version dropped the body of GET and HEAD requests for both, which understated them (ordinary matches 226 and 666, now 379 and 1,174). The decoded-key adapters exercise token cases their libraries can express; the older serialized-URL adapters do not wire token support. `npm test` checks the shipped code against the same corpus (`test/corpus.json`, 3,360 requests).
+The reference is botocore's S3 signer (`S3SigV4Auth`), run with a fixed clock on the same requests after `conformance/oracle.py` has normalized each path and query, plus the four example signatures printed in the S3 documentation. “Ordinary requests” are valid S3 requests: keys and queries with spaces, unicode, reserved characters, repeated and unsorted parameters. “Edge cases” are requests a strict reading of the specification covers but most libraries do not: a stray `%` or invalid UTF-8 in the URL, a raw `+` in the path, a query pair with an empty name, and headers some libraries never sign (`date`, `range`). The 316 requests with a session token are edge cases too: each library is given the token as it takes one (a credentials option, or the `x-amz-security-token` header that the SDKs send), and Sigflint passes all 316. The `aws-sig` and `@wdl-dev/aws-sigv4` adapters are given the request body whatever the method: `aws-sig` hashes the body it is given and ignores the hash header, and `@wdl-dev/aws-sigv4` adds and signs a Content-Type when its body is a string, so it gets bytes. An earlier version dropped the body of GET and HEAD requests for both, which understated them (ordinary matches 226 and 666, now 379 and 1,174). The decoded-key adapters exercise token cases their libraries can express; the older serialized-URL adapters do not wire token support. `npm test` checks the shipped code against the same corpus (`test/corpus.json`, 3,360 requests).
 
 Some of the other libraries expect the caller to canonicalize the path and query first. When the harness hands `@smithy/signature-v4` botocore's canonical path and query, it matches 1,519 of the 1,520 ordinary requests; `minio` matches 1,320 of them (`bench/results/screen-node.json`). The serialized-URL rows above show what each library produces when given the URL as an application has it.
 
@@ -73,13 +73,13 @@ The table and chart above include both input methods and the decoded-key edge sc
 URL parsing as well as signing. The decoded-key screen ran on Bun 1.5.0 on
 2026-12-21 with `bun bench/compat-clients.mjs` (run `bun bench/compat/build-clients.mjs` first, which compiles the pinned lean-s3 and tiny-oss source cores and s3mini's key escaper). It uses decoded keys and query
 pairs from normalized canonical requests, so it does not test arbitrary URL
-parsing or complete client operations. Both screens use sigflint 1.0.7. These
+parsing or complete client operations. Both screens use Sigflint 1.0.7. These
 are distinct input methods, not directly comparable rankings.
 
 s3mini cannot express the other 942 ordinary requests because its signing path
 uses unsigned payloads. tiny-oss's core also accepts a payload hash; its row
 uses that option for signed bodies and excludes one header it never signs. The common decoded-key column uses exactly the same 578 requests in each
-decoded-key row; it does not apply to serialized-URL rows. sigflint also matches every request in each client's supported subset.
+decoded-key row; it does not apply to serialized-URL rows. Sigflint also matches every request in each client's supported subset.
 No adapter errors occurred. The seeded corpus contains many unusual characters
 and repeated spaces, so these fractions are not production failure rates.
 A different signature can also mean a client deliberately signs a different
@@ -107,7 +107,7 @@ because their npm entry points do not expose the signing cores. The other two
 use their locked npm packages. All four dependencies are benchmark-only.
 [The raw results](../bench/results/client-correctness.json) include every
 differing case ID and the unsupported counts. Reproduce after installing the
-root and `bench/` dependencies. The comparison was run by sigflint's maintainer.
+root and `bench/` dependencies. The comparison was run by Sigflint's maintainer.
 Their signing speed, memory, import and size are measured in the Speed, Memory
 and Size sections below; the other-service and presigned-URL timings do not
 include them and mark them Not measured. Runtime results above are separate signing-path checks; they do not measure performance or exercise every client operation.
@@ -170,7 +170,7 @@ Read the `aws4` row with care: all 692 differences are headers that `aws4` itsel
   <img alt="Bar chart: plain S3 GET signatures per second, one at a time, on Node.js and Bun" src="speed-light.svg">
 </picture>
 
-Signatures per second, one at a time (higher is better), median of 2 processes. sigflint first, then the other libraries alphabetically. “wrong signature” means the library’s result differed from botocore’s for that request, so it was not timed; a blank means the library does not offer that API.
+Signatures per second, one at a time (higher is better), median of 2 processes. Sigflint first, then the other libraries alphabetically. “wrong signature” means the library’s result differed from botocore’s for that request, so it was not timed; a blank means the library does not offer that API.
 
 **Node 26.15.1**
 
@@ -204,7 +204,7 @@ Signatures per second, one at a time (higher is better), median of 2 processes. 
 | tiny-oss | 46,100 | 45,800 | wrong signature | 44,700 |
 | @wdl-dev/aws-sigv4 | 19,800 | 22,300 | 19,500 | 18,600 |
 
-Reporting band (the larger of 3% and twice the larger run-to-run range of the two sigflint control arms): node 26.15.1 bench-download: 17%; node 26.15.1 bench-part-put: 11%; node 26.15.1 bench-encode: 3%; node 26.15.1 bench-body-1k: 8%; bun 1.5.0 bench-download: 8%; bun 1.5.0 bench-part-put: 6%; bun 1.5.0 bench-encode: 10%; bun 1.5.0 bench-body-1k: 13%. Every gap between sigflint and another library is far outside its band.
+Reporting band (the larger of 3% and twice the larger run-to-run range of the two Sigflint control arms): node 26.15.1 bench-download: 17%; node 26.15.1 bench-part-put: 11%; node 26.15.1 bench-encode: 3%; node 26.15.1 bench-body-1k: 8%; bun 1.5.0 bench-download: 8%; bun 1.5.0 bench-part-put: 6%; bun 1.5.0 bench-encode: 10%; bun 1.5.0 bench-body-1k: 13%. Every gap between Sigflint and another library is far outside its band.
 
 <!-- END speed -->
 
@@ -230,7 +230,7 @@ The Deno table comes from a separate run and its own declaration, [protocol-deno
 
 Other-service and presigned-URL signing use the same fresh-process method and A/A control, two rounds on each runtime.
 
-**Node 26.15.1**, signatures per second, one at a time (in brackets, how many times as fast sigflint is):
+**Node 26.15.1**, signatures per second, one at a time (in brackets, how many times as fast Sigflint is):
 
 <!-- BEGIN pic-speed-more-node -->
 <picture>
@@ -249,7 +249,7 @@ Other-service and presigned-URL signing use the same fresh-process method and A/
 | presigned URL, S3 | **313,000** | 103,000 (3.0×) | 29,000 (10.8×) | wrong signature | Not measured | 88,800 (3.5×) | Not measured | Not measured | 92,300 (3.4×) | Not measured | wrong signature |
 <!-- END speed-more-node-table -->
 
-**Bun 1.5.0**, signatures per second, one at a time (in brackets, how many times as fast sigflint is):
+**Bun 1.5.0**, signatures per second, one at a time (in brackets, how many times as fast Sigflint is):
 
 <!-- BEGIN pic-speed-more-bun -->
 <picture>
@@ -271,7 +271,7 @@ Other-service and presigned-URL signing use the same fresh-process method and A/
 <!-- BEGIN speed-more-notes -->
 “Wrong signature” means the result differed from botocore's for that request, so it was not timed; for `aws4` that is the headers it adds and signs itself (see above), and `minio` signs S3 only. Reporting bands: Node 3.7% to 12.5%, Bun 3.0% to 18.4%. All measured library comparisons are outside their bands and have non-overlapping ranges.
 
-  Only sigflint offers SigV4a (`@smithy/signature-v4` also offers chunked uploads and event streams, which were not timed here). Calls per second, one at a time, Node / Bun: SigV4a headers 59,400 / 65,700, SigV4a presigned URL 54,100 / 58,600, one 64 KiB chunk 27,100 / 57,700, the last chunk with a trailer 457,000 / 1,190,000, a 4 KiB event 114,000 / 123,000. SigV4a is dominated by the ECDSA signature.
+  Only Sigflint offers SigV4a (`@smithy/signature-v4` also offers chunked uploads and event streams, which were not timed here). Calls per second, one at a time, Node / Bun: SigV4a headers 59,400 / 65,700, SigV4a presigned URL 54,100 / 58,600, one 64 KiB chunk 27,100 / 57,700, the last chunk with a trailer 457,000 / 1,190,000, a 4 KiB event 114,000 / 123,000. SigV4a is dominated by the ECDSA signature.
 <!-- END speed-more-notes -->
 
 ## Memory
@@ -319,12 +319,12 @@ Other-service and presigned-URL signing use the same fresh-process method and A/
 | tiny-oss | 46.2 KiB (33×) | 79 (26×) | 34.1 ms (31×) | 70.3 MiB (no clear change) | 2.02 ms (no clear change) |
 | @wdl-dev/aws-sigv4 | 27.5 KiB (20×) | 46 (15×) | 18.1 ms (16×) | 80.3 MiB (1.2×) | 3.35 ms (no clear change) |
 
-Median of 5 rounds, one fresh process per library, runtime and round (for import, each round is the median of 5 timed fresh processes). “(×)” is the library's value divided by sigflint's; “no clear change” means the gap is inside the reporting band, the ranges over the rounds overlap, or the gap is within twice the band (a comparison still unsettled at the cap is shown this way even where its median gap is outside the band, as with the retained-heap comparisons). In the 61 allocation comparisons with a clear increase, the libraries that sign the workload correctly allocate 1.3 to 34 times as much heap per call as sigflint; 1 measured comparison without a clear increase is left out of that range: lean-s3 on bun bench-encode (1.01×). Peak memory of the process is the peak across every workload that library signs correctly, which are not the same four for every library (one that signs a workload wrongly, or cannot, skips it), so it is not a plain-GET figure. s3mini cannot sign the plain GET, so it has no heap, collection or pause cell, and its import-plus-first-signature cell comes from signing a part upload instead. Reporting bands (the larger of the metric's floor and twice the larger spread of the two sigflint control arms): heap per call 6%; GC pause 56% to 162%; peak memory 3% to 4%; import + first signature 74% to 165%. A multiplier followed by “no clear change” is the ratio of medians only; every other multiplier is more than twice its band, with ranges that do not overlap.
+Median of 5 rounds, one fresh process per library, runtime and round (for import, each round is the median of 5 timed fresh processes). “(×)” is the library's value divided by Sigflint's; “no clear change” means the gap is inside the reporting band, the ranges over the rounds overlap, or the gap is within twice the band (a comparison still unsettled at the cap is shown this way even where its median gap is outside the band, as with the retained-heap comparisons). In the 61 allocation comparisons with a clear increase, the libraries that sign the workload correctly allocate 1.3 to 34 times as much heap per call as Sigflint; 1 measured comparison without a clear increase is left out of that range: lean-s3 on bun bench-encode (1.01×). Peak memory of the process is the peak across every workload that library signs correctly, which are not the same four for every library (one that signs a workload wrongly, or cannot, skips it), so it is not a plain-GET figure. s3mini cannot sign the plain GET, so it has no heap, collection or pause cell, and its import-plus-first-signature cell comes from signing a part upload instead. Reporting bands (the larger of the metric's floor and twice the larger spread of the two Sigflint control arms): heap per call 6%; GC pause 56% to 162%; peak memory 3% to 4%; import + first signature 74% to 165%. A multiplier followed by “no clear change” is the ratio of medians only; every other multiplier is more than twice its band, with ranges that do not overlap.
 <!-- END memory -->
 
 What is counted: managed JavaScript heap per `getAuthHeaders` call (excluding native hash state), GC pause over 10,000 calls, peak process RSS, and fresh-process import and first-signature time. Import plus the first signature takes a median 1.93 ms on Node and 1.76 ms on Bun, after taking off the time of the same process without the library. The table reports only comparisons that clear the preset band; an inconclusive result does not establish equality.
 
-At the five-round cap, 62 of 62 retained-heap comparisons, 8 of 20 peak-RSS comparisons and 13 of 20 import-plus-first-signature comparisons remain unsettled. For the plain GET on Node, `aws4fetch` retains about 191 KiB per 10,000 calls against sigflint's 32 KiB; this is not shown to be a leak. Signing-key retention is measured separately in the raw cache rows; no other library's cache is measured.
+At the five-round cap, 62 of 62 retained-heap comparisons, 8 of 20 peak-RSS comparisons and 13 of 20 import-plus-first-signature comparisons remain unsettled. For the plain GET on Node, `aws4fetch` retains about 191 KiB per 10,000 calls against Sigflint's 32 KiB; this is not shown to be a leak. Signing-key retention is measured separately in the raw cache rows; no other library's cache is measured.
 
 Bun's peak RSS includes the file-backed pages of the `bun` executable, and on this machine their count depends on the page-cache state of that file: two copies of the same Bun 1.5.0 build peak at 13.0 and 28.7 MiB on an empty script. Compare Bun's peak RSS only between libraries in the same run, not across runs or Bun builds. In a [same-session run of Bun 1.4.5 against 1.5.0](../bench/archive/protocol-bun-1.4.5-1.5.0-confirm.md), Node was ahead of Bun 1.5.0 for aws4 by 2.5 MiB, which stays suspected only for that reason, and the smithy gap was noise.
 
@@ -356,12 +356,12 @@ All figures use five rounds on the shipped built files with five timed fresh imp
 lean-s3: signing core from the pinned source, as compiled by compat/build-clients.mjs. s3-lite-client: signing function only, as compiled by compat/build-clients.mjs. s3mini: the whole client class: its signer is not exported. tiny-oss: signing core from the pinned source, as compiled by compat/build-clients.mjs.
 <!-- END size -->
 
-What a bundle contains depends on what it imports. Minified size of the sigflint `node` entry (`src/` tree `8936136d`) with only the named signers imported (`bench/tiers.mjs`, `bun build --minify` on Bun 1.5.0; the other libraries' rows above are the header signer only):
+What a bundle contains depends on what it imports. Minified size of the Sigflint `node` entry (`src/` tree `8936136d`) with only the named signers imported (`bench/tiers.mjs`, `bun build --minify` on Bun 1.5.0; the other libraries' rows above are the header signer only):
 
 <!-- BEGIN pic-size-tiers -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="size-tiers-dark.svg">
-  <img alt="Bar chart: gzipped and minified size of sigflint for each combination of signers" src="size-tiers-light.svg">
+  <img alt="Bar chart: gzipped and minified size of Sigflint for each combination of signers" src="size-tiers-light.svg">
 </picture>
 <!-- END pic-size-tiers -->
 
@@ -399,7 +399,7 @@ For S3, botocore signs each corpus request after this repository's own path and 
 
 Signatures are checked against botocore, the AWS CRT, the AWS SDK's signer and the AWS documentation examples. Nothing has been sent to AWS S3, so a service that canonicalizes requests differently from S3 may reject them. Two live servers were tried:
 
-- A local `s3s-fs` 0.17.0 test server on loopback, once, with header-signed requests (create a bucket, `PUT`, `GET`, list). It accepted them, except that it rejected sigflint's signature for a raw `+` in the path.
+- A local `s3s-fs` 0.17.0 test server on loopback, once, with header-signed requests (create a bucket, `PUT`, `GET`, list). It accepted them, except that it rejected Sigflint's signature for a raw `+` in the path.
 - Cloudflare R2, with four read-only `GET` requests, only to see whether its signature check accepts a raw `+` signed as a space. It does.
 
 The two servers disagree on that character, so write `%2B` when you mean a plus ([how the path is read](guide.md#how-it-reads-the-url)). SigV4a, presigned URLs, chunked uploads and event streams have not been sent to any service.
@@ -407,7 +407,7 @@ The two servers disagree on that character, so write `%2B` when you mean a plus 
 ## Methodology and limits
 
 - Correctness and runtime probes use the dependencies pinned in `bench/bun.lock` (until 2026-11-05 in `bench/package-lock.json`, which stays in git history; the [lock change note](../bench/results/lockfile-change-20261105.md) says what moved). The speed, memory and import figures of 2026-12-21 use `bench/bun.lock` and `bench/package.json` at the commit that adds the [measurement protocol note](../bench/archive/protocol-release-1.0.7.md) (Smithy `signature-v4` 5.7.5; the [2026-12-01 note](../bench/archive/protocol-node-26.14.0-bun-1.4.5.md) says why no freeze file was used); the correctness screens (`screen.mjs`, `compat-clients.mjs`) and size figures (`sizes.mjs`) were refreshed on 2026-12-21 after updating `@smithy/signature-v4` to 5.7.6, `@aws-crypto/sha256-js` to 6.0.1, `tinybench` to 6.2.5 and `wrangler` to 4.176.2; the 1.0.4 figures of 2026-11-01 used the lock recorded in `bench/results/release-1.0.4-freeze.json`. `bench/frozen/versions.txt` names the older cohort of the frozen regression baseline, which was not run. A dependency update does not remeasure the timed figures.
-- Speed: two rounds per library and runtime for both matrices, a count chosen before the run to keep the benchmark short; the protocol extends to five only for comparisons it cannot settle, and none of the speed comparisons needed it. Each arm, round and runtime pair is one admitted unit. Runtime and library order are reversed on even rounds. Sigflint runs twice as an A/A noise control. Each process validates its signature before timing at least 10 batches of 1,000 calls in about half a second. The band is the larger of 3% and twice the larger A/A spread. Every library-against-sigflint speed gap is far outside its band. Protocol: the [measurement protocol note](../bench/archive/protocol-release-1.0.7.md), which repeats the [2026-12-18 note](../bench/archive/protocol-node-26.15.1-bun-1.5.0.md) and the [2026-12-01 note](../bench/archive/protocol-node-26.14.0-bun-1.4.5.md), and follows the [release 1.0.4 protocol](../bench/archive/protocol-release-1.0.4.md).
+- Speed: two rounds per library and runtime for both matrices, a count chosen before the run to keep the benchmark short; the protocol extends to five only for comparisons it cannot settle, and none of the speed comparisons needed it. Each arm, round and runtime pair is one admitted unit. Runtime and library order are reversed on even rounds. Sigflint runs twice as an A/A noise control. Each process validates its signature before timing at least 10 batches of 1,000 calls in about half a second. The band is the larger of 3% and twice the larger A/A spread. Every library-against-Sigflint speed gap is far outside its band. Protocol: the [measurement protocol note](../bench/archive/protocol-release-1.0.7.md), which repeats the [2026-12-18 note](../bench/archive/protocol-node-26.15.1-bun-1.5.0.md) and the [2026-12-01 note](../bench/archive/protocol-node-26.14.0-bun-1.4.5.md), and follows the [release 1.0.4 protocol](../bench/archive/protocol-release-1.0.4.md).
 - Memory: 5 rounds (two measured first, three added for the comparisons that two rounds left unsettled, as the protocol declares), each process under a 2 GB cgroup cap; allocation is counted differently on Node (heap growth between collections) and Bun (the engine's collector log), checked against a known allocator to within 10%, so Node and Bun numbers are not compared with each other. The protocol was written before the run ([`bench/memory-protocol.md`](../bench/memory-protocol.md)).
 - The requests are synthetic and the signing date is fixed, so each library's signing-key cache behaves as it would within one day. Nothing here measures a network request, and a single signature takes a small fraction of a millisecond beside it.
 - Machine: native Linux, normal priority, all available CPUs, no CPU pinning. The shared host lock is held during each part. A fresh admission check passes before and after every unit (one arm and round, or a whole import round); a continuous process-tree/cgroup observer records competing CPU, memory and I/O pressure, swap, OOM and memory-limit events. Every accepted phase passed these resource checks. Each serial phase has a 2 GiB cgroup cap. Observer activity is recorded but is not claimed to be negligible. All current speed, memory and import measurements use Node 26.15.1 and Bun 1.5.0, and the size figures use Bun 1.5.0's bundler on the same `src/` tree (`8936136d`); the correctness screens were run again on the measured artifacts (unchanged counts), and the runtime grid was not repeated and names the runtimes it ran on (Node 26.13.0, Bun 1.4.4).

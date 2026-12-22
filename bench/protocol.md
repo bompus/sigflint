@@ -3,7 +3,7 @@
 Declared before the timed runs. The results are in `results/speed-raw.jsonl` and `results/speed-summary.json`.
 
 Question: how long does each signer take to produce the SigV4 Authorization for S3 requests, on Bun and on Node.js?
-Candidate: sigflint, from a frozen copy of `src/` in `bench/frozen/` (hashes in `frozen/SHA256SUMS`); the Bun process runs `frozen/bun.js` and the Node process runs `frozen/node.js`.
+Candidate: Sigflint, from a frozen copy of `src/` in `bench/frozen/` (hashes in `frozen/SHA256SUMS`); the Bun process runs `frozen/bun.js` and the Node process runs `frozen/node.js`.
 Others: aws4fetch, aws4, @smithy/signature-v4, aws-sig, @wdl-dev/aws-sigv4, minio signV4 (versions in `frozen/versions.txt`).
 Not timed, with reasons: `Bun.S3Client.presign` (query-string signing, a different request form), `@aws-lite/client` (wraps aws4).
 

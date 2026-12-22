@@ -347,7 +347,7 @@ export function checkDocNumbers({ rootDir, readmeText, benchmarksDocText }) {
   expectExact(
     'README.md speed multiplier and runtime versions',
     readme,
-    `sigflint is ${exp.multLo} to ${exp.multHi} times as fast as the other libraries on the requests they sign correctly on Node and Bun. Measured on Node ${exp.nodeVer} and Bun ${exp.bunVer} (`,
+    `Sigflint is ${exp.multLo} to ${exp.multHi} times as fast as the other libraries on the requests they sign correctly on Node and Bun. Measured on Node ${exp.nodeVer} and Bun ${exp.bunVer} (`,
   );
   expectExact(
     'README.md bundle size',
@@ -357,7 +357,7 @@ export function checkDocNumbers({ rootDir, readmeText, benchmarksDocText }) {
   expectExact(
     'README.md speed chart caption',
     readme,
-    `On Node ${exp.nodeVer}, sigflint signs ${exp.nodeGetRate} plain S3 GETs per second and \`${exp.nextFastestLib}\`, the fastest of the other libraries, ${exp.nextFastestRate}.`,
+    `On Node ${exp.nodeVer}, Sigflint signs ${exp.nodeGetRate} plain S3 GETs per second and \`${exp.nextFastestLib}\`, the fastest of the other libraries, ${exp.nextFastestRate}.`,
   );
 
   // --- docs/benchmarks.md headline tables and prose ---

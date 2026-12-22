@@ -136,7 +136,7 @@ const tables = [];
 const screen = read('screen-node.json');
 const currentVersion = JSON.parse(readFileSync(`${here}../package.json`, 'utf8')).version;
 if (screen.candidates.sigflint.version !== currentVersion) {
-  throw new Error('Re-run the Node correctness screen for the current sigflint version');
+  throw new Error('Re-run the Node correctness screen for the current Sigflint version');
 }
 const unmeasured = `Not measured: ${clientIds.join(', ')}.`;
 /** @typedef {{ id: string, version: string } & Tally} ScreenRow */
@@ -312,7 +312,7 @@ out.speed = (t, mode) => {
     plotW = 400;
   let o =
     header(t, 'Plain S3 GET signatures per second, one at a time (longer is better)', [
-      `Median of ${speedRounds} separate processes per library and runtime. Fastest first after sigflint.`,
+      `Median of ${speedRounds} separate processes per library and runtime. Fastest first after Sigflint.`,
       'Measured on the shipped build. Every library here signs this request correctly, checked in each process before timing.',
     ]) + summaryStrip(t, { y: 78, w: panelW + 20, summary: headline.speedMemorySize });
   let y = 132;
@@ -390,7 +390,7 @@ out.speed = (t, mode) => {
     }
     return fmtRate(s.medianNs);
   };
-  let md = `### Speed\n\nSignatures per second, one at a time (higher is better), median of ${speedRounds} processes. sigflint first, then the other libraries alphabetically. “wrong signature” means the library’s result differed from botocore’s for that request, so it was not timed; a blank means the library does not offer that API.\n`;
+  let md = `### Speed\n\nSignatures per second, one at a time (higher is better), median of ${speedRounds} processes. Sigflint first, then the other libraries alphabetically. “wrong signature” means the library’s result differed from botocore’s for that request, so it was not timed; a blank means the library does not offer that API.\n`;
   for (const rt of runtimes) {
     md += `\n**${hdr(rt)}**\n\n| Library | ${workloads.map((w) => w[1]).join(' | ')} |\n|---|${workloads.map(() => '--:').join('|')}|\n`;
     md +=
@@ -405,7 +405,7 @@ out.speed = (t, mode) => {
   const bands = Object.entries(speed.cells)
     .map(([k, c]) => `${k.replace('|', ' ')}: ${c.bandPct.toFixed(0)}%`)
     .join('; ');
-  md += `\nReporting band (the larger of 3% and twice the larger run-to-run range of the two sigflint control arms): ${bands}. Every gap between sigflint and another library is far outside its band.\n`;
+  md += `\nReporting band (the larger of 3% and twice the larger run-to-run range of the two Sigflint control arms): ${bands}. Every gap between Sigflint and another library is far outside its band.\n`;
   tables.push(md);
 }
 
@@ -469,7 +469,7 @@ out.size = (t, mode) => {
       header(
         t,
         'Size once bundled (lower is better)',
-        'The signer and everything it imports, minified, then gzip; smallest first after sigflint. Runtime built-ins not counted.',
+        'The signer and everything it imports, minified, then gzip; smallest first after Sigflint. Runtime built-ins not counted.',
       ) +
       summaryStrip(t, {
         y: 60,
@@ -735,7 +735,7 @@ out['compat-more'] = (t, mode) => {
   y += 24;
   for (const line of [
     'aws4’s differences are headers it adds and signs itself (content-length, a default content-type), so its signature is valid for what it sends.',
-    'sigflint is not in the comparison run: it signs all of the same cases in its own test suite (npm test).',
+    'Sigflint is not in the comparison run: it signs all of the same cases in its own test suite (npm test).',
     'Payload opt-out outside S3: aws4fetch signs the opt-out header too; aws-sig has no opt-out, so it is counted as unsupported.',
   ]) {
     o += text(20, y, line, { size: 11, fill: t.muted });
@@ -885,7 +885,7 @@ const speedMore = (runtime) => (/** @type {Theme} */ t, /** @type {string} */ mo
   o += text(
     20,
     y,
-    `Median of ${moreRounds} fresh processes per library, fastest first after sigflint. Reporting band on ${runtimeName}: ${band}.`,
+    `Median of ${moreRounds} fresh processes per library, fastest first after Sigflint. Reporting band on ${runtimeName}: ${band}.`,
     { size: 11, fill: t.muted },
   );
   y += 22;
@@ -897,7 +897,7 @@ const speedMore = (runtime) => (/** @type {Theme} */ t, /** @type {string} */ mo
     desc: moreWorkloads
       .map(([w, label]) => {
         const r = findMore(runtime, w);
-        return `${label}: sigflint ${fmtRate(r.sigflintNs)} signatures per second`;
+        return `${label}: Sigflint ${fmtRate(r.sigflintNs)} signatures per second`;
       })
       .join('; '),
     body:
@@ -932,7 +932,7 @@ out['size-tiers'] = (t, mode) => {
     header(
       t,
       'What you ship depends on what you import (lower is better)',
-      'sigflint’s Node entry bundled with only the named signers, minified, then gzip.',
+      'Sigflint’s Node entry bundled with only the named signers, minified, then gzip.',
     ) +
     summaryStrip(t, {
       y: 60,
@@ -969,7 +969,7 @@ out['size-tiers'] = (t, mode) => {
   return doc(t, mode, 'size-tiers', {
     w: 780,
     h: h,
-    title: 'Size of sigflint by signer',
+    title: 'Size of Sigflint by signer',
     desc: rows.map(([label, s]) => `${label} ${s.gzipBytes} B gzip`).join(', '),
     body: o,
   });

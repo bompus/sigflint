@@ -1,4 +1,4 @@
-# sigflint repository guidance
+# Sigflint repository guidance
 
 This file adds to your own rules for work on this repository. The checks are
 in CONTRIBUTING.md; run `bun run check` before landing.

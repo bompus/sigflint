@@ -29,7 +29,7 @@ const link = await presign(
 );
 ```
 
-`expires` is the lifetime in seconds (default 3600). The signed headers are `host` and any headers you list in `signHeaders`. The URL's own query parameters are kept. For services other than S3, sigflint signs the body hash by default.
+`expires` is the lifetime in seconds (default 3600). The signed headers are `host` and any headers you list in `signHeaders`. The URL's own query parameters are kept. For services other than S3, Sigflint signs the body hash by default.
 
 S3 presigned URLs always use `UNSIGNED-PAYLOAD`. To avoid computing a hash that S3 presigning discards, omit `body` from the request you pass to `presign` or `presignV4a`. If the request already includes a string body, set `unsignedPayload: true` to skip hashing it. Either way, send the body with the upload.
 
@@ -140,7 +140,7 @@ A call that is refused (a trailer with a line break, a `now` that is not a time,
 
 ### How it reads the URL
 
-- **Paths.** For S3, percent-escapes are decoded and every byte except `A-Z a-z 0-9 - . _ ~ /` is encoded again, once. A raw `+` in the path is signed as a space (`%20`). That is this library's reading of how S3 treats it: the test corpus follows the same rule, botocore does not check it independently, and it has not been tried against AWS S3. Cloudflare R2 agrees: it accepted a raw `+` signed as `%20` and answered `SignatureDoesNotMatch` to the same URL signed as `%2B` (four read-only `GET` requests to a bucket that no longer exists, so each ended in an error after the signature check; which object a raw `+` then names was not tested). A local `s3s-fs` 0.17.0 server reads a raw `+` as a plus sign and rejected sigflint's signature for it. To mean a literal plus, write `%2B`: it is signed as a plus, and that server accepted it from sigflint and from botocore. `%20` is a space. An escape that is not valid (`%zz`, a lone `%`) is signed as a literal `%`. For every other service the path is normalised (empty segments dropped, `.` and `..` resolved) and encoded a second time, as the specification says.
+- **Paths.** For S3, percent-escapes are decoded and every byte except `A-Z a-z 0-9 - . _ ~ /` is encoded again, once. A raw `+` in the path is signed as a space (`%20`). That is this library's reading of how S3 treats it: the test corpus follows the same rule, botocore does not check it independently, and it has not been tried against AWS S3. Cloudflare R2 agrees: it accepted a raw `+` signed as `%20` and answered `SignatureDoesNotMatch` to the same URL signed as `%2B` (four read-only `GET` requests to a bucket that no longer exists, so each ended in an error after the signature check; which object a raw `+` then names was not tested). A local `s3s-fs` 0.17.0 server reads a raw `+` as a plus sign and rejected Sigflint's signature for it. To mean a literal plus, write `%2B`: it is signed as a plus, and that server accepted it from Sigflint and from botocore. `%20` is a space. An escape that is not valid (`%zz`, a lone `%`) is signed as a literal `%`. For every other service the path is normalised (empty segments dropped, `.` and `..` resolved) and encoded a second time, as the specification says.
 - **Queries.** Names and values are decoded and encoded the same way, sorted by name and then value, and a name with no value is written as `name=`. Repeated names keep every value.
 - **Headers.** Names are lowercased, values trimmed with runs of spaces collapsed, and the list sorted.
 

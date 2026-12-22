@@ -1,14 +1,14 @@
 <h1 align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bompus/sigflint/HEAD/docs/assets/banner-dark.svg?v=1">
-    <img src="docs/assets/banner-light.svg?v=1" alt="sigflint: Fast SigV4 and SigV4a signing for every AWS service" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bompus/sigflint/HEAD/docs/assets/banner-dark.svg?v=2">
+    <img src="docs/assets/banner-light.svg?v=2" alt="Sigflint: Fast SigV4 and SigV4a signing for every AWS service" width="100%">
   </picture>
 </h1>
 
 <p align="center">
   <a href="https://github.com/bompus/sigflint/actions/workflows/ci.yml"><img src="https://github.com/bompus/sigflint/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
   <a href="https://github.com/bompus/sigflint/releases/latest"><img src="https://badgen.net/github/release/bompus/sigflint" alt="Latest GitHub release"></a>
-  <a href="https://www.npmjs.com/package/sigflint"><img src="https://badgen.net/npm/v/sigflint" alt="Latest sigflint version on npm"></a>
+  <a href="https://www.npmjs.com/package/sigflint"><img src="https://badgen.net/npm/v/sigflint" alt="Latest Sigflint version on npm"></a>
   <a href="LICENSE"><img src="https://badgen.net/badge/license/MIT/blue" alt="MIT license"></a>
 </p>
 
@@ -37,16 +37,16 @@ const response = await fetch(url, { headers });
 It signs requests with the `Authorization` header or as a presigned URL, for S3 and for any other service (`service: 'dynamodb'`, `'sqs'`, `'execute-api'`, ...), and it also does multi-region signatures (SigV4a), chunked uploads and event streams.
 
 - **Correct.** It returns the same signature as botocore for all 3,360 S3 requests in its test corpus, and for 1,622 requests to other services and 1,600 presigned URLs. For S3, only the four AWS-published examples in that corpus check path and query normalization independently ([why](docs/benchmarks.md#s3-path-and-query-normalization)). SigV4a signatures verify against the AWS CRT's, and every chunk and event signature in the test corpus matches the AWS SDK's. See [how it is tested](docs/benchmarks.md#how-it-is-tested).
-- **Fast.** About 310,000 to 950,000 single-region header or presigned-URL signatures per second on Node and 360,000 to 1,500,000 on Bun, one at a time (multi-region SigV4a: about 54,000 to 66,000), and 380,000 to 610,000 S3 header signatures per second on Deno. sigflint is 1.5 to 78 times as fast as the other libraries on the requests they sign correctly on Node and Bun. Measured on Node 26.15.1 and Bun 1.5.0 (Tinybench, 2026-12-21) and, with an earlier timer, Deno 2.9.6; see [speed](docs/benchmarks.md#speed).
+- **Fast.** About 310,000 to 950,000 single-region header or presigned-URL signatures per second on Node and 360,000 to 1,500,000 on Bun, one at a time (multi-region SigV4a: about 54,000 to 66,000), and 380,000 to 610,000 S3 header signatures per second on Deno. Sigflint is 1.5 to 78 times as fast as the other libraries on the requests they sign correctly on Node and Bun. Measured on Node 26.15.1 and Bun 1.5.0 (Tinybench, 2026-12-21) and, with an earlier timer, Deno 2.9.6; see [speed](docs/benchmarks.md#speed).
 - **Small, and you pay only for what you import.** Signing headers is 5.7 kB minified, 2.8 kB gzipped; presigned URLs, SigV4a, chunked uploads and event streams each add to a bundle only when imported. Nothing to install with it. See [size](docs/benchmarks.md#size).
 - **Everywhere.** One import on Node, Bun, Deno and Cloudflare Workers, with or without `nodejs_compat`. See [runtimes](#runtimes).
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bompus/sigflint/HEAD/docs/speed-dark.svg?v=2">
-  <img alt="Bar chart: S3 GET signatures per second, one at a time, on Node.js and Bun, for sigflint and nine other libraries" src="docs/speed-light.svg?v=2">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bompus/sigflint/HEAD/docs/speed-dark.svg?v=3">
+  <img alt="Bar chart: S3 GET signatures per second, one at a time, on Node.js and Bun, for Sigflint and nine other libraries" src="docs/speed-light.svg?v=3">
 </picture>
 
-Signatures per second, one at a time; longer bars are better. On Node 26.15.1, sigflint signs 948,000 plain S3 GETs per second and `lean-s3`, the fastest of the other libraries, 305,000.
+Signatures per second, one at a time; longer bars are better. On Node 26.15.1, Sigflint signs 948,000 plain S3 GETs per second and `lean-s3`, the fastest of the other libraries, 305,000.
 
 ## Install
 
@@ -119,11 +119,11 @@ Open an issue describing the use case if you need one of them.
 
 ## Security
 
-See [SECURITY.md](SECURITY.md). sigflint never logs credentials or writes them anywhere. Its signing-key caches keep secret keys in process memory: each cached signing key (up to 1,000 per cache) is stored under a lookup string that contains the secret access key it was derived from.
+See [SECURITY.md](SECURITY.md). Sigflint never logs credentials or writes them anywhere. Its signing-key caches keep secret keys in process memory: each cached signing key (up to 1,000 per cache) is stored under a lookup string that contains the secret access key it was derived from.
 
 ## Sponsoring
 
-sigflint is built and maintained by one person. If it saves you time, you can
+Sigflint is built and maintained by one person. If it saves you time, you can
 sponsor it monthly or once through
 [GitHub Sponsors](https://github.com/sponsors/bompus), or leave a tip on
 [Ko-fi](https://ko-fi.com/bompus).

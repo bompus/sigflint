@@ -1,7 +1,7 @@
 {
   "name": "sigflint-bench",
   "private": true,
-  "description": "Benchmarks and comparisons for sigflint. Not published.",
+  "description": "Benchmarks and comparisons for Sigflint. Not published.",
   "type": "module",
   "dependencies": {
     "@aws-crypto/sha256-js": "^6.0.1",

@@ -1,6 +1,6 @@
 # Third-party notices
 
-sigflint has no dependencies and copies no third-party source code into
+Sigflint has no dependencies and copies no third-party source code into
 `src/`.
 
 ## Contributor Covenant

@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const FONT = `system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif`;
 
-const NAME = 'sigflint';
+const NAME = 'Sigflint';
 const TAGLINE = 'Fast SigV4 and SigV4a signing for every AWS service';
 const FACTS = 'Zero dependencies · Node, Bun, Deno, Workers, browsers · MIT';
 const URL_TEXT = 'github.com/bompus/sigflint';

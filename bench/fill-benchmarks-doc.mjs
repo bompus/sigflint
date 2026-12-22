@@ -44,7 +44,7 @@ export function fillBenchmarksDoc(docPath, tables, moreTable) {
     ],
     [
       'size-tiers',
-      'Bar chart: gzipped and minified size of sigflint for each combination of signers',
+      'Bar chart: gzipped and minified size of Sigflint for each combination of signers',
     ],
   ]) {
     const picture = `<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="${key}-dark.svg">\n  <img alt="${alt}" src="${key}-light.svg">\n</picture>`;
