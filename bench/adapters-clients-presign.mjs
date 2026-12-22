@@ -38,6 +38,7 @@ export async function loadClientPresignAdapters() {
   const { Agent } = await import(source('undici/index.js'));
   const { awsSignUrl } = await import(source('tiny-oss/src/aws/signatureUrl.ts'));
   const { presignV4 } = await import(source('@bradenmacdonald/s3-lite-client/signing.js'));
+  const { S3Client: FastS3Client } = await import(source('@platformatic/fast-s3/dist/index.js'));
   return [
     {
       id: 's3mini',
@@ -180,6 +181,41 @@ export async function loadClientPresignAdapters() {
         ).searchParams.get('X-Amz-Signature');
       },
     },
+    {
+      id: 'fast-s3',
+      unsupported(/** @type {PresignCase} */ c) {
+        return (
+          commonUnsupported(c) ??
+          (!keyOf(c)
+            ? 'object operations require nonempty key'
+            : pairsOf(c).length
+              ? 'no arbitrary query parameter API'
+              : Object.keys(c.headers).length
+                ? 'no arbitrary signed header API'
+                : null)
+        );
+      },
+      async sign(/** @type {PresignCase} */ c) {
+        const client = new FastS3Client({
+          region: c.region,
+          credentials: { ...CREDS, ...(c.token ? { sessionToken: c.token } : {}) },
+        });
+        const operation = /** @type {Record<string, string>} */ ({
+          GET: 'getObject',
+          HEAD: 'headObject',
+          PUT: 'putObject',
+          DELETE: 'deleteObject',
+        })[c.method];
+        // Presigning opens no connection, so there is nothing to close.
+        return new URL(
+          await client.presign(
+            operation,
+            { Bucket: new URL(c.href).host.split('.')[0], Key: keyOf(c) },
+            { expiresIn: c.expires, signingDate: dateOf(c) },
+          ),
+        ).searchParams.get('X-Amz-Signature');
+      },
+    },
   ];
 }
 
@@ -187,7 +223,7 @@ export async function loadClientPresignAdapters() {
 // Unlike the S3 API, it needs the caller's already canonicalized path.
 export async function loadClientGeneralAdapters() {
   const { getAwsSignature } = await import(source('tiny-oss/src/aws/signature.ts'));
-  return ['s3mini', 'lean-s3', 's3-lite-client', 'tiny-oss'].map((id) => ({
+  return ['s3mini', 'lean-s3', 's3-lite-client', 'tiny-oss', 'fast-s3'].map((id) => ({
     id,
     unsupported: (/** @type {PresignCase} */ c) =>
       id !== 'tiny-oss'

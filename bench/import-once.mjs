@@ -1,6 +1,6 @@
-// One cold start, timed from outside by Hyperfine: <bun|node> import-once.mjs <candidateId|none> <sigflint entry path (absolute)>
+// One cold start, timed from outside by measure.mjs: <bun|node> import-once.mjs <candidateId|none> <sigflint entry path (absolute)>
 // Loads the candidate's library and builds its client as the adapter does, signs the first request with the clock frozen as in
-// speed.mjs, and exits 1 when the signature differs from the reference. Candidate `none` runs the same harness without loading a
+// speed-together.mjs, and exits 1 when the signature differs from the reference. Candidate `none` runs the same harness without loading a
 // library: the control, whose command time is runtime start-up plus the harness.
 import { readFileSync } from 'node:fs';
 import { freezeClock } from './adapters.mjs';

@@ -21,6 +21,7 @@ const ARMS = [
   'tiny-oss',
   'lean-s3',
   's3-lite-client',
+  'fast-s3',
   'sigflint-B',
 ];
 const BASE = 'sigflint-A',
@@ -135,17 +136,22 @@ for (const [k, v] of Object.entries(bunAlloc)) {
     );
   }
 }
-// start-up cost: the median command time of a round's REPS cold starts of the arm, minus the median of the same round's cold
-// starts of the control (the harness without a library), both timed by Hyperfine
+// start-up cost: the time of the fastest tenth of a round's cold starts of the arm, minus that of the same round's control (the harness without a
+// library). Other work on the machine can only add time.
 /** @type {Record<string, any[]>} */
 const imp = {};
 const importRows = ok.filter((x) => x.kind === 'import');
 const oldFormat = importRows.filter((x) => x.wallMs === undefined);
 if (oldFormat.length) {
   throw new Error(
-    `${oldFormat.length} import rows have no wallMs: they come from the earlier in-process timer, not Hyperfine. Rerun part D with run-admitted.sh; the checked-in memory-summary.json already holds those figures.`,
+    `${oldFormat.length} import rows have no wallMs: they come from the earlier in-process timer, not measure.mjs. Run its import part again; the checked-in memory-summary.json already holds those figures.`,
   );
 }
+/** @param {{ wallMs: number }[]} starts */
+const fastest = (starts) =>
+  /** @type {number} */ (
+    starts.map((x) => x.wallMs).toSorted((a, b) => a - b)[Math.floor(starts.length / 10)]
+  );
 for (const r of importRows) {
   (imp[`${r.rt}|${r.armTag}|${r.round}`] ??= []).push(r);
 }
@@ -155,10 +161,7 @@ for (const [k, list] of Object.entries(imp)) {
   if (arm === 'none' || !control) {
     continue;
   }
-  put(
-    { m: 'firstMs', rt, wl: '-', arm, round: Number(round) },
-    med(list.map((x) => x.wallMs)) - med(control.map((x) => x.wallMs)),
-  );
+  put({ m: 'firstMs', rt, wl: '-', arm, round: Number(round) }, fastest(list) - fastest(control));
 }
 
 /**

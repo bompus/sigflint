@@ -1,24 +1,24 @@
 {
  "sigflint-node": {
-  "bundledBytes": 12325,
-  "minifiedBytes": 5659,
-  "gzipBytes": 2775,
-  "brotliBytes": 2559,
+  "bundledBytes": 11713,
+  "minifiedBytes": 5526,
+  "gzipBytes": 2670,
+  "brotliBytes": 2462,
   "source": {
-   "bytes": 42079,
-   "lines": 1173
+   "bytes": 44460,
+   "lines": 1228
   },
   "directDependencies": 0,
   "dependencyNames": []
  },
  "sigflint-bun": {
-  "bundledBytes": 11161,
-  "minifiedBytes": 5018,
-  "gzipBytes": 2526,
-  "brotliBytes": 2323,
+  "bundledBytes": 10776,
+  "minifiedBytes": 4989,
+  "gzipBytes": 2461,
+  "brotliBytes": 2268,
   "source": {
-   "bytes": 40286,
-   "lines": 1134
+   "bytes": 42915,
+   "lines": 1191
   },
   "directDependencies": 0,
   "dependencyNames": []
@@ -128,5 +128,18 @@
   "unpackedBytes": 308520,
   "directDependencies": 0,
   "dependencyNames": []
+ },
+ "fast-s3": {
+  "note": "signing core only, including SigV4a, which the package does not export; the whole client is on disk",
+  "bundledBytes": 6551,
+  "minifiedBytes": 3697,
+  "gzipBytes": 1739,
+  "brotliBytes": 1562,
+  "unpackedBytes": 2785717,
+  "directDependencies": 2,
+  "dependencyNames": [
+   "@aws-sdk/credential-provider-node",
+   "undici"
+  ]
  }
 }

@@ -21,7 +21,7 @@
 
 Fast AWS Signature Version 4 request signing for every AWS service, with no dependencies. It runs on Node.js, Bun, Deno, Cloudflare Workers and browsers.
 
-Signs about 950,000 S3 GET requests per second on Node, one at a time, 3.1 times as fast as the next fastest library (`lean-s3`), with the same signatures as botocore on 6,582 test requests.
+Signs about 1,000,000 S3 GET requests per second on Node, one at a time, 1.2 times as fast as the next fastest library (`fast-s3`), with the same signatures as botocore on 6,582 test requests.
 
 ```js
 import { getAuthHeaders } from 'sigflint';
@@ -37,16 +37,16 @@ const response = await fetch(url, { headers });
 It signs requests with the `Authorization` header or as a presigned URL, for S3 and for any other service (`service: 'dynamodb'`, `'sqs'`, `'execute-api'`, ...), and it also does multi-region signatures (SigV4a), chunked uploads and event streams.
 
 - **Correct.** It returns the same signature as botocore for all 3,360 S3 requests in its test corpus, and for 1,622 requests to other services and 1,600 presigned URLs. For S3, only the four AWS-published examples in that corpus check path and query normalization independently ([why](docs/benchmarks.md#s3-path-and-query-normalization)). SigV4a signatures verify against the AWS CRT's, and every chunk and event signature in the test corpus matches the AWS SDK's. See [how it is tested](docs/benchmarks.md#how-it-is-tested).
-- **Fast.** About 310,000 to 950,000 single-region header or presigned-URL signatures per second on Node and 360,000 to 1,500,000 on Bun, one at a time (multi-region SigV4a: about 54,000 to 66,000), and 380,000 to 610,000 S3 header signatures per second on Deno. Sigflint is 1.5 to 78 times as fast as the other libraries on the requests they sign correctly on Node and Bun. Measured on Node 26.15.1 and Bun 1.5.0 (Tinybench, 2026-12-21) and, with an earlier timer, Deno 2.9.6; see [speed](docs/benchmarks.md#speed).
-- **Small, and you pay only for what you import.** Signing headers is 5.7 kB minified, 2.8 kB gzipped; presigned URLs, SigV4a, chunked uploads and event streams each add to a bundle only when imported. Nothing to install with it. See [size](docs/benchmarks.md#size).
+- **Fast.** About 490,000 to 1,000,000 single-region header or presigned-URL signatures per second on Node and 560,000 to 1,300,000 on Bun, one at a time (multi-region SigV4a: about 60,000 to 68,000), and 380,000 to 610,000 S3 header signatures per second on Deno. Sigflint is 1.0 to 1.3 times as fast as `fast-s3`, the closest library, and at least 1.5 times as fast as the others, on the requests they sign correctly on Node and Bun. Measured on Node 26.15.1 and Bun 1.5.0 (2026-12-22) and, with an earlier timer, Deno 2.9.6; see [speed](docs/benchmarks.md#speed).
+- **Small, and you pay only for what you import.** Signing headers is 5.5 kB minified, 2.7 kB gzipped; presigned URLs, SigV4a, chunked uploads and event streams each add to a bundle only when imported. Nothing to install with it. See [size](docs/benchmarks.md#size).
 - **Everywhere.** One import on Node, Bun, Deno and Cloudflare Workers, with or without `nodejs_compat`. See [runtimes](#runtimes).
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bompus/sigflint/HEAD/docs/speed-dark.svg?v=3">
-  <img alt="Bar chart: S3 GET signatures per second, one at a time, on Node.js and Bun, for Sigflint and nine other libraries" src="docs/speed-light.svg?v=3">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bompus/sigflint/HEAD/docs/speed-dark.svg?v=4">
+  <img alt="Bar chart: S3 GET signatures per second, one at a time, on Node.js and Bun, for Sigflint and ten other libraries" src="docs/speed-light.svg?v=4">
 </picture>
 
-Signatures per second, one at a time; longer bars are better. On Node 26.15.1, Sigflint signs 948,000 plain S3 GETs per second and `lean-s3`, the fastest of the other libraries, 305,000.
+Signatures per second, one at a time; longer bars are better. On Node 26.15.1, Sigflint signs 1,040,000 plain S3 GETs per second and `fast-s3`, the fastest of the other libraries, 884,000. `fast-s3` is the signer inside [`@platformatic/fast-s3`](https://github.com/platformatic/fast-s3), a full S3 client that does not export it.
 
 ## Install
 
@@ -103,9 +103,9 @@ For hosting services such as Vercel, Netlify, Supabase and AWS Lambda, see [depl
 
 ## Benchmarks
 
-The [correctness comparison](docs/benchmarks.md#correctness) includes s3mini, tiny-oss, lean-s3 and s3-lite-client, alongside the other libraries, with explicit input methods, supported-request counts and missing measurements.
+The [correctness comparison](docs/benchmarks.md#correctness) includes fast-s3, s3mini, tiny-oss, lean-s3 and s3-lite-client, alongside the other libraries, with explicit input methods, supported-request counts and missing measurements.
 
-Correctness, [speed](docs/benchmarks.md#speed), [memory](docs/benchmarks.md#memory) and [size](docs/benchmarks.md#size), the [test corpora](docs/benchmarks.md#how-it-is-tested) and the [methodology and limits](docs/benchmarks.md#methodology-and-limits) are in [docs/benchmarks.md](docs/benchmarks.md). Every figure there comes from raw results committed in `bench/results/`. The speed, memory and import figures were measured on the code in this release and are re-run before each release.
+Correctness, [speed](docs/benchmarks.md#speed), [memory](docs/benchmarks.md#memory) and [size](docs/benchmarks.md#size), the [test corpora](docs/benchmarks.md#how-it-is-tested) and the [methodology and limits](docs/benchmarks.md#methodology-and-limits) are in [docs/benchmarks.md](docs/benchmarks.md). Every figure there comes from raw results committed in `bench/results/`. The speed, memory and import figures are for the code on `main` and are re-run before each release.
 
 ## Scope
 

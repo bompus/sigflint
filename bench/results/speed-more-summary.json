@@ -4,29 +4,29 @@
   {
    "runtime": "node",
    "workload": "any-post-json",
-   "sigflintNs": 1358,
-   "bandPct": 12.5,
+   "sigflintNs": 1312,
+   "bandPct": 3.2,
    "libraries": {
     "aws4": "wrong-result",
     "aws4fetch": {
-     "ns": 31775.5,
-     "times": 23.4,
+     "ns": 42845,
+     "times": 32.7,
      "rounds": 2,
-     "rangePct": 3.6,
+     "rangePct": 1.9,
      "settled": true
     },
     "smithy": {
-     "ns": 9919.5,
-     "times": 7.3,
+     "ns": 8983,
+     "times": 6.8,
      "rounds": 2,
-     "rangePct": 1.4,
+     "rangePct": 2.9,
      "settled": true
     },
     "aws-sig": {
-     "ns": 49699,
-     "times": 36.6,
+     "ns": 52618.5,
+     "times": 40.1,
      "rounds": 2,
-     "rangePct": 1.6,
+     "rangePct": 2.1,
      "settled": true
     },
     "wdl": "wrong-result",
@@ -36,36 +36,36 @@
   {
    "runtime": "node",
    "workload": "any-token",
-   "sigflintNs": 1212,
-   "bandPct": 8.7,
+   "sigflintNs": 1056,
+   "bandPct": 3,
    "libraries": {
     "aws4": {
-     "ns": 4227.5,
-     "times": 3.5,
+     "ns": 4933.5,
+     "times": 4.7,
      "rounds": 2,
-     "rangePct": 0.2,
+     "rangePct": 3.1,
      "settled": true
     },
     "aws4fetch": {
-     "ns": 31405.5,
-     "times": 25.9,
+     "ns": 31984,
+     "times": 30.3,
      "rounds": 2,
-     "rangePct": 9.7,
+     "rangePct": 9.2,
      "settled": true
     },
     "smithy": {
-     "ns": 8293.5,
-     "times": 6.8,
+     "ns": 7761,
+     "times": 7.3,
      "rounds": 2,
-     "rangePct": 0.6,
+     "rangePct": 2.8,
      "settled": true
     },
     "aws-sig": "wrong-result",
     "wdl": {
-     "ns": 80901,
-     "times": 66.8,
+     "ns": 70148,
+     "times": 66.4,
      "rounds": 2,
-     "rangePct": 2.5,
+     "rangePct": 2.4,
      "settled": true
     },
     "minio": "wrong-result"
@@ -74,42 +74,42 @@
   {
    "runtime": "node",
    "workload": "any-query",
-   "sigflintNs": 1528,
-   "bandPct": 3.7,
+   "sigflintNs": 1489,
+   "bandPct": 3,
    "libraries": {
     "aws4": {
-     "ns": 5490,
-     "times": 3.6,
+     "ns": 6392,
+     "times": 4.3,
      "rounds": 2,
-     "rangePct": 2.6,
+     "rangePct": 2.5,
      "settled": true
     },
     "aws4fetch": {
-     "ns": 28706.5,
-     "times": 18.8,
+     "ns": 35808.5,
+     "times": 24,
      "rounds": 2,
-     "rangePct": 19.1,
+     "rangePct": 9.8,
      "settled": true
     },
     "smithy": {
-     "ns": 9429,
+     "ns": 9188.5,
      "times": 6.2,
      "rounds": 2,
-     "rangePct": 0.8,
+     "rangePct": 2.1,
      "settled": true
     },
     "aws-sig": {
-     "ns": 50488.5,
-     "times": 33,
+     "ns": 52769.5,
+     "times": 35.4,
      "rounds": 2,
-     "rangePct": 1.4,
+     "rangePct": 4.8,
      "settled": true
     },
     "wdl": {
-     "ns": 73382,
-     "times": 48,
+     "ns": 79896.5,
+     "times": 53.7,
      "rounds": 2,
-     "rangePct": 5,
+     "rangePct": 11.7,
      "settled": true
     },
     "minio": "wrong-result"
@@ -118,28 +118,28 @@
   {
    "runtime": "node",
    "workload": "presign-any",
-   "sigflintNs": 2972,
-   "bandPct": 5.2,
+   "sigflintNs": 1750,
+   "bandPct": 4.7,
    "libraries": {
     "aws4": {
-     "ns": 9515,
-     "times": 3.2,
+     "ns": 10824.5,
+     "times": 6.2,
      "rounds": 2,
-     "rangePct": 0.9,
+     "rangePct": 1.9,
      "settled": true
     },
     "aws4fetch": {
-     "ns": 35395.5,
-     "times": 11.9,
+     "ns": 47005,
+     "times": 26.9,
      "rounds": 2,
-     "rangePct": 9.7,
+     "rangePct": 11.6,
      "settled": true
     },
     "smithy": {
-     "ns": 10555.5,
-     "times": 3.6,
+     "ns": 10533.5,
+     "times": 6,
      "rounds": 2,
-     "rangePct": 0.2,
+     "rangePct": 3.6,
      "settled": true
     },
     "aws-sig": "wrong-result",
@@ -150,26 +150,26 @@
   {
    "runtime": "node",
    "workload": "presign-s3",
-   "sigflintNs": 3190,
-   "bandPct": 8.3,
+   "sigflintNs": 2034,
+   "bandPct": 3,
    "libraries": {
     "aws4": {
-     "ns": 9701.5,
-     "times": 3,
+     "ns": 11015,
+     "times": 5.4,
+     "rounds": 2,
+     "rangePct": 1,
+     "settled": true
+    },
+    "aws4fetch": {
+     "ns": 49568.5,
+     "times": 24.4,
      "rounds": 2,
      "rangePct": 0.8,
      "settled": true
     },
-    "aws4fetch": {
-     "ns": 34471,
-     "times": 10.8,
-     "rounds": 2,
-     "rangePct": 24.1,
-     "settled": true
-    },
     "smithy": {
-     "ns": 10834,
-     "times": 3.4,
+     "ns": 10886,
+     "times": 5.4,
      "rounds": 2,
      "rangePct": 4.6,
      "settled": true
@@ -177,10 +177,10 @@
     "aws-sig": "wrong-result",
     "wdl": "wrong-result",
     "minio": {
-     "ns": 11266,
-     "times": 3.5,
+     "ns": 10274,
+     "times": 5.1,
      "rounds": 2,
-     "rangePct": 2.2,
+     "rangePct": 3.6,
      "settled": true
     }
    }
@@ -188,29 +188,29 @@
   {
    "runtime": "bun",
    "workload": "any-post-json",
-   "sigflintNs": 907,
-   "bandPct": 3,
+   "sigflintNs": 899,
+   "bandPct": 3.6,
    "libraries": {
     "aws4": "wrong-result",
     "aws4fetch": {
-     "ns": 18662,
-     "times": 20.6,
+     "ns": 21370,
+     "times": 23.8,
      "rounds": 2,
      "rangePct": 10.6,
      "settled": true
     },
     "smithy": {
-     "ns": 6462.5,
-     "times": 7.1,
+     "ns": 5981,
+     "times": 6.7,
      "rounds": 2,
-     "rangePct": 0.1,
+     "rangePct": 2.3,
      "settled": true
     },
     "aws-sig": {
-     "ns": 30247.5,
-     "times": 33.3,
+     "ns": 30915.5,
+     "times": 34.4,
      "rounds": 2,
-     "rangePct": 0.6,
+     "rangePct": 0.7,
      "settled": true
     },
     "wdl": "wrong-result",
@@ -220,36 +220,36 @@
   {
    "runtime": "bun",
    "workload": "any-token",
-   "sigflintNs": 765,
-   "bandPct": 3,
+   "sigflintNs": 745,
+   "bandPct": 9.1,
    "libraries": {
     "aws4": {
-     "ns": 2361,
-     "times": 3.1,
+     "ns": 2480.5,
+     "times": 3.3,
      "rounds": 2,
-     "rangePct": 4.7,
+     "rangePct": 2.4,
      "settled": true
     },
     "aws4fetch": {
-     "ns": 18316,
-     "times": 24,
+     "ns": 19714.5,
+     "times": 26.5,
      "rounds": 2,
-     "rangePct": 10.8,
+     "rangePct": 1.7,
      "settled": true
     },
     "smithy": {
-     "ns": 5750,
-     "times": 7.5,
+     "ns": 5287.5,
+     "times": 7.1,
      "rounds": 2,
-     "rangePct": 1.4,
+     "rangePct": 3.8,
      "settled": true
     },
     "aws-sig": "wrong-result",
     "wdl": {
-     "ns": 49525.5,
-     "times": 64.8,
+     "ns": 47110.5,
+     "times": 63.2,
      "rounds": 2,
-     "rangePct": 14.8,
+     "rangePct": 5.5,
      "settled": true
     },
     "minio": "wrong-result"
@@ -258,42 +258,42 @@
   {
    "runtime": "bun",
    "workload": "any-query",
-   "sigflintNs": 1146,
-   "bandPct": 16.2,
+   "sigflintNs": 1177,
+   "bandPct": 5.8,
    "libraries": {
     "aws4": {
-     "ns": 3597.5,
+     "ns": 3691,
      "times": 3.1,
      "rounds": 2,
-     "rangePct": 8.1,
+     "rangePct": 0.7,
      "settled": true
     },
     "aws4fetch": {
-     "ns": 20056.5,
-     "times": 17.5,
+     "ns": 21437,
+     "times": 18.2,
      "rounds": 2,
-     "rangePct": 1.2,
+     "rangePct": 3.3,
      "settled": true
     },
     "smithy": {
-     "ns": 6999,
-     "times": 6.1,
+     "ns": 6456,
+     "times": 5.5,
      "rounds": 2,
-     "rangePct": 0.6,
+     "rangePct": 1.8,
      "settled": true
     },
     "aws-sig": {
-     "ns": 31054,
-     "times": 27.1,
+     "ns": 31796,
+     "times": 27,
      "rounds": 2,
-     "rangePct": 1.7,
+     "rangePct": 0.4,
      "settled": true
     },
     "wdl": {
-     "ns": 54979,
-     "times": 48,
+     "ns": 52345,
+     "times": 44.5,
      "rounds": 2,
-     "rangePct": 8.6,
+     "rangePct": 3.3,
      "settled": true
     },
     "minio": "wrong-result"
@@ -302,28 +302,28 @@
   {
    "runtime": "bun",
    "workload": "presign-any",
-   "sigflintNs": 2497,
-   "bandPct": 18.4,
+   "sigflintNs": 1501,
+   "bandPct": 3,
    "libraries": {
     "aws4": {
-     "ns": 6848,
-     "times": 2.7,
+     "ns": 6970.5,
+     "times": 4.6,
      "rounds": 2,
-     "rangePct": 6.9,
+     "rangePct": 1.9,
      "settled": true
     },
     "aws4fetch": {
-     "ns": 22910,
-     "times": 9.2,
+     "ns": 25045,
+     "times": 16.7,
      "rounds": 2,
-     "rangePct": 2.5,
+     "rangePct": 3.2,
      "settled": true
     },
     "smithy": {
-     "ns": 8273.5,
-     "times": 3.3,
+     "ns": 7792.5,
+     "times": 5.2,
      "rounds": 2,
-     "rangePct": 6,
+     "rangePct": 1.9,
      "settled": true
     },
     "aws-sig": "wrong-result",
@@ -334,37 +334,37 @@
   {
    "runtime": "bun",
    "workload": "presign-s3",
-   "sigflintNs": 2763,
-   "bandPct": 14,
+   "sigflintNs": 1699,
+   "bandPct": 3,
    "libraries": {
     "aws4": {
-     "ns": 6895,
-     "times": 2.5,
+     "ns": 6850.5,
+     "times": 4,
      "rounds": 2,
-     "rangePct": 7.8,
+     "rangePct": 1.8,
      "settled": true
     },
     "aws4fetch": {
-     "ns": 21022,
-     "times": 7.6,
+     "ns": 24652.5,
+     "times": 14.5,
      "rounds": 2,
-     "rangePct": 5.7,
+     "rangePct": 5.9,
      "settled": true
     },
     "smithy": {
-     "ns": 8612,
-     "times": 3.1,
+     "ns": 7926,
+     "times": 4.7,
      "rounds": 2,
-     "rangePct": 3.5,
+     "rangePct": 1.3,
      "settled": true
     },
     "aws-sig": "wrong-result",
     "wdl": "wrong-result",
     "minio": {
-     "ns": 4272,
-     "times": 1.5,
+     "ns": 4136,
+     "times": 2.4,
      "rounds": 2,
-     "rangePct": 0,
+     "rangePct": 3.2,
      "settled": true
     }
    }
@@ -376,27 +376,27 @@
  },
  "rejected": 0,
  "errors": 0,
- "maxBusy": 15,
+ "maxBusy": 0,
  "alone": {
   "sigv4a-header": {
-   "nodeNs": 16827,
-   "bunNs": 15216
+   "nodeNs": 16571,
+   "bunNs": 14721
   },
   "sigv4a-presign": {
-   "nodeNs": 18479,
-   "bunNs": 17059
+   "nodeNs": 16375,
+   "bunNs": 14832
   },
   "chunk-64k": {
-   "nodeNs": 36859,
-   "bunNs": 17333
+   "nodeNs": 17526,
+   "bunNs": 18702
   },
   "chunk-end-trailer": {
-   "nodeNs": 2190,
-   "bunNs": 840
+   "nodeNs": 1789,
+   "bunNs": 946
   },
   "event-4k": {
-   "nodeNs": 8778,
-   "bunNs": 8122
+   "nodeNs": 3188,
+   "bunNs": 2205
   }
  }
 }

@@ -16,6 +16,7 @@ export function fillMoreTables(docPath, summary) {
     ['aws4', 'aws4'],
     ['aws4fetch', 'aws4fetch'],
     ['aws-sig', 'aws-sig'],
+    ['fast-s3', 'fast-s3'],
     ['lean-s3', 'lean-s3'],
     ['minio', 'minio'],
     ['s3-lite-client', 's3-lite-client'],

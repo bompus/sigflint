@@ -191,5 +191,5 @@
       }
     }
   ],
-  "ignorePatterns": ["bench/frozen/**", "dist/**", "types/**", "**/node_modules/**"]
+  "ignorePatterns": ["dist/**", "types/**", "**/node_modules/**"]
 }

@@ -8,9 +8,15 @@
 - Event-stream messages of 4 KiB sign about 2.5 times as fast on Node.js and 3.5 times on Bun, using the runtime's own CRC-32 where it has one.
 - Requests to services other than S3 whose path needs no clean-up sign about 1.3 times as fast.
 - In `sigflint/web`, chunks and event messages signed at the same time are hashed side by side, about 1.8 times as fast for 64 KiB chunks. The bytes are the same.
+- The comparison includes `@platformatic/fast-s3`, whose signer is the fastest of the other libraries: Sigflint is 1.0 to 1.3 times as fast.
+- The benchmark runs the libraries side by side and takes about 10 minutes instead of waiting for a quiet machine.
 - The README, `docs/benchmarks.md` and their charts give signing speed as signatures per second, one at a time, instead of microseconds per signature.
 - The banners, social preview, charts and documentation write the project name as Sigflint. The package name stays `sigflint`.
 - The README banner and social preview use larger text and say that Sigflint signs AWS requests for JavaScript and TypeScript.
+
+### Fixed
+
+- The benchmark had charged most of the other libraries for hashing an empty body, and the S3 clients also for parsing a date, on every call, so `docs/benchmarks.md` and the README overstated Sigflint's lead. On the plain S3 GET on Node, `lean-s3` takes 2.3 times as long as Sigflint, not 3.1 times. Every figure was measured again.
 
 ## 1.0.7 - 2026-12-21
 

@@ -1,7 +1,7 @@
 // One adapter per candidate signer (sigflint plus the libraries it is compared with). Each adapter turns a corpus case into the SigV4 Authorization value its library
 // produces, given the natural inputs a caller has (the serialized URL, method, extra headers, payload hash or body).
 // `unsupported(case)` names the cases a library cannot express at all (kept visible, not counted as wrong).
-import { createHash } from 'node:crypto';
+import { hash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
@@ -40,10 +40,16 @@ export const FIXED = new Date(FIXED_ISO);
  */
 /** @typedef {Record<string, string | string[]>} Query */
 
-/** @param {string} s */
-const sha = (s) => createHash('sha256').update(s).digest('hex');
+/**
+ * The payload hash a library's caller has to supply, by the cheapest means it has: a constant for an empty body, else a one-shot hash.
+ * @param {string} body
+ */
+export const payloadHash = (body) =>
+  body === ''
+    ? 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
+    : hash('sha256', body, 'hex');
 /** @param {Case} c */
-const payloadOf = (c) => (c.unsigned ? 'UNSIGNED-PAYLOAD' : sha(c.body));
+const payloadOf = (c) => (c.unsigned ? 'UNSIGNED-PAYLOAD' : payloadHash(c.body));
 /** @param {string} auth */
 const sigOf = (auth) => auth.slice(-64); // validated against the reference before any timing
 const require = createRequire(import.meta.url);

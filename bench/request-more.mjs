@@ -23,7 +23,7 @@ const CREDS = {
  * @property {string} [kind]
  * @property {string} [mode]
  * @property {string} sig
- * @property {URL} [url] the parsed href, cached by speed-more.mjs
+ * @property {URL} [url] the parsed href, cached by speed-together.mjs
  */
 /** @typedef {(c: MCase) => string | null | Promise<string | null>} Signer returns the signature, or throws when the library cannot express the case */
 /** @param {MCase} c */

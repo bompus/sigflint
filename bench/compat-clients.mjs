@@ -80,7 +80,9 @@ try {
       label: adapter.label,
       version: adapter.version,
       source: sourceOf(
-        adapter.id === 's3-lite-client' ? '@bradenmacdonald/s3-lite-client' : adapter.id,
+        { 's3-lite-client': '@bradenmacdonald/s3-lite-client', 'fast-s3': '@platformatic/fast-s3' }[
+          adapter.id
+        ] ?? adapter.id,
       ),
       tested: 0,
       pass: 0,

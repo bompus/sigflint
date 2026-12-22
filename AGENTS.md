@@ -30,8 +30,8 @@ dependencies (`bun outdated`, `bun audit` and open Dependabot PRs) so the
 comparison cohort and lockfiles are current before measuring.
 
 Before every version bump, re-run the speed, memory, import and size
-measurements on the code being released (`bench/`, with the protocol's host
-lock and no other work running), regenerate the charts and tables, correct
+measurements on the code being released (`bench/measure.mjs`; `bench/README.md`
+says how), regenerate the charts and tables, correct
 every README and CHANGELOG number, then record the run with
 `node bench/check-benchmarked.mjs --record`. The publish workflow runs the
 same script without the flag and stops when the recorded version or the `src/`

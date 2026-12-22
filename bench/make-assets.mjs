@@ -312,7 +312,7 @@ out.speed = (t, mode) => {
     plotW = 400;
   let o =
     header(t, 'Plain S3 GET signatures per second, one at a time (longer is better)', [
-      `Median of ${speedRounds} separate processes per library and runtime. Fastest first after Sigflint.`,
+      `Median of ${speedRounds} rounds, each a library’s best of 3 processes. Fastest first after Sigflint.`,
       'Measured on the shipped build. Every library here signs this request correctly, checked in each process before timing.',
     ]) + summaryStrip(t, { y: 78, w: panelW + 20, summary: headline.speedMemorySize });
   let y = 132;
@@ -390,7 +390,7 @@ out.speed = (t, mode) => {
     }
     return fmtRate(s.medianNs);
   };
-  let md = `### Speed\n\nSignatures per second, one at a time (higher is better), median of ${speedRounds} processes. Sigflint first, then the other libraries alphabetically. “wrong signature” means the library’s result differed from botocore’s for that request, so it was not timed; a blank means the library does not offer that API.\n`;
+  let md = `### Speed\n\nSignatures per second, one at a time (higher is better), median of ${speedRounds} rounds, each a library’s best of 3 processes. Sigflint first, then the other libraries alphabetically. “wrong signature” means the library’s result differed from botocore’s for that request, so it was not timed; a blank means the library does not offer that API.\n`;
   for (const rt of runtimes) {
     md += `\n**${hdr(rt)}**\n\n| Library | ${workloads.map((w) => w[1]).join(' | ')} |\n|---|${workloads.map(() => '--:').join('|')}|\n`;
     md +=
@@ -405,7 +405,13 @@ out.speed = (t, mode) => {
   const bands = Object.entries(speed.cells)
     .map(([k, c]) => `${k.replace('|', ' ')}: ${c.bandPct.toFixed(0)}%`)
     .join('; ');
-  md += `\nReporting band (the larger of 3% and twice the larger run-to-run range of the two Sigflint control arms): ${bands}. Every gap between Sigflint and another library is far outside its band.\n`;
+  const ties = Object.entries(speed.cells).flatMap(([k, c]) =>
+    Object.entries(c.arms)
+      .filter(([, s]) => s.vsSigflint && !s.vsSigflint.clear)
+      .filter(([arm]) => !arm.startsWith('sigflint'))
+      .map(([arm]) => `${name(arm)} on ${k.replace('|', ' ')}`),
+  );
+  md += `\nReporting band (the larger of 3% and twice the larger run-to-run range of the two Sigflint control arms): ${bands}. ${ties.length === 0 ? 'Every gap between Sigflint and another library is clear: more than twice its band, with ranges that do not overlap.' : `No clear difference from Sigflint (a gap within twice the band, or overlapping ranges): ${ties.join('; ')}. Every other gap is clear.`}\n`;
   tables.push(md);
 }
 
@@ -885,7 +891,7 @@ const speedMore = (runtime) => (/** @type {Theme} */ t, /** @type {string} */ mo
   o += text(
     20,
     y,
-    `Median of ${moreRounds} fresh processes per library, fastest first after Sigflint. Reporting band on ${runtimeName}: ${band}.`,
+    `Median of ${moreRounds} rounds, each the best of 3 processes, fastest first after Sigflint. Reporting band on ${runtimeName}: ${band}.`,
     { size: 11, fill: t.muted },
   );
   y += 22;

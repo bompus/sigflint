@@ -1,5 +1,5 @@
 // Memory of one candidate in one process: <bun|node> memory.mjs <alloc|run> <candidateId> <sigflint entry path (absolute)>
-// Same adapters, workloads and per-workload correctness gate as speed.mjs; only the candidate's own library is loaded.
+// Same adapters, workloads and per-workload correctness gate as speed-together.mjs; only the candidate's own library is loaded.
 //
 // mode alloc, Node (run with a large fixed young generation so a scavenge is rare): heap bytes allocated per call. Calls run in chunks of
 //   CHUNK; the managed-heap growth over a chunk divided by CHUNK is one sample; a chunk during which a collection was seen is discarded.

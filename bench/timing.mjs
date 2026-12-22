@@ -1,51 +1,68 @@
-// Times a JavaScript operation with Tinybench, the host's runner for JS operations. One task invocation is a batch of
-// BATCH calls, so the timer's own cost is spread over the batch; per-call figures are the batch statistic divided by BATCH.
-import { Bench } from 'tinybench';
+// Times JavaScript operations side by side.
 
-export const BATCH = 1000;
+/** Length of one timed block, and how many blocks each operation gets. */
+const BLOCK_MS = 4;
+const BLOCKS = 60;
 
 /**
- * @param {() => string | Promise<string>} call one operation; it returns the signature, whose length is summed so the call cannot be dropped
- * @param {boolean} isSync
- * @param {number} secs timed seconds per task (at least 10 batches), after a warm-up of WARMUP_MS (default 300 ms, at least 4 batches)
- * @returns {Promise<{ nsPerOp: number, batches: number, batchSize: number, rmePct: number, madPct: number, sink: number }>}
+ * Times many operations side by side: every operation runs one short block in turn, again and again, so whatever else the machine is doing slows all of them
+ * alike. The order turns by one place and flips on every pass. An operation's figure is the time per call of its fastest tenth of blocks: other work on the
+ * machine can only add time, and it adds most to a library that hands each call to another thread (WebCrypto), which a median would charge to that library.
+ * @template {{ call: () => string | Promise<string>, isSync: boolean }} T
+ * @param {T[]} operations each call returns a non-empty string; its length is summed so the call cannot be dropped
+ * @returns {Promise<{ operation: T, nsPerOp: number, medianNs: number, blocks: number, blockSize: number, sink: number }[]>}
  */
-export async function timeOperation(call, isSync, secs) {
+export async function timeTogether(operations) {
   let sink = 0;
-  // Tinybench keeps running a task until both the time and the iteration minimum are met, and its defaults (64 measured, 16 warm-up
-  // iterations) are 64,000 and 16,000 calls here: far past the declared windows for a 50 µs signer. 10 and 4 batches keep the windows.
-  const bench = new Bench({
-    time: secs * 1000,
-    warmupTime: Number(process.env.WARMUP_MS ?? 300),
-    iterations: 10,
-    warmupIterations: 4,
-    throws: true,
-  });
-  bench.add(
-    'batch',
-    isSync
-      ? () => {
-          for (let i = 0; i < BATCH; i++) {
-            sink += /** @type {string} */ (call()).length;
-          }
-        }
-      : async () => {
-          for (let i = 0; i < BATCH; i++) {
-            sink += (await call()).length;
-          }
-        },
-  );
-  await bench.run();
-  const result = /** @type {import('tinybench').Task} */ (bench.tasks[0]).result;
-  if (result.state !== 'completed') {
-    throw new Error(`Tinybench task ended in state ${result.state}`);
-  }
-  return {
-    nsPerOp: Math.round((result.latency.p50 / BATCH) * 1e6),
-    batches: result.latency.samplesCount,
-    batchSize: BATCH,
-    rmePct: result.latency.rme, // the error of the MEAN, as Tinybench computes it
-    madPct: (100 * result.latency.mad) / result.latency.p50, // the spread of the batches around the median we report
-    sink,
+  /** @param {T} operation @param {number} calls */
+  const block = async ({ call, isSync }, calls) => {
+    const start = performance.now();
+    if (isSync) {
+      for (let i = 0; i < calls; i++) {
+        sink += /** @type {string} */ (call()).length;
+      }
+    } else {
+      for (let i = 0; i < calls; i++) {
+        sink += (await call()).length;
+      }
+    }
+    return performance.now() - start;
   };
+  const state = operations.map((operation) => ({
+    operation,
+    calls: 1,
+    ns: /** @type {number[]} */ ([]),
+  }));
+  // warm-up: grow each block to BLOCK_MS, then settle its size over a few more passes while the compilers finish
+  for (const s of state) {
+    while ((await block(s.operation, s.calls)) < BLOCK_MS) {
+      s.calls *= 2;
+    }
+  }
+  for (let pass = 0; pass < 25; pass++) {
+    for (const s of state) {
+      const ms = await block(s.operation, s.calls);
+      s.calls = Math.max(1, Math.round((s.calls * BLOCK_MS) / Math.max(ms, BLOCK_MS / 8)));
+    }
+  }
+  for (let pass = 0; pass < BLOCKS; pass++) {
+    const turn = pass % state.length;
+    const order = [...state.slice(turn), ...state.slice(0, turn)];
+    for (const s of pass % 2 ? order.reverse() : order) {
+      s.ns.push(((await block(s.operation, s.calls)) * 1e6) / s.calls);
+    }
+  }
+  /** @param {number[]} values @param {number} share */
+  const quantile = (values, share) =>
+    /** @type {number} */ (values.toSorted((a, b) => a - b)[Math.floor(share * values.length)]);
+  return state.map(({ operation, calls, ns }) => {
+    return {
+      operation,
+      nsPerOp: Math.round(quantile(ns, 0.1)),
+      medianNs: Math.round(quantile(ns, 0.5)),
+      blocks: ns.length,
+      blockSize: calls,
+      sink,
+    };
+  });
 }

@@ -82,39 +82,6 @@ test('each retained regression baseline regenerates its own saved summary', { sk
   }
 });
 
-test('admission reports accept native and combined receipts without losing zero', { skip }, () => {
-  const dir = mkdtempSync(join(tmpdir(), 'sigflint-admission-'));
-  try {
-    const rows = [
-      { part: 'historical', combined_busy_cores: 1.5 },
-      { part: 'native', busy_cores: 0.5 },
-      { part: 'combined-zero', combined_busy_cores: 0, busy_cores: 2 },
-    ].map(({ part, ...cores }) => ({
-      kind: 'admit',
-      part,
-      receipt: { admit: true, mem_full_psi_ms_max: 0, io_full_psi_ms_max: 0, ...cores },
-    }));
-    const file = join(dir, 'admission.jsonl');
-    writeFileSync(file, rows.map((row) => JSON.stringify(row)).join('\n'));
-    const output = execFileSync(
-      process.execPath,
-      [fileURLToPath(new URL('bench/admission-summary.mjs', root)), file],
-      { encoding: 'utf8' },
-    );
-    for (const [part, value] of [
-      ['historical', 1.5],
-      ['native', 0.5],
-      ['combined-zero', 0],
-    ]) {
-      assert.ok(
-        output.includes(`| ${part} | 0 | 0 | 1 | 0 | none | ${value}, ${value}, ${value} |`),
-      );
-    }
-  } finally {
-    rmSync(dir, { recursive: true });
-  }
-});
-
 /** @param {object[]} samples */
 function analyzeSpeed(samples) {
   const dir = mkdtempSync(join(tmpdir(), 'sigflint-speed-'));

@@ -1,9 +1,8 @@
 // Signing cores of S3 clients, with decoded object keys rather than serialized URLs.
 // Source dependencies are pinned because lean-s3 and tiny-oss do not export their cores. The TypeScript cores run from bundles
 // that compat/build-clients.mjs compiles (run it first), so Node and Bun load the same JavaScript: Node does not strip types under node_modules.
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { CREDS, REGION } from './adapters.mjs';
+import { CREDS, REGION, payloadHash } from './adapters.mjs';
 /** @typedef {import('./screen.mjs').CorpusCase} CorpusCase */
 /** @typedef {import('./adapters.mjs').Adapter} Adapter */
 
@@ -16,11 +15,22 @@ const version = (name) =>
   JSON.parse(readFileSync(new URL(source(`${name}/package.json`)), 'utf8')).version;
 /** @param {CorpusCase} c */
 const stamp = (c) => /** @type {CorpusCase & { stamp?: string }} */ (c).stamp ?? '20130524T000000Z';
-/** @param {CorpusCase} c */
-const date = (c) =>
-  new Date(
-    stamp(c).replace(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/, '$1-$2-$3T$4:$5:$6Z'),
-  );
+/** @type {WeakMap<object, Date>} */
+const dates = new WeakMap();
+/**
+ * The signing time, parsed once per case: a client reads its clock, it does not parse a date.
+ * @param {CorpusCase} c
+ */
+function date(c) {
+  let got = dates.get(c);
+  if (!got) {
+    got = new Date(
+      stamp(c).replace(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/, '$1-$2-$3T$4:$5:$6Z'),
+    );
+    dates.set(c, got);
+  }
+  return got;
+}
 /**
  * The decoded key and query pairs come from the reference canonical request, which a caller of these clients already holds
  * as a key and options. They are parsed once per case so the timed call holds only each client's own signing work.
@@ -61,8 +71,7 @@ function unsupported(c) {
   return null;
 }
 /** @param {CorpusCase} c */
-const payload = (c) =>
-  c.unsigned ? 'UNSIGNED-PAYLOAD' : createHash('sha256').update(c.body).digest('hex');
+const payload = (c) => (c.unsigned ? 'UNSIGNED-PAYLOAD' : payloadHash(c.body));
 /**
  * @param {CorpusCase} c
  * @param {string} hash the payload hash, computed once per call by the caller
@@ -76,7 +85,7 @@ const headers = (c, hash) => ({
 });
 
 /**
- * @param {string[]} [only] client ids to load (s3mini, tiny-oss, lean-s3, s3-lite-client); without it all four load. A memory or
+ * @param {string[]} [only] client ids to load (s3mini, tiny-oss, lean-s3, s3-lite-client, fast-s3); without it all five load. A memory or
  * import-time process loads just its own client, so it carries none of the others.
  * @returns {Promise<Adapter[]>}
  */
@@ -222,10 +231,49 @@ export async function loadClientAdapters(only) {
       },
     });
   }
+  if (want('fast-s3')) {
+    // The package exports only its client, so its signer is loaded by file from the installed package.
+    const { Signer } = await import(source('@platformatic/fast-s3/dist/signer.js'));
+    const { encode, encodePath } = await import(source('@platformatic/fast-s3/dist/serde.js'));
+    /** @type {Map<string, { sign(input: object): void }>} */
+    const signers = new Map();
+    adapters.push({
+      id: 'fast-s3',
+      label: 'fast-s3 signing core',
+      kind: 'sync',
+      version: version('@platformatic/fast-s3'),
+      unsupported: () => null,
+      sign(c) {
+        const { key, pairs, host } = input(/** @type {CorpusCase} */ (c));
+        const region = c.region ?? REGION;
+        // Its client keeps one signer per region and service.
+        let signer = signers.get(region);
+        if (!signer) {
+          signer = /** @type {{ sign(input: object): void }} */ (new Signer(region, 's3'));
+          signers.set(region, signer);
+        }
+        // Its core takes lowercase header names in a flat list and an already sorted, encoded query. It adds the date, payload hash and token itself.
+        const list = ['host', host];
+        for (const name of Object.keys(c.headers)) {
+          list.push(name.toLowerCase(), /** @type {string} */ (c.headers[name]));
+        }
+        signer.sign({
+          method: c.method,
+          path: '/' + encodePath(key),
+          query: pairs.map(([k, v]) => `${encode(k)}=${encode(v)}`).join('&'),
+          headers: list,
+          payloadHash: payload(/** @type {CorpusCase} */ (c)),
+          credentials: c.token ? { ...CREDS, sessionToken: c.token } : CREDS,
+          time: date(/** @type {CorpusCase} */ (c)).getTime(),
+        });
+        return /** @type {string} */ (list.at(-1)).slice(-64);
+      },
+    });
+  }
   return adapters;
 }
 
-export const CLIENT_IDS = new Set(['s3mini', 'tiny-oss', 'lean-s3', 's3-lite-client']);
+export const CLIENT_IDS = new Set(['s3mini', 'tiny-oss', 'lean-s3', 's3-lite-client', 'fast-s3']);
 /**
  * The one adapter a memory or import-time process measures: a client's own signing core, or an older library through loadAdapters.
  * @param {string} oursPath

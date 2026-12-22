@@ -154,7 +154,7 @@ export function loadExpectedFigures(rootDir) {
   const v4aPresignBun = more.alone['sigv4a-presign'].bunNs;
   const v4aAll = [v4aHeaderNode, v4aHeaderBun, v4aPresignNode, v4aPresignBun];
 
-  /** @type {number[]} */
+  /** @type {{ id: string, times: number }[]} */
   const multipliers = [];
   for (const c of Object.values(speed.cells)) {
     const base = c.arms['sigflint-A']?.medianNs;
@@ -163,17 +163,21 @@ export function loadExpectedFigures(rootDir) {
     }
     for (const [id, a] of Object.entries(c.arms)) {
       if (!id.startsWith('sigflint') && a.status === 'ok' && typeof a.medianNs === 'number') {
-        multipliers.push(a.medianNs / base);
+        multipliers.push({ id, times: a.medianNs / base });
       }
     }
   }
   for (const row of more.more) {
-    for (const v of Object.values(row.libraries)) {
+    for (const [id, v] of Object.entries(row.libraries)) {
       if (v && typeof v === 'object' && typeof v.times === 'number') {
-        multipliers.push(v.times);
+        multipliers.push({ id, times: v.times });
       }
     }
   }
+
+  // the library closest to Sigflint on the plain GET, and all the rest
+  const closest = multipliers.filter((m) => m.id === nextFastest[0]).map((m) => m.times);
+  const others = multipliers.filter((m) => m.id !== nextFastest[0]).map((m) => m.times);
 
   /** @param {string} metric @param {'node' | 'bun'} rt @param {string} wl */
   const memMedian = (metric, rt, wl) => {
@@ -220,8 +224,10 @@ export function loadExpectedFigures(rootDir) {
     v4aHeaderBun: fmtRate(v4aHeaderBun),
     v4aPresignNode: fmtRate(v4aPresignNode),
     v4aPresignBun: fmtRate(v4aPresignBun),
-    multLo: Math.min(...multipliers).toFixed(1),
-    multHi: String(Math.round(Math.max(...multipliers))),
+    closestLo: Math.min(...closest).toFixed(1),
+    closestHi: Math.max(...closest).toFixed(1),
+    // rounded down: the text says "at least"
+    othersLo: (Math.floor(Math.min(...others) * 10) / 10).toFixed(1),
     nodeS3: nodeS3Ns.map((v) => fmtRate(v)),
     bunS3: bunS3Ns.map((v) => fmtRate(v)),
     nodeMore: nodeMoreNs.map((v) => fmtRate(v)),
@@ -347,7 +353,7 @@ export function checkDocNumbers({ rootDir, readmeText, benchmarksDocText }) {
   expectExact(
     'README.md speed multiplier and runtime versions',
     readme,
-    `Sigflint is ${exp.multLo} to ${exp.multHi} times as fast as the other libraries on the requests they sign correctly on Node and Bun. Measured on Node ${exp.nodeVer} and Bun ${exp.bunVer} (`,
+    `Sigflint is ${exp.closestLo} to ${exp.closestHi} times as fast as \`${exp.nextFastestLib}\`, the closest library, and at least ${exp.othersLo} times as fast as the others, on the requests they sign correctly on Node and Bun. Measured on Node ${exp.nodeVer} and Bun ${exp.bunVer} (`,
   );
   expectExact(
     'README.md bundle size',

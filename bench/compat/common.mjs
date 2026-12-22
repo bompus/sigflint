@@ -59,4 +59,5 @@ export const IDS = [
   'tiny-oss',
   'lean-s3',
   's3-lite-client',
+  'fast-s3',
 ];
