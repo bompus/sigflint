@@ -126,10 +126,7 @@ function canonicalPathGeneral(pathname) {
   tables();
   let out = '';
   for (let i = 0; i < path.length; i++) {
-    out +=
-      /** @type {string[]} */ (queryTable)[path.charCodeAt(i)] === path[i] || path[i] === '/'
-        ? path[i]
-        : /** @type {string[]} */ (queryTable)[path.charCodeAt(i)];
+    out += /** @type {string[]} */ (pathTable)[path.charCodeAt(i)];
   }
   return out;
 }
@@ -456,13 +453,26 @@ export function authorize(prepared, accessKeyId, signature) {
 }
 
 /**
+ * Adds a derived key to a cache of at most 1,000; the oldest makes room.
+ * @template K
+ * @param {Map<string, K>} cache
+ * @param {string} id
+ * @param {K} key
+ */
+export function remember(cache, id, key) {
+  if (cache.size >= 1000) {
+    cache.delete(/** @type {string} */ (cache.keys().next().value));
+  }
+  cache.set(id, key);
+}
+
+/**
  * @param {(key: string | Uint8Array, data: string) => Uint8Array} hmac
  * @returns {(secretAccessKey: string, date: string, region: string, service: string) => Uint8Array}
  */
 export function createKeys(hmac) {
   /** @type {Map<string, Uint8Array>} */
   const signingKeys = new Map();
-  const maxSigningKeys = 1000;
 
   // the key used last is checked first, which skips building the lookup string on repeated calls
   /** @type {string | undefined} */
@@ -492,10 +502,7 @@ export function createKeys(hmac) {
         hmac(hmac(hmac('AWS4' + secretAccessKey, date), region), service),
         'aws4_request',
       );
-      if (signingKeys.size >= maxSigningKeys) {
-        signingKeys.delete(/** @type {string} */ (signingKeys.keys().next().value));
-      }
-      signingKeys.set(cacheKey, signingKey);
+      remember(signingKeys, cacheKey, signingKey);
     }
     lastSecret = secretAccessKey;
     lastDate = date;

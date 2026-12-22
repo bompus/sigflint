@@ -1,6 +1,6 @@
 // Cloudflare Workers without nodejs_compat, browsers, and anywhere else that has WebCrypto but not node:crypto.
 // WebCrypto only offers promises, so this entry returns a promise; everything else matches the other entries.
-import { payloadHashOf, prepare, stringToSign, authorize } from './base.js';
+import { payloadHashOf, prepare, stringToSign, authorize, remember } from './base.js';
 import { preparePresign, presignedUrl } from './presign.js';
 import { asymmetric, withRegionSet, regionSetQuery, kdfInput, scalarFrom } from './v4a.js';
 import {
@@ -49,7 +49,6 @@ const deriveKey = async (key, data) => importKey(await subtle.sign('HMAC', key, 
 
 /** @type {Map<string, CryptoKey>} */
 const signingKeys = new Map();
-const maxSigningKeys = 1000;
 /** @type {string | undefined} */
 let lastSecret;
 /** @type {string | undefined} */
@@ -85,10 +84,7 @@ async function getSigningKey(secretAccessKey, date, region, service) {
       await deriveKey(await deriveKey(dateKey, region), service),
       'aws4_request',
     );
-    if (signingKeys.size >= maxSigningKeys) {
-      signingKeys.delete(/** @type {string} */ (signingKeys.keys().next().value));
-    }
-    signingKeys.set(cacheKey, signingKey);
+    remember(signingKeys, cacheKey, signingKey);
   }
   lastSecret = secretAccessKey;
   lastDate = date;
@@ -149,10 +145,7 @@ async function getAsymmetricKey({ accessKeyId, secretAccessKey }) {
         ]);
       }
     }
-    if (asymmetricKeys.size >= 1000) {
-      asymmetricKeys.delete(/** @type {string} */ (asymmetricKeys.keys().next().value));
-    }
-    asymmetricKeys.set(id, key);
+    remember(asymmetricKeys, id, key);
   }
   return key;
 }

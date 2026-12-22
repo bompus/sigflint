@@ -68,9 +68,9 @@ export function canonicalTrailers(trailers) {
  * @param {Uint8Array} data
  */
 export function frameChunk(signature, data) {
-  const head = utf8.encode(`${data.length.toString(16)};chunk-signature=${signature}\r\n`);
+  const head = `${data.length.toString(16)};chunk-signature=${signature}\r\n`; // ASCII: the signature is hex
   const out = new Uint8Array(head.length + data.length + 2);
-  out.set(head);
+  utf8.encodeInto(head, out);
   out.set(data, head.length);
   out[out.length - 2] = 13;
   out[out.length - 1] = 10;

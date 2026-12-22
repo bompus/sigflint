@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { entries } from './entry.js';
+import { scalarFrom } from '../src/v4a.js';
 import { credentials, now } from './helpers.js';
 
 const url = new URL('https://examplebucket.s3.amazonaws.com/test.txt');
@@ -280,4 +281,53 @@ for (const [
     ).sign(message, now + 5);
     assert.deepEqual(a, b);
   });
+
+  test(`${name}: a lone carriage return is refused like any other line break`, async () => {
+    await rejects(
+      () => getAuthHeaders({ ...request, signHeaders: { 'x-amz-meta-a': 'a\rb' } }, credentials),
+      TypeError,
+      /line break/,
+    );
+    const signer = chunkSigner(await chunkedHeaders(), credentials);
+    await rejects(() => signer.end({ 'x-amz\rmeta': 'v' }), TypeError, /line break/);
+  });
+
+  test(`${name}: several trailers are sent in name order with trimmed values`, async () => {
+    const end = async (/** @type {Record<string, string>} */ trailers) =>
+      text(await chunkSigner(await chunkedHeaders(), credentials).end(trailers));
+    const sent = await end({ 'x-b': ' 2 ', 'X-A': '1' });
+    assert.match(sent, /\r\nx-a:1\r\nx-b:2\r\nx-amz-trailer-signature:/);
+    assert.equal(sent, await end({ 'x-a': '1', 'x-b': '2' }));
+  });
+
+  test(`${name}: a URL that already has a signature or an algorithm is not presigned again`, async () => {
+    for (const query of ['X-Amz-Signature=ab', 'X-Amz-Algorithm=AWS4-HMAC-SHA256']) {
+      await rejects(
+        () => presign({ ...request, url: new URL(`${url}?${query}`) }, credentials),
+        TypeError,
+        /already presigned/,
+      );
+    }
+  });
 }
+
+test('a string to sign too long for the one-shot HMAC gets the same signature from every entry', async () => {
+  const long = { ...request, region: 'r'.repeat(1000) };
+  const signatures = await Promise.all(
+    entries.map(async ([, entry]) => (await entry.getAuthHeaders(long, credentials)).authorization),
+  );
+  assert.equal(new Set(signatures).size, 1);
+});
+
+test('a SigV4a scalar above the curve order minus two is refused, so the next one is derived', () => {
+  const limit = Uint8Array.from(
+    Buffer.from('ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc63254f', 'hex'),
+  );
+  const above = limit.slice();
+  above[31] = /** @type {number} */ (above[31]) + 1;
+  assert.equal(
+    Buffer.from(/** @type {Uint8Array} */ (scalarFrom(limit))).toString('hex'),
+    'ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632550',
+  );
+  assert.equal(scalarFrom(above), undefined);
+});

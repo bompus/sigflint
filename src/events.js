@@ -51,13 +51,19 @@ const datePrefix = /* @__PURE__ */ utf8.encode('\x05:date\x08');
 const signaturePrefix = /* @__PURE__ */ utf8.encode('\x10:chunk-signature\x06\0\x20');
 
 /**
- * The :date header of an event: name, type 8 (timestamp), milliseconds since the epoch as 8 bytes.
+ * The :date header of an event: name, type 8 (timestamp), milliseconds since the epoch as 8 bytes. The bytes are written one by one, because on Node.js a
+ * DataView moves so small an array out of the JavaScript heap, which costs more than hashing it.
  * @param {number} ms
+ * @param {Uint8Array} [out] - 15 bytes to write it in
  */
-export function dateHeader(ms) {
-  const out = new Uint8Array(15);
+export function dateHeader(ms, out = new Uint8Array(15)) {
+  const time = Math.floor(ms);
+  const high = Math.floor(time / 0x100000000);
   out.set(datePrefix);
-  new DataView(out.buffer).setBigInt64(7, BigInt(Math.floor(ms)));
+  for (let i = 0; i < 4; i++) {
+    out[7 + i] = high >>> (24 - 8 * i);
+    out[11 + i] = time >>> (24 - 8 * i);
+  }
   return out;
 }
 
@@ -125,10 +131,11 @@ export function createEventSigner({ hexHash, hmacHex, getSigningKey }) {
   return function eventSigner(authHeaders, credentials) {
     const seed = seedOf(authHeaders);
     let previous = seed.signature;
+    const header = new Uint8Array(15); // written again for every event
     return {
       sign(message, now = Date.now()) {
         const { datetime, scope, date } = eventScope(now, seed.region, seed.service);
-        const header = dateHeader(now);
+        dateHeader(now, header);
         previous = hmacHex(
           getSigningKey(credentials.secretAccessKey, date, seed.region, seed.service),
           eventStringToSign(datetime, scope, previous, hexHash(header), hexHash(message)),

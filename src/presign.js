@@ -122,7 +122,6 @@ export function preparePresign(request, credentials, payloadHash, scheme = symme
     region,
     service,
     credentialScope,
-    signedHeaders,
     algorithm: scheme.algorithm,
     base: `${protocol}//${host}${pathname}`,
     query,

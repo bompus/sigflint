@@ -1,5 +1,6 @@
 // SigV4a's ECDSA P-256 for the entries that have node:crypto (Node, Deno, Bun). The key is rebuilt from the derived scalar; ECDH supplies the public point that a JWK needs.
 import crypto from 'node:crypto';
+import { remember } from './base.js';
 import { deriveP256 } from './v4a.js';
 
 /** @param {Uint8Array} bytes */
@@ -49,10 +50,7 @@ export function ecdsa(credentials, text, hmac) {
   let key = keys.get(id);
   if (key === undefined) {
     key = privateKey(deriveP256(hmac, accessKeyId, secretAccessKey));
-    if (keys.size >= 1000) {
-      keys.delete(/** @type {string} */ (keys.keys().next().value));
-    }
-    keys.set(id, key);
+    remember(keys, id, key);
   }
   lastAccessKeyId = accessKeyId;
   lastSecret = secretAccessKey;

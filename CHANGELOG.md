@@ -6,6 +6,7 @@
 
 - Presigned URLs sign about 2.5 times as fast on Node.js and Bun when the URL has no query, about 1.6 times with an encoded one, and about 5 times with a long session token used again, which is now kept in memory between calls (see `SECURITY.md`). The signatures are the same. A bundle with `presign` grows by about 0.3 kB minified.
 - Event-stream messages of 4 KiB sign about 2.5 times as fast on Node.js and 3.5 times on Bun, using the runtime's own CRC-32 where it has one.
+- Small event-stream messages (100 bytes) sign about 1.3 times as fast on Node.js and 1.1 times on Bun.
 - Requests to services other than S3 whose path needs no clean-up sign about 1.3 times as fast.
 - In `sigflint/web`, chunks and event messages signed at the same time are hashed side by side, about 1.8 times as fast for 64 KiB chunks. The bytes are the same.
 - The comparison includes `@platformatic/fast-s3`, whose signer is the fastest of the other libraries: Sigflint is 1.0 to 1.3 times as fast.
