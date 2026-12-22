@@ -29,7 +29,7 @@ Declared 2026-12-22, before the run that counts. It replaces the method of [the 
 
 ## Adapter correction
 
-Until this run the adapters of the S3 clients parsed the signing date with a regular expression on every timed call, and those of the libraries that take a payload hash from their caller hashed an empty body with `createHash`. Neither is the library's work, and Sigflint was charged for neither. The date is now parsed once per case, an empty body uses the constant every client has, and other bodies use the one-shot `crypto.hash`. The earlier figures for every other library except `@wdl-dev/aws-sigv4` were therefore slower than they should have been, and are not comparable with these.
+Until this run the adapters of `fast-s3`, `lean-s3`, `s3-lite-client` and `tiny-oss` parsed the signing date with a regular expression on every timed call, and those of the libraries that take a payload hash from their caller hashed an empty body with `createHash`. Neither is the library's work, and Sigflint was charged for neither. The date is now parsed once per case, an empty body uses the constant every client has, and other bodies use the one-shot `crypto.hash`. The earlier figures for every other library except `@wdl-dev/aws-sigv4` and `s3mini` were therefore slower than they should have been, and are not comparable with these.
 
 ## Runs that do not count
 

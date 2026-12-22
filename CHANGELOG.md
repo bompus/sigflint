@@ -16,7 +16,7 @@
 
 ### Fixed
 
-- The benchmark had charged most of the other libraries for hashing an empty body, and the S3 clients also for parsing a date, on every call, so `docs/benchmarks.md` and the README overstated Sigflint's lead. On the plain S3 GET on Node, `lean-s3` takes 2.3 times as long as Sigflint, not 3.1 times. Every figure was measured again.
+- The benchmark had charged most of the other libraries for hashing an empty body, and `lean-s3`, `s3-lite-client` and `tiny-oss` also for parsing a date, on every call, so `docs/benchmarks.md` and the README overstated Sigflint's lead. On the plain S3 GET on Node, `lean-s3` takes 2.3 times as long as Sigflint, not 3.1 times. Every figure was measured again.
 
 ## 1.0.7 - 2026-12-21
 
