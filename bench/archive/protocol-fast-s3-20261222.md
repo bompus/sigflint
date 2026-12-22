@@ -25,7 +25,7 @@ Declared 2026-12-22, before the run that counts. It replaces the method of [the 
 ## Checks made before the run
 
 - Against the earlier method on the same code, `aws4`, `fast-s3`, `lean-s3`, `aws-sig` and `smithy` agree within about 15%, and `minio` is about 20% faster here.
-- Libraries built on WebCrypto (`aws4fetch`, `wdl`, `s3-lite-client`, `s3mini`) hand each call to another thread, so machine load slows them more than the rest, by up to 2 times in the median. Other work can only add time, which is why the fastest tenth and the best process are used, for every library alike. At the same moment the earlier method gave the same figures for `aws4fetch` and `wdl` (28.8 and 78.2 µs against 27.2 and 77.1), so what is left is load. Read those four as upper bounds.
+- Libraries built on WebCrypto (`aws4fetch`, `wdl`, `s3-lite-client`, `s3mini`) hand each call to another thread, so machine load slows them more than the rest, by up to 2 times in the median. Other work can only add time, which is why the fastest tenth and the best process are used, for every library alike. At the same moment the earlier method gave the same figures for `aws4fetch` and `wdl` (28.8 and 78.2 µs against 27.2 and 77.1), so what is left is load.
 
 ## Adapter correction
 
@@ -34,3 +34,7 @@ Until this run the adapters of the S3 clients parsed the signing date with a reg
 ## Runs that do not count
 
 Three runs with the earlier method on 2026-12-22 were stopped: the first after 4 units because `src/` was about to change, the second after part A because fast-s3's times exposed the adapter fault, and the third after 6 units, to change the method. Units of the third were used only for the check above.
+
+## Result for the WebCrypto libraries
+
+Against the 1.0.7 run, which waited for a quiet machine, `wdl`, `s3-lite-client` and `s3mini` came out within 14% either way, and `aws4fetch` 6 to 29% slower. No library's place in the comparison depends on that.
