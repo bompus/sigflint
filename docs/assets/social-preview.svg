@@ -1,17 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-labelledby="sigflint-social-preview-title sigflint-social-preview-desc" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
-  <title id="sigflint-social-preview-title">Sigflint: Fast SigV4 and SigV4a signing for every AWS service</title>
-  <desc id="sigflint-social-preview-desc">Sigflint banner: Fast SigV4 and SigV4a signing for every AWS service — Headers and presigned URLs, SigV4a, Chunked uploads and event streams, No dependencies. Zero dependencies · Node, Bun, Deno, Workers, browsers · MIT.</desc>
+  <title id="sigflint-social-preview-title">Sigflint: Fast AWS request signing for JavaScript and TypeScript</title>
+  <desc id="sigflint-social-preview-desc">Sigflint social preview: Fast AWS request signing for JavaScript and TypeScript — Every AWS service, Headers and presigned URLs, SigV4 and SigV4a, No dependencies. Zero dependencies · Node, Bun, Deno, Workers, browsers · MIT.</desc>
   <defs>
     <linearGradient id="sigflint-social-preview-bg" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#070b18"/>
       <stop offset="55%" stop-color="#0a1024"/>
       <stop offset="100%" stop-color="#081220"/>
     </linearGradient>
-    <radialGradient id="sigflint-social-preview-glow-a" cx="82%" cy="18%" r="48%">
-      <stop offset="0%" stop-color="#14b8a6" stop-opacity="0.16"/>
-      <stop offset="100%" stop-color="#14b8a6" stop-opacity="0"/>
+    <radialGradient id="sigflint-social-preview-glow-a" cx="86%" cy="14%" r="50%">
+      <stop offset="0%" stop-color="#5eead4" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#5eead4" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="sigflint-social-preview-glow-b" cx="16%" cy="86%" r="52%">
+    <radialGradient id="sigflint-social-preview-glow-b" cx="10%" cy="92%" r="52%">
       <stop offset="0%" stop-color="#6366f1" stop-opacity="0.18"/>
       <stop offset="100%" stop-color="#6366f1" stop-opacity="0"/>
     </radialGradient>
@@ -20,7 +20,7 @@
     </pattern>
     <linearGradient id="sigflint-social-preview-brand" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#5eead4"/>
-      <stop offset="52%" stop-color="#67b7f7"/>
+      <stop offset="50%" stop-color="#67b7f7"/>
       <stop offset="100%" stop-color="#8ba4fb"/>
     </linearGradient>
     <linearGradient id="sigflint-social-preview-mark" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -33,29 +33,32 @@
   <rect width="1280" height="640" fill="url(#sigflint-social-preview-grid)"/>
   <rect width="1280" height="640" fill="url(#sigflint-social-preview-glow-a)"/>
   <rect width="1280" height="640" fill="url(#sigflint-social-preview-glow-b)"/>
-  <g transform="translate(96, 100)">
-    <g aria-hidden="true" transform="translate(0, 0)">
-    <g transform="scale(0.84)">
-      <rect x="0" y="0" width="110" height="14" rx="7" fill="url(#sigflint-social-preview-mark)"/>
-      <rect x="0" y="29" width="74" height="14" rx="7" fill="url(#sigflint-social-preview-mark)"/>
-      <rect x="0" y="58" width="96" height="14" rx="7" fill="url(#sigflint-social-preview-mark)"/>
-      <rect x="0" y="87" width="56" height="14" rx="7" fill="url(#sigflint-social-preview-mark)"/>
-      <path d="M98 70 L102 91 L123 95 L102 99 L98 120 L94 99 L73 95 L94 91 Z" fill="url(#sigflint-social-preview-mark)"/>
+  <g transform="translate(80, 48)">
+    <g aria-hidden="true" transform="scale(1.1333)" fill="url(#sigflint-social-preview-mark)">
+      <rect width="110" height="14" rx="7"/>
+      <rect y="29" width="74" height="14" rx="7"/>
+      <rect y="58" width="96" height="14" rx="7"/>
+      <rect y="87" width="56" height="14" rx="7"/>
+      <path d="M98 70 L102 91 L123 95 L102 99 L98 120 L94 99 L73 95 L94 91 Z"/>
     </g>
-    </g>
-    <text x="0" y="216" font-size="104" font-weight="800" letter-spacing="-2.5" fill="url(#sigflint-social-preview-brand)">Sigflint</text>
-    <text x="2" y="272" font-size="34" font-weight="400" fill="#cbd5e1">Fast SigV4 and SigV4a signing for every AWS service</text>
-    <g transform="translate(0, 314)">
-      <rect x="0" y="0" width="286" height="42" rx="21" fill="rgba(15, 23, 42, 0.55)" stroke="#94a3b8" stroke-opacity="0.65" stroke-width="1.4"/>
-      <text x="143" y="27" font-size="18" font-weight="600" fill="#e2e8f0" text-anchor="middle">Headers and presigned URLs</text>
-      <rect x="298" y="0" width="99" height="42" rx="21" fill="rgba(15, 23, 42, 0.55)" stroke="#94a3b8" stroke-opacity="0.65" stroke-width="1.4"/>
-      <text x="347.5" y="27" font-size="18" font-weight="600" fill="#e2e8f0" text-anchor="middle">SigV4a</text>
-      <rect x="409" y="0" width="359" height="42" rx="21" fill="rgba(15, 23, 42, 0.55)" stroke="#94a3b8" stroke-opacity="0.65" stroke-width="1.4"/>
-      <text x="588.5" y="27" font-size="18" font-weight="600" fill="#e2e8f0" text-anchor="middle">Chunked uploads and event streams</text>
-      <rect x="780" y="0" width="194" height="42" rx="21" fill="rgba(15, 23, 42, 0.55)" stroke="#94a3b8" stroke-opacity="0.65" stroke-width="1.4"/>
-      <text x="877" y="27" font-size="18" font-weight="600" fill="#e2e8f0" text-anchor="middle">No dependencies</text>
+    <text x="172" y="114" font-size="128" font-weight="800" letter-spacing="-3.08" fill="url(#sigflint-social-preview-brand)">Sigflint</text>
+    <text x="2" y="226" font-size="50" font-weight="400" fill="#cbd5e1">Fast AWS request signing for</text>
+    <text x="2" y="286" font-size="50" font-weight="400" fill="#cbd5e1">JavaScript and TypeScript</text>
+    <g transform="translate(0, 326)">
+      <g transform="translate(0, 0)">
+        <rect x="0" y="0" width="360" height="60" rx="30" fill="#11182c" stroke="#64748b" stroke-opacity="0.65" stroke-width="1.4"/>
+        <text x="180" y="39" font-size="30" font-weight="600" fill="#e2e8f0" text-anchor="middle">Every AWS service</text>
+        <rect x="374" y="0" width="516" height="60" rx="30" fill="#11182c" stroke="#64748b" stroke-opacity="0.65" stroke-width="1.4"/>
+        <text x="632" y="39" font-size="30" font-weight="600" fill="#e2e8f0" text-anchor="middle">Headers and presigned URLs</text>
+      </g>
+      <g transform="translate(0, 74)">
+        <rect x="0" y="0" width="347" height="60" rx="30" fill="#11182c" stroke="#64748b" stroke-opacity="0.65" stroke-width="1.4"/>
+        <text x="173.5" y="39" font-size="30" font-weight="600" fill="#e2e8f0" text-anchor="middle">SigV4 and SigV4a</text>
+        <rect x="361" y="0" width="330" height="60" rx="30" fill="#11182c" stroke="#64748b" stroke-opacity="0.65" stroke-width="1.4"/>
+        <text x="526" y="39" font-size="30" font-weight="600" fill="#e2e8f0" text-anchor="middle">No dependencies</text>
+      </g>
     </g>
   </g>
-  <text x="96" y="586" font-size="21" font-weight="400" fill="#94a3b8">Zero dependencies · Node, Bun, Deno, Workers, browsers · MIT</text>
-  <text x="1184" y="586" font-size="21" font-weight="700" fill="#e2e8f0" text-anchor="end">github.com/bompus/sigflint</text>
+  <text x="80" y="588" font-size="22" font-weight="400" fill="#94a3b8">Zero dependencies · Node, Bun, Deno, Workers, browsers · MIT</text>
+  <text x="1200" y="588" font-size="22" font-weight="700" fill="#e2e8f0" text-anchor="end">github.com/bompus/sigflint</text>
 </svg>

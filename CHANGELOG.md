@@ -6,6 +6,7 @@
 
 - The README, `docs/benchmarks.md` and their charts give signing speed as signatures per second, one at a time, instead of microseconds per signature.
 - The banners, social preview, charts and documentation write the project name as Sigflint. The package name stays `sigflint`.
+- The README banner and social preview use larger text and say that Sigflint signs AWS requests for JavaScript and TypeScript.
 
 ## 1.0.7 - 2026-12-21
 

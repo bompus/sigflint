@@ -9,11 +9,11 @@ All banner artwork is generated from [`scripts/make-banners.mjs`](../../scripts/
 Regenerate the SVG banners (no external tools required):
 
 ```sh
-node scripts/make-banners.mjs
+bun scripts/make-banners.mjs
 ```
 
 Regenerate the SVG banners and `social-preview.png` (requires `rsvg-convert`, `resvg`, or headless Chrome/Chromium via `CHROME_BIN` or `PATH`):
 
 ```sh
-node scripts/make-banners.mjs --png
+bun scripts/make-banners.mjs --png
 ```

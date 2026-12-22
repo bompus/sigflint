@@ -1,7 +1,7 @@
 <h1 align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bompus/sigflint/HEAD/docs/assets/banner-dark.svg?v=2">
-    <img src="docs/assets/banner-light.svg?v=2" alt="Sigflint: Fast SigV4 and SigV4a signing for every AWS service" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bompus/sigflint/HEAD/docs/assets/banner-dark.svg?v=3">
+    <img src="docs/assets/banner-light.svg?v=3" alt="Sigflint: Fast AWS request signing for JavaScript and TypeScript" width="100%">
   </picture>
 </h1>
 

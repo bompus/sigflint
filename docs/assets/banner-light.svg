@@ -1,18 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-labelledby="sigflint-banner-light-title sigflint-banner-light-desc" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
-  <title id="sigflint-banner-light-title">Sigflint: Fast SigV4 and SigV4a signing for every AWS service</title>
-  <desc id="sigflint-banner-light-desc">Sigflint banner: Fast SigV4 and SigV4a signing for every AWS service — Headers and presigned URLs, SigV4a, Chunked uploads and event streams, No dependencies.</desc>
+  <title id="sigflint-banner-light-title">Sigflint: Fast AWS request signing for JavaScript and TypeScript</title>
+  <desc id="sigflint-banner-light-desc">Sigflint banner: Fast AWS request signing for JavaScript and TypeScript — Every AWS service, Headers and presigned URLs, SigV4 and SigV4a, No dependencies.</desc>
   <defs>
     <linearGradient id="sigflint-banner-light-bg" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#f8fafc"/>
       <stop offset="55%" stop-color="#f4f7fb"/>
       <stop offset="100%" stop-color="#eef6f8"/>
     </linearGradient>
-    <radialGradient id="sigflint-banner-light-glow-a" cx="82%" cy="18%" r="48%">
-      <stop offset="0%" stop-color="#14b8a6" stop-opacity="0.11"/>
+    <radialGradient id="sigflint-banner-light-glow-a" cx="86%" cy="14%" r="50%">
+      <stop offset="0%" stop-color="#14b8a6" stop-opacity="0.10"/>
       <stop offset="100%" stop-color="#14b8a6" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="sigflint-banner-light-glow-b" cx="16%" cy="86%" r="52%">
-      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.10"/>
+    <radialGradient id="sigflint-banner-light-glow-b" cx="10%" cy="92%" r="52%">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.09"/>
       <stop offset="100%" stop-color="#6366f1" stop-opacity="0"/>
     </radialGradient>
     <pattern id="sigflint-banner-light-grid" width="40" height="40" patternUnits="userSpaceOnUse">
@@ -20,12 +20,12 @@
     </pattern>
     <linearGradient id="sigflint-banner-light-brand" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#0f766e"/>
-      <stop offset="52%" stop-color="#1d6fa5"/>
+      <stop offset="50%" stop-color="#1d4ed8"/>
       <stop offset="100%" stop-color="#3b4cc0"/>
     </linearGradient>
     <linearGradient id="sigflint-banner-light-mark" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#0f766e"/>
-      <stop offset="55%" stop-color="#1d6fa5"/>
+      <stop offset="55%" stop-color="#1d4ed8"/>
       <stop offset="100%" stop-color="#3b4cc0"/>
     </linearGradient>
   </defs>
@@ -33,27 +33,27 @@
   <rect width="1280" height="320" fill="url(#sigflint-banner-light-grid)"/>
   <rect width="1280" height="320" fill="url(#sigflint-banner-light-glow-a)"/>
   <rect width="1280" height="320" fill="url(#sigflint-banner-light-glow-b)"/>
-  <g transform="translate(88, 68)">
-    <g aria-hidden="true" transform="translate(0, 32)">
-      <rect x="0" y="0" width="110" height="14" rx="7" fill="url(#sigflint-banner-light-mark)"/>
-      <rect x="0" y="29" width="74" height="14" rx="7" fill="url(#sigflint-banner-light-mark)"/>
-      <rect x="0" y="58" width="96" height="14" rx="7" fill="url(#sigflint-banner-light-mark)"/>
-      <rect x="0" y="87" width="56" height="14" rx="7" fill="url(#sigflint-banner-light-mark)"/>
-      <path d="M98 70 L102 91 L123 95 L102 99 L98 120 L94 99 L73 95 L94 91 Z" fill="url(#sigflint-banner-light-mark)"/>
+  <g transform="translate(64, 58)">
+    <g aria-hidden="true" transform="scale(1.0667)" fill="url(#sigflint-banner-light-mark)">
+      <rect width="110" height="14" rx="7"/>
+      <rect y="29" width="74" height="14" rx="7"/>
+      <rect y="58" width="96" height="14" rx="7"/>
+      <rect y="87" width="56" height="14" rx="7"/>
+      <path d="M98 70 L102 91 L123 95 L102 99 L98 120 L94 99 L73 95 L94 91 Z"/>
     </g>
-    <g transform="translate(172, 0)">
-      <text x="0" y="72" font-size="74" font-weight="800" letter-spacing="-2" fill="url(#sigflint-banner-light-brand)">Sigflint</text>
-      <text x="2" y="114" font-size="25" font-weight="400" fill="#334155">Fast SigV4 and SigV4a signing for every AWS service</text>
-      <g transform="translate(0, 140)">
-      <rect x="0" y="0" width="242" height="34" rx="17" fill="rgba(255, 255, 255, 0.72)" stroke="#334155" stroke-opacity="0.55" stroke-width="1.4"/>
-      <text x="121" y="22" font-size="15.5" font-weight="600" fill="#0f172a" text-anchor="middle">Headers and presigned URLs</text>
-      <rect x="254" y="0" width="84" height="34" rx="17" fill="rgba(255, 255, 255, 0.72)" stroke="#334155" stroke-opacity="0.55" stroke-width="1.4"/>
-      <text x="296" y="22" font-size="15.5" font-weight="600" fill="#0f172a" text-anchor="middle">SigV4a</text>
-      <rect x="350" y="0" width="304" height="34" rx="17" fill="rgba(255, 255, 255, 0.72)" stroke="#334155" stroke-opacity="0.55" stroke-width="1.4"/>
-      <text x="502" y="22" font-size="15.5" font-weight="600" fill="#0f172a" text-anchor="middle">Chunked uploads and event streams</text>
-      <rect x="666" y="0" width="164" height="34" rx="17" fill="rgba(255, 255, 255, 0.72)" stroke="#334155" stroke-opacity="0.55" stroke-width="1.4"/>
-      <text x="748" y="22" font-size="15.5" font-weight="600" fill="#0f172a" text-anchor="middle">No dependencies</text>
-      </g>
-    </g>
+  </g>
+  <g transform="translate(228, 127)">
+      <text x="0" y="0" font-size="84" font-weight="800" letter-spacing="-2.27" fill="url(#sigflint-banner-light-brand)">Sigflint</text>
+      <text x="2" y="51" font-size="34" font-weight="400" fill="#334155">Fast AWS request signing for JavaScript and TypeScript</text>
+  </g>
+  <g transform="translate(64, 218)">
+    <rect x="0" y="0" width="240" height="44" rx="22" fill="#ffffff" stroke="#64748b" stroke-opacity="0.65" stroke-width="1.4"/>
+    <text x="120" y="29" font-size="20" font-weight="600" fill="#0f172a" text-anchor="middle">Every AWS service</text>
+    <rect x="252" y="0" width="344" height="44" rx="22" fill="#ffffff" stroke="#64748b" stroke-opacity="0.65" stroke-width="1.4"/>
+    <text x="424" y="29" font-size="20" font-weight="600" fill="#0f172a" text-anchor="middle">Headers and presigned URLs</text>
+    <rect x="608" y="0" width="231" height="44" rx="22" fill="#ffffff" stroke="#64748b" stroke-opacity="0.65" stroke-width="1.4"/>
+    <text x="723.5" y="29" font-size="20" font-weight="600" fill="#0f172a" text-anchor="middle">SigV4 and SigV4a</text>
+    <rect x="851" y="0" width="220" height="44" rx="22" fill="#ffffff" stroke="#64748b" stroke-opacity="0.65" stroke-width="1.4"/>
+    <text x="961" y="29" font-size="20" font-weight="600" fill="#0f172a" text-anchor="middle">No dependencies</text>
   </g>
 </svg>
