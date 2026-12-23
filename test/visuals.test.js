@@ -1,7 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -138,8 +146,20 @@ test(
       const updatedDoc = readFileSync(docCopy, 'utf8');
       assert.match(updatedDoc, /\| \*\*sigflint\*\* \| Not measured \|/);
 
-      // Archived campaign uses its own speed figures rather than the current campaign's.
-      const archiveDir = join(rootDir, 'bench', 'results', 'node-26.14.0-bun-1.4.5-pooled');
+      // Another run's folder uses its own speed figures rather than the current run's.
+      const archiveDir = join(dir, 'another-run');
+      mkdirSync(archiveDir);
+      copyFileSync(
+        join(rootDir, 'bench', 'results', 'memory-summary.json'),
+        join(archiveDir, 'memory-summary.json'),
+      );
+      const speed = JSON.parse(
+        readFileSync(join(rootDir, 'bench', 'results', 'speed-summary.json'), 'utf8'),
+      );
+      for (const [cell, { arms }] of Object.entries(speed.cells)) {
+        arms['sigflint-A'].medianNs = cell.startsWith('node') ? 1000 : 500;
+      }
+      writeFileSync(join(archiveDir, 'speed-summary.json'), JSON.stringify(speed));
       const archiveOut = join(dir, 'archive-charts');
       const archiveDoc = join(dir, 'archive-benchmarks.md');
       writeFileSync(archiveDoc, readFileSync(join(docsDir, 'benchmarks.md'), 'utf8'));
@@ -154,7 +174,7 @@ test(
         { stdio: 'pipe' },
       );
       const archiveAlloc = readFileSync(join(archiveOut, 'memory-alloc-dark.svg'), 'utf8');
-      assert.match(archiveAlloc, /one at a time: 1,000,000\/s Node, 1,530,000\/s Bun/);
+      assert.match(archiveAlloc, /one at a time: 1,000,000\/s Node, 2,000,000\/s Bun/);
       assert.doesNotMatch(archiveAlloc, /Size:/);
     } finally {
       rmSync(dir, { recursive: true, force: true });

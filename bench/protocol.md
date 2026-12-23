@@ -1,6 +1,6 @@
 # How the benchmarks are measured
 
-`bun bench/measure.mjs <artifact dir> <new results dir>` runs everything on Node.js and Bun. The runs it replaced, and what was wrong with them, are described in `archive/`.
+`bun bench/measure.mjs <artifact dir> <new results dir>` runs everything on Node.js and Bun. The runs it replaced are in git history: see [`bench/` at v1.1.0](https://github.com/bompus/sigflint/tree/v1.1.0/bench).
 
 ## Speed
 

@@ -34,9 +34,9 @@ bun bench/check-benchmarked.mjs --record    # refuses if src/ does not build to 
 ## Directories and protocols
 
 - `protocol.md` describes the method and `memory-protocol.md` the memory metrics.
-- `results/` stores the committed raw runs, summaries and reports.
+- `results/` stores the raw rows, summaries and reports of the current run, and the few older runs that `docs/benchmarks.md` cites. When a release run replaces a file, git history keeps the old one; the runs before 1.1.0 are in [`bench/` at v1.1.0](https://github.com/bompus/sigflint/tree/v1.1.0/bench).
 - `compat/` and `size-entries/` hold runtime compatibility probes and bundle-size entry points.
-- `archive/` keeps dated per-run protocol notes (`protocol-*.md`) and historical or one-off scripts so they remain auditable without cluttering the top level.
+- `archive/` keeps the protocols and scripts of those older runs.
 
 ## Dependencies and audit notes
 
