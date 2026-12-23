@@ -40,7 +40,7 @@ All of that is one release commit, which also moves the `Unreleased` entries
 into a dated version section.
 Once that commit is verified on `main`, tag it `v<version>`; the tag starts
 the publish workflow (npm trusted publishing, no stored token; its publish job
-only sends the file that the build job packed). Publishing,
+only checks and sends the file that the build job packed). Publishing,
 tagging and announcing wait for the maintainer's go.
 
 ## Public repository
