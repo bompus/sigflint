@@ -39,7 +39,8 @@ the pinned Bun version after the run needs a new one.
 All of that is one release commit, which also moves the `Unreleased` entries
 into a dated version section.
 Once that commit is verified on `main`, tag it `v<version>`; the tag starts
-the publish workflow (npm trusted publishing, no stored token). Publishing,
+the publish workflow (npm trusted publishing, no stored token; its publish job
+only sends the file that the build job packed). Publishing,
 tagging and announcing wait for the maintainer's go.
 
 ## Public repository
