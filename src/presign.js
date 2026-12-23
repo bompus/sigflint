@@ -114,7 +114,7 @@ export function preparePresign(request, credentials, payloadHash, scheme = symme
   if (signHeaders !== undefined) {
     const list = ['host', host];
     for (const name of Object.keys(plainHeaders(signHeaders))) {
-      insert(list, signHeaderName(name, signHeaders[name]), headerValue(signHeaders[name]));
+      insert(list, signHeaderName(name, signHeaders[name]), headerValue(name, signHeaders[name]));
     }
     ({ canonicalHeaders, signedHeaders } = headerLines(list));
     encodedHeaders = encodeQueryPart(signedHeaders);

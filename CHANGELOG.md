@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- A line break in the name of a `signHeaders` entry now throws a `TypeError`, as one in its value already did. It used to give a signature that no server accepts.
+
 ## 1.2.0 - 2026-12-23
 
 Valid requests are signed the same way as in 1.1.0.

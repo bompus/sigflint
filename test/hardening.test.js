@@ -129,6 +129,18 @@ for (const [
     );
   });
 
+  test(`${name}: a line break in a signed header name is refused`, async () => {
+    for (const header of ['x-a\nb', 'x-a\rb', 'x-a\r\nx-amz-date:19700101T000000Z']) {
+      for (const sign of [getAuthHeaders, presign]) {
+        await rejects(
+          () => sign({ ...request, signHeaders: { 'x-foo': 'v', [header]: 'v' } }, credentials),
+          TypeError,
+          /line break/,
+        );
+      }
+    }
+  });
+
   test(`${name}: a lowercase method signs as the uppercase one, as botocore does`, async () => {
     for (const method of ['get', 'Put', 'delete']) {
       const lower = { ...request, method };

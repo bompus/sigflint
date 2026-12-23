@@ -28,7 +28,7 @@ const reSafePath = /^[A-Za-z0-9\-._~/]*$/;
 const rePlainSegments = /^(?:\/[A-Za-z0-9\-_~][A-Za-z0-9\-._~]*)*\/?$/; // no empty segment and none that starts with a dot
 const reSafeQuery = /^[A-Za-z0-9\-._~=&]*$/;
 const reSpaces = /[ \t]+/g;
-const reDirty = /\t| {2}/;
+const reDirty = /[\t\r\n]| {2}/;
 
 // ASCII code -> what it is written as in a canonical path / query. url.pathname and url.search are always ASCII (the URL parser percent-encodes everything else).
 // Built on first use, so importing this module costs nothing.
@@ -275,8 +275,8 @@ export function plainHeaders(headers) {
 
 /**
  * Refuses a signHeaders entry that cannot be signed as given: x-amz-date and authorization are set by the signer, `__proto__` cannot be a property of the
- * returned headers, undefined would be signed as that word, and a line break in a value would start another canonical header line. Returns the lowercase
- * name.
+ * returned headers, undefined would be signed as that word, and a line break in a name would start another canonical header line. Returns the lowercase
+ * name. headerValue refuses a line break in the value.
  * @param {string} name
  * @param {string | undefined} value
  */
@@ -288,19 +288,26 @@ export function signHeaderName(name, value) {
   if (value === undefined) {
     throw new TypeError(`signHeaders ${lowerName} is undefined`);
   }
-  if (/[\r\n]/.test(value)) {
-    throw new TypeError(`signHeaders ${lowerName} has a line break in its value`);
+  if (/[\r\n]/.test(name)) {
+    throw new TypeError(`signHeaders ${JSON.stringify(name)} has a line break in its name`);
   }
   return lowerName;
 }
 
 /**
- * A header value as it is signed: trimmed, runs of spaces and tabs collapsed.
+ * A header value as it is signed: trimmed, runs of spaces and tabs collapsed. A line break is refused. One test sends the usual value past both.
+ * @param {string} name - for the error
  * @param {unknown} value
  */
-export const headerValue = (value) => {
-  const trimmed = String(value).trim();
-  return reDirty.test(trimmed) ? trimmed.replace(reSpaces, ' ') : trimmed;
+export const headerValue = (name, value) => {
+  const text = String(value);
+  if (!reDirty.test(text)) {
+    return text.trim();
+  }
+  if (/[\r\n]/.test(text)) {
+    throw new TypeError(`signHeaders ${name} has a line break in its value`);
+  }
+  return text.trim().replace(reSpaces, ' ');
 };
 
 // 20130524T000000Z, recomputed only when the second changes
@@ -497,7 +504,7 @@ export function prepare(request, credentials, payloadHash, scheme = symmetric) {
         /** @type {Record<string, string>} */ (signHeaders)[name]
       );
       const lowerName = signHeaderName(name, value);
-      const signedValue = headerValue(value);
+      const signedValue = headerValue(lowerName, value);
       headers[lowerName] = value;
       insert(list, lowerName, signedValue);
       if (lowerName === 'x-amz-content-sha256') {

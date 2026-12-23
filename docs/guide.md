@@ -134,7 +134,7 @@ These throw instead of returning a signature the service would reject:
 - An `accessKeyId` or `secretAccessKey` that is missing or empty, for example from an environment variable that is not set (`TypeError`). `chunkSigner` and `eventSigner` check only `secretAccessKey`, because the access key id is not part of what they sign.
 - A `secretAccessKey` with a line break in it, for example from a file read without trimming (`TypeError`).
 - `signHeaders` given as a `Headers` object or a `Map`, whose headers would not be signed (`TypeError`). Pass `Object.fromEntries(headers)`.
-- `signHeaders` that name `x-amz-date`, `authorization` or `__proto__`, or whose value is `undefined` or holds a line break (`TypeError`).
+- `signHeaders` that name `x-amz-date`, `authorization` or `__proto__`, whose value is `undefined`, or whose name or value holds a line break (`TypeError`).
 - `end(trailers)` with a `Headers` object or a `Map`, or with a trailer that is `undefined` or whose name or value holds a line break (`TypeError`).
 - `presign` and `presignV4a` with a URL that is not `http:` or `https:`, or that already carries `X-Amz-Signature` or `X-Amz-Algorithm` (`TypeError`), or an `expires` outside 1 to 604800 (`RangeError`).
 - `chunkSigner` and `eventSigner` given the headers of a SigV4a signature (`TypeError`): chunks and events are signed with SigV4 only.
