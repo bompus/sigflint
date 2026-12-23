@@ -1,5 +1,6 @@
 // Inputs that used to produce a signature the service rejects, or a wrong one without an error. They now fail loudly or sign correctly. Each case runs on the
 // synchronous entry, the built file and the WebCrypto entry.
+import { createHash, createHmac } from 'node:crypto';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { entries } from './entry.js';
@@ -10,6 +11,48 @@ const url = new URL('https://examplebucket.s3.amazonaws.com/test.txt');
 const request = { method: 'GET', url, region: 'us-east-1', now };
 /** @param {Uint8Array} bytes */
 const text = (bytes) => new TextDecoder().decode(bytes);
+
+/**
+ * The signatures of a GET of /test.txt, as headers and as a presigned URL, computed step by step with nothing kept between calls.
+ * @param {{ service: string, region: string, now: number }} r
+ * @param {{ accessKeyId: string, secretAccessKey: string, sessionToken: string | undefined }} c
+ */
+function reference(r, c) {
+  const datetime = new Date(r.now).toISOString().replace(/[-:]|\.\d+/g, '');
+  const scope = [datetime.slice(0, 8), r.region, r.service, 'aws4_request'];
+  const sha = (/** @type {string} */ s) => createHash('sha256').update(s).digest('hex');
+  const key = scope.reduce(
+    (/** @type {string | Buffer} */ k, part) => createHmac('sha256', k).update(part).digest(),
+    `AWS4${c.secretAccessKey}`,
+  );
+  const sign = (/** @type {string[]} */ lines) =>
+    createHmac('sha256', key)
+      .update(`AWS4-HMAC-SHA256\n${datetime}\n${scope.join('/')}\n${sha(lines.join('\n'))}`)
+      .digest('hex');
+  const s3 = r.service === 's3';
+  const list = [
+    ['host', url.host],
+    ...(s3 ? [['x-amz-content-sha256', sha('')]] : []),
+    ['x-amz-date', datetime],
+    ...(c.sessionToken ? [['x-amz-security-token', c.sessionToken]] : []),
+  ];
+  const names = list.map(([name]) => name).join(';');
+  const query = [
+    ['X-Amz-Algorithm', 'AWS4-HMAC-SHA256'],
+    ['X-Amz-Credential', `${c.accessKeyId}/${scope.join('/')}`],
+    ['X-Amz-Date', datetime],
+    ['X-Amz-Expires', '3600'],
+    ...(c.sessionToken ? [['X-Amz-Security-Token', c.sessionToken]] : []),
+    ['X-Amz-SignedHeaders', 'host'],
+  ].map(([name, value]) => `${name}=${encodeURIComponent(value ?? '')}`);
+  return {
+    header: sign(['GET', '/test.txt', '', ...list.map((h) => h.join(':')), '', names, sha('')]),
+    link: sign([
+      ...['GET', '/test.txt', query.join('&'), `host:${url.host}`, '', 'host'],
+      s3 ? 'UNSIGNED-PAYLOAD' : sha(''),
+    ]),
+  };
+}
 
 for (const [
   name,
@@ -315,6 +358,44 @@ for (const [
         TypeError,
         /credentials\.secretAccessKey is missing/,
       );
+    }
+  });
+
+  test(`${name}: what is kept from earlier calls never changes a signature, in any order of calls`, async () => {
+    /** @type {{ request: typeof request & { service: string }, credentials: typeof credentials & { sessionToken: string | undefined } }[]} */
+    const requests = [];
+    for (const service of ['s3', 'sqs']) {
+      for (const region of ['us-east-1', 'eu-west-1']) {
+        for (const at of [now, now + 1000, now + 86400000]) {
+          for (const key of ['A', 'B']) {
+            for (const sessionToken of [undefined, `token+${key}`]) {
+              requests.push({
+                request: { ...request, service, region, now: at },
+                credentials: {
+                  accessKeyId: `ID${key}`,
+                  secretAccessKey: `secret${key}`,
+                  sessionToken,
+                },
+              });
+            }
+          }
+        }
+      }
+    }
+    const sign = async (/** @type {(typeof requests)[number]} */ r) => [
+      await getAuthHeaders(r.request, r.credentials),
+      await presign(r.request, r.credentials),
+    ];
+    const expected = requests.map((r) => reference(r.request, r.credentials));
+    let at = 1;
+    for (let i = 0; i < 2000; i++) {
+      at = (at * 48271) % 2147483647; // the same order in every run
+      const r = at % requests.length;
+      const [headers, link] = /** @type {[Record<string, string>, string]} */ (
+        await sign(/** @type {(typeof requests)[number]} */ (requests[r]))
+      );
+      assert.match(headers.authorization ?? '', new RegExp(`Signature=${expected[r]?.header}$`));
+      assert.match(link, new RegExp(`X-Amz-Signature=${expected[r]?.link}$`));
     }
   });
 
