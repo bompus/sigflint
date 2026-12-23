@@ -162,3 +162,7 @@ chunkSigner(storedUpload, credentials);
 chunkSignerWeb(storedUpload, credentials);
 eventSigner(storedEvent, credentials);
 eventSignerWeb(storedEvent, credentials);
+
+void presign({ ...request, body: new Uint8Array(4) }, credentials);
+// @ts-expect-error a stream cannot be hashed
+void presign({ ...request, body: new Blob(['x']) }, credentials);

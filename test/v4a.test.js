@@ -14,7 +14,7 @@ import { asymmetric, withRegionSet, regionSetQuery, deriveP256 } from '../src/v4
 const corpus = /** @type {Record<string, any>[]} */ (
   JSON.parse(readFileSync(new URL('./corpus-v4a.json', import.meta.url), 'utf8'))
 ).filter((c) => !c.skipped);
-/** @param {string} text */
+/** @param {string | Uint8Array} text */
 const hexHash = (text) => crypto.createHash('sha256').update(text).digest('hex');
 /**
  * @param {string | Uint8Array} key

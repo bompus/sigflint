@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `body` can be a `Uint8Array` (a Node `Buffer` is one) as well as text. It was already hashed correctly, but the types and the documentation allowed only text.
+
 ## 1.1.0 - 2026-12-22
 
 Signatures of valid requests are the same as in 1.0.7. Speeds compare the two versions on Node.js 26.15.1 and Bun 1.5.0, with the URL parsed before the call.

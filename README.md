@@ -85,7 +85,7 @@ const headers = await getAuthHeaders(
 await fetch(url, { method: 'PUT', headers, body });
 ```
 
-For a large or binary body, skip hashing and send `unsignedPayload: true`. S3 accepts that over HTTPS.
+For a large body or a stream, skip hashing and send `unsignedPayload: true`. S3 accepts that over HTTPS.
 
 ```js
 const headers = await getAuthHeaders({ method: 'PUT', url, region, unsignedPayload: true }, credentials);
@@ -111,7 +111,7 @@ Correctness, [speed](docs/benchmarks.md#speed), [memory](docs/benchmarks.md#memo
 
 Sigflint signs requests for every AWS service in header form and as presigned URLs, plus SigV4a, chunked uploads and event streams. Not included, and not promised:
 
-- hashing binary request bodies for you: hash them yourself, or use `unsignedPayload`
+- hashing streams, `Blob`s or `FormData`: pass the body as text or a `Uint8Array`, or use `unsignedPayload`
 - an HTTP client, retries, credential providers or region lookup
 - anything that is not SigV4 or SigV4a
 

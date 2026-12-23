@@ -31,7 +31,7 @@ const link = await presign(
 
 `expires` is the lifetime in seconds (default 3600). The signed headers are `host` and any headers you list in `signHeaders`. The URL's own query parameters are kept. For services other than S3, Sigflint signs the body hash by default.
 
-S3 presigned URLs always use `UNSIGNED-PAYLOAD`. To avoid computing a hash that S3 presigning discards, omit `body` from the request you pass to `presign` or `presignV4a`. If the request already includes a string body, set `unsignedPayload: true` to skip hashing it. Either way, send the body with the upload.
+S3 presigned URLs always use `UNSIGNED-PAYLOAD`. To avoid computing a hash that S3 presigning discards, omit `body` from the request you pass to `presign` or `presignV4a`. If the request already includes a body, set `unsignedPayload: true` to skip hashing it. Either way, send the body with the upload.
 
 ```js
 const uploadUrl = await presign(
@@ -99,7 +99,7 @@ Returns an object of headers to send with the request (or, in Workers and browse
 | `url` | `URL` | the full request URL, host included |
 | `service` | `string` | for example `s3` (the default), `dynamodb`, `sqs`, `execute-api` |
 | `region` | `string` | for example `us-west-2`. Pass it: the default is an empty string, which no region matches |
-| `body` | `string` | hashed into `x-amz-content-sha256`. Missing or empty means the hash of an empty body |
+| `body` | `string` or `Uint8Array` | hashed into `x-amz-content-sha256`. A Node `Buffer` is a `Uint8Array`; wrap an `ArrayBuffer` in `new Uint8Array(buffer)`. In `sigflint/web`, bytes in a `SharedArrayBuffer` are refused, because WebCrypto does not read shared memory: pass a copy (`bytes.slice()`). Missing or empty means the hash of an empty body |
 | `unsignedPayload` | `boolean` | send `UNSIGNED-PAYLOAD` instead of hashing the body |
 | `signHeaders` | `Record<string, string>` | extra headers to sign and return, such as `x-amz-acl` or `content-type`. `x-amz-date` and `authorization` are set by the signer and are refused here |
 | `now` | `number` | signing time in milliseconds since the epoch. Default: the current time |

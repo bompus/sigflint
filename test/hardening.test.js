@@ -399,6 +399,34 @@ for (const [
     }
   });
 
+  test(`${name}: a body of bytes is signed as the same bytes given as text`, async () => {
+    const bytes = new TextEncoder().encode('Grüße');
+    const view = Uint8Array.from([1, ...bytes, 2]).subarray(1, 1 + bytes.length); // part of a larger buffer
+    const post = { ...request, method: 'POST', service: 'sqs' };
+    for (const [asText, asBytes] of /** @type {[string, Uint8Array][]} */ ([
+      ['Grüße', bytes],
+      ['Grüße', view],
+      ['', new Uint8Array(0)],
+    ])) {
+      for (const sign of [getAuthHeaders, presign]) {
+        assert.deepEqual(
+          await sign({ ...post, body: asBytes }, credentials),
+          await sign({ ...post, body: asText }, credentials),
+        );
+      }
+    }
+    const binary = Uint8Array.from([0xff, 0xfe, 0, 0x80]); // not UTF-8
+    const headers = await getAuthHeaders({ ...request, method: 'PUT', body: binary }, credentials);
+    assert.equal(
+      headers['x-amz-content-sha256'],
+      createHash('sha256').update(binary).digest('hex'),
+    );
+    const reused = Uint8Array.from(bytes);
+    const pending = getAuthHeaders({ ...post, body: reused }, credentials);
+    reused.fill(0); // the caller may reuse its buffer once the call returns
+    assert.deepEqual(await pending, await getAuthHeaders({ ...post, body: bytes }, credentials));
+  });
+
   test(`${name}: a lone carriage return is refused like any other line break`, async () => {
     await rejects(
       () => getAuthHeaders({ ...request, signHeaders: { 'x-amz-meta-a': 'a\rb' } }, credentials),

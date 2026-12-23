@@ -379,7 +379,7 @@ export function requireKey(key, name) {
  * @property {URL} url
  * @property {string} [service] - default 's3'
  * @property {string} [region] - for example us-west-2
- * @property {string} [body] - hashed into x-amz-content-sha256; an empty or missing body is the hash of an empty string
+ * @property {string | Uint8Array} [body] - hashed into x-amz-content-sha256; an empty or missing body is the hash of an empty string
  * @property {boolean} [unsignedPayload] - send UNSIGNED-PAYLOAD as x-amz-content-sha256 instead of hashing the body
  * @property {Record<string, string>} [signHeaders] - extra headers to sign and return; names are lowercased in the result
  * @property {number} [now] - signing time in milliseconds since the epoch; defaults to the current time
@@ -415,7 +415,7 @@ export function requireKey(key, name) {
  * The payload hash for x-amz-content-sha256. The hash function may return a promise, which is then the result.
  * @template {string | Promise<string>} H
  * @param {SignRequest} request
- * @param {(data: string) => H} hexHash
+ * @param {(data: string | Uint8Array) => H} hexHash
  * @returns {string | H}
  */
 export function payloadHashOf(request, hexHash) {
