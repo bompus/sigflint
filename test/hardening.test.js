@@ -56,7 +56,7 @@ function reference(r, c) {
 
 for (const [
   name,
-  { getAuthHeaders, presign, getAuthHeadersV4a, chunkSigner, eventSigner },
+  { getAuthHeaders, presign, getAuthHeadersV4a, presignV4a, chunkSigner, eventSigner },
 ] of entries) {
   /**
    * @param {() => unknown} fn
@@ -425,6 +425,48 @@ for (const [
     const pending = getAuthHeaders({ ...post, body: reused }, credentials);
     reused.fill(0); // the caller may reuse its buffer once the call returns
     assert.deepEqual(await pending, await getAuthHeaders({ ...post, body: bytes }, credentials));
+  });
+
+  test(`${name}: a secret key with a line break and headers that would be lost are refused`, async () => {
+    const v4a = { ...request, regionSet: '*' };
+    for (const sign of [getAuthHeaders, presign, getAuthHeadersV4a, presignV4a]) {
+      for (const end of ['\n', '\r\n']) {
+        const secretAccessKey = credentials.secretAccessKey + end;
+        await rejects(
+          () => sign(v4a, { ...credentials, secretAccessKey }),
+          TypeError,
+          /credentials\.secretAccessKey has a line break/,
+        );
+      }
+      const lost = [new Headers({ 'x-amz-acl': 'private' }), new Map([['x-amz-acl', 'private']])];
+      for (const signHeaders of /** @type {any[]} */ (lost)) {
+        await rejects(
+          () => sign({ ...v4a, signHeaders }, credentials),
+          TypeError,
+          /headers must be a plain object/,
+        );
+      }
+      const signHeaders = /** @type {any} */ ({ 'X-Amz-Acl': undefined });
+      await rejects(
+        () => sign({ ...v4a, signHeaders }, credentials),
+        TypeError,
+        /signHeaders x-amz-acl is undefined/,
+      );
+      await sign({ ...v4a, signHeaders: { entries: 'a header of that name' } }, credentials);
+    }
+    const signer = chunkSigner(await chunkedHeaders(), credentials);
+    const trailers = { 'x-amz-checksum-crc32c': 'sOO8/Q==' };
+    await rejects(
+      () => signer.end(/** @type {any} */ (new Headers(trailers))),
+      TypeError,
+      /headers must be a plain object/,
+    );
+    await rejects(
+      () => signer.end(/** @type {any} */ ({ 'x-amz-checksum-crc32c': undefined })),
+      TypeError,
+      /a trailer cannot be undefined/,
+    );
+    await signer.end(trailers);
   });
 
   test(`${name}: a lone carriage return is refused like any other line break`, async () => {

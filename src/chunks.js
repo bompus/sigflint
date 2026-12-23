@@ -1,6 +1,6 @@
 // aws-chunked uploads (x-amz-content-sha256: STREAMING-AWS4-HMAC-SHA256-PAYLOAD[-TRAILER]): every chunk is signed with the previous signature, starting from the
 // one in the request's authorization header. The pure helpers are shared by the synchronous entries (createChunkSigner) and the WebCrypto one.
-import { emptyBodyHash as emptyHash } from './base.js';
+import { emptyBodyHash as emptyHash, plainHeaders } from './base.js';
 
 export const utf8 = /* @__PURE__ */ new TextEncoder();
 
@@ -45,12 +45,12 @@ export const chunkRest = (previous, payloadHash) => `${previous}\n${emptyHash}\n
  * @param {Record<string, string>} trailers
  */
 export function canonicalTrailers(trailers) {
-  return Object.keys(trailers)
+  return Object.keys(plainHeaders(trailers))
     .map(
       /** @returns {[string, string]} */ (name) => {
         const value = String(trailers[name]);
-        if (/[\r\n]/.test(name) || /[\r\n]/.test(value)) {
-          throw new TypeError('a trailer name or value cannot hold a line break');
+        if (trailers[name] === undefined || /[\r\n]/.test(name + value)) {
+          throw new TypeError('a trailer cannot be undefined or hold a line break');
         }
         return [name.toLowerCase(), value.trim()];
       },

@@ -11,6 +11,7 @@ import {
   payloadHashOf,
   scoped,
   hostOf,
+  plainHeaders,
   requireKey,
 } from './base.js';
 
@@ -112,12 +113,8 @@ export function preparePresign(request, credentials, payloadHash, scheme = symme
   let encodedHeaders = 'host';
   if (signHeaders !== undefined) {
     const list = ['host', host];
-    for (const name of Object.keys(signHeaders)) {
-      insert(
-        list,
-        signHeaderName(name, /** @type {string} */ (signHeaders[name])),
-        headerValue(signHeaders[name]),
-      );
+    for (const name of Object.keys(plainHeaders(signHeaders))) {
+      insert(list, signHeaderName(name, signHeaders[name]), headerValue(signHeaders[name]));
     }
     ({ canonicalHeaders, signedHeaders } = headerLines(list));
     encodedHeaders = encodeQueryPart(signedHeaders);

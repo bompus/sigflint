@@ -1,6 +1,6 @@
 // SigV4a (multi-region): ECDSA P-256 instead of HMAC, a credential scope without the region, and the region set as a signed header (or a query parameter when
 // presigning). The runtime entries supply the ECDSA primitive. Nothing in the symmetric path imports this file.
-import { prepare, payloadHashOf, stringToSign, authorize } from './base.js';
+import { plainHeaders, prepare, payloadHashOf, stringToSign, authorize } from './base.js';
 import { preparePresign, presignedUrl, encodeQueryPart } from './presign.js';
 
 /** @type {import('./base.js').Scheme} */
@@ -24,7 +24,7 @@ function regionSetOf(request) {
  */
 export const withRegionSet = (request) => ({
   ...request,
-  signHeaders: { ...request.signHeaders, 'x-amz-region-set': regionSetOf(request) },
+  signHeaders: { ...plainHeaders(request.signHeaders), 'x-amz-region-set': regionSetOf(request) },
 });
 
 /** @param {import('./base.js').SignRequest} request */

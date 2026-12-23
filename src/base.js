@@ -261,15 +261,32 @@ export function headerLines(list) {
 }
 
 /**
+ * Refuses a Headers object or a Map: it has no properties of its own, so none of its headers would be signed.
+ * @template {Record<string, string> | undefined} T
+ * @param {T} headers
+ * @returns {T}
+ */
+export function plainHeaders(headers) {
+  if (typeof headers?.entries === 'function') {
+    throw new TypeError('headers must be a plain object: Object.fromEntries(headers)');
+  }
+  return headers;
+}
+
+/**
  * Refuses a signHeaders entry that cannot be signed as given: x-amz-date and authorization are set by the signer, `__proto__` cannot be a property of the
- * returned headers, and a line break in a value would start another canonical header line. Returns the lowercase name.
+ * returned headers, undefined would be signed as that word, and a line break in a value would start another canonical header line. Returns the lowercase
+ * name.
  * @param {string} name
- * @param {string} value
+ * @param {string | undefined} value
  */
 export function signHeaderName(name, value) {
   const lowerName = name.toLowerCase();
   if (lowerName === 'x-amz-date' || lowerName === 'authorization' || lowerName === '__proto__') {
     throw new TypeError(`signHeaders cannot contain ${lowerName}`);
+  }
+  if (value === undefined) {
+    throw new TypeError(`signHeaders ${lowerName} is undefined`);
   }
   if (/[\r\n]/.test(value)) {
     throw new TypeError(`signHeaders ${lowerName} has a line break in its value`);
@@ -363,13 +380,17 @@ export function hostOf(url) {
 }
 
 /**
- * Refuses a missing key, which would give a signature that no service accepts. The secret key is checked where a signing key is looked up, not on every call.
+ * Refuses a missing key, or a secret key with a line break (as read from a file), which would give a signature that no service accepts. The secret key is
+ * checked where a signing key is looked up, not on every call.
  * @param {string} key
  * @param {'accessKeyId' | 'secretAccessKey'} name
  */
 export function requireKey(key, name) {
   if (!key) {
     throw new TypeError(`credentials.${name} is missing`);
+  }
+  if (name === 'secretAccessKey' && /[\r\n]/.test(key)) {
+    throw new TypeError('credentials.secretAccessKey has a line break in it');
   }
 }
 
@@ -378,7 +399,7 @@ export function requireKey(key, name) {
  * @property {string} method - GET, HEAD, PUT, POST, DELETE; any case, signed in upper case (as botocore does)
  * @property {URL} url
  * @property {string} [service] - default 's3'
- * @property {string} [region] - for example us-west-2
+ * @property {string} [region] - for example us-west-2; the default is empty, which Cloudflare R2 takes as auto and AWS refuses
  * @property {string | Uint8Array} [body] - hashed into x-amz-content-sha256; an empty or missing body is the hash of an empty string
  * @property {boolean} [unsignedPayload] - send UNSIGNED-PAYLOAD as x-amz-content-sha256 instead of hashing the body
  * @property {Record<string, string>} [signHeaders] - extra headers to sign and return; names are lowercased in the result
@@ -452,7 +473,7 @@ export function prepare(request, credentials, payloadHash, scheme = symmetric) {
     ? { 'x-amz-date': datetime, 'x-amz-content-sha256': payloadHash }
     : { 'x-amz-date': datetime }; // as returned
 
-  const extraNames = signHeaders === undefined ? [] : Object.keys(signHeaders);
+  const extraNames = signHeaders === undefined ? [] : Object.keys(plainHeaders(signHeaders));
   let canonicalRequest = `${method}\n${canonicalPath(service, url.pathname)}\n${canonicalQuery(url.search)}\n`;
   let signedHeaders;
   if (extraNames.length === 0 && !sessionToken) {

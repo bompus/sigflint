@@ -98,7 +98,7 @@ Returns an object of headers to send with the request (or, in Workers and browse
 | `method` | `string` | `GET`, `HEAD`, `PUT`, `POST`, `DELETE`; any case, it is signed in upper case |
 | `url` | `URL` | the full request URL, host included |
 | `service` | `string` | for example `s3` (the default), `dynamodb`, `sqs`, `execute-api` |
-| `region` | `string` | for example `us-west-2`. Pass it: the default is an empty string, which no region matches |
+| `region` | `string` | for example `us-west-2`. Pass it: the default is an empty string, which AWS refuses and Cloudflare R2 takes as `auto` |
 | `body` | `string` or `Uint8Array` | hashed into `x-amz-content-sha256`. A Node `Buffer` is a `Uint8Array`; wrap an `ArrayBuffer` in `new Uint8Array(buffer)`. In `sigflint/web`, bytes in a `SharedArrayBuffer` are refused, because WebCrypto does not read shared memory: pass a copy (`bytes.slice()`). Missing or empty means the hash of an empty body |
 | `unsignedPayload` | `boolean` | send `UNSIGNED-PAYLOAD` instead of hashing the body |
 | `signHeaders` | `Record<string, string>` | extra headers to sign and return, such as `x-amz-acl` or `content-type`. `x-amz-date` and `authorization` are set by the signer and are refused here |
@@ -132,16 +132,13 @@ These throw instead of returning a signature the service would reject:
 
 - A `url` that is not a `URL` object, for example a string (`TypeError`).
 - An `accessKeyId` or `secretAccessKey` that is missing or empty, for example from an environment variable that is not set (`TypeError`). `chunkSigner` and `eventSigner` check only `secretAccessKey`, because the access key id is not part of what they sign.
-- `signHeaders` that name `x-amz-date`, `authorization` or `__proto__`, or whose value holds a line break (`TypeError`).
-- `end(trailers)` with a trailer whose name or value holds a line break (`TypeError`).
+- A `secretAccessKey` with a line break in it, for example from a file read without trimming (`TypeError`).
+- `signHeaders` given as a `Headers` object or a `Map`, whose headers would not be signed (`TypeError`). Pass `Object.fromEntries(headers)`.
+- `signHeaders` that name `x-amz-date`, `authorization` or `__proto__`, or whose value is `undefined` or holds a line break (`TypeError`).
+- `end(trailers)` with a `Headers` object or a `Map`, or with a trailer that is `undefined` or whose name or value holds a line break (`TypeError`).
 - `presign` and `presignV4a` with a URL that is not `http:` or `https:`, or that already carries `X-Amz-Signature` or `X-Amz-Algorithm` (`TypeError`), or an `expires` outside 1 to 604800 (`RangeError`).
 - `chunkSigner` and `eventSigner` given the headers of a SigV4a signature (`TypeError`): chunks and events are signed with SigV4 only.
 - `getAuthHeadersV4a` and `presignV4a` without `regionSet` (`TypeError`).
-
-TypeScript catches most other mistakes. Without it, check these yourself, because they return a signature that does not match the request you meant:
-
-- `signHeaders` given as a `Headers` object: none of its headers are signed. Pass `Object.fromEntries(headers)`.
-- A `signHeaders` value that is `undefined`: it is signed as the text `undefined`.
 
 `chunk(data)` with an empty `data` returns it unchanged (zero bytes) and signs nothing, because a zero-length chunk ends the upload; call `end()` for that. Trailer names are lowercased before they are signed.
 

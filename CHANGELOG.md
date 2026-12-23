@@ -6,6 +6,10 @@
 
 - `body` can be a `Uint8Array` (a Node `Buffer` is one) as well as text. It was already hashed correctly, but the types and the documentation allowed only text.
 
+### Changed
+
+- **More input that cannot work is now refused.** These throw a `TypeError` (in `sigflint/web` the promise rejects with it): a `secretAccessKey` with a line break in it, and `signHeaders` or `chunkSigner` trailers that are a `Headers` object or a `Map`, or have an `undefined` value. These calls used to return a signature that did not cover the request you meant, so a test against a server that ignores signatures can start to fail.
+
 ## 1.1.0 - 2026-12-22
 
 Signatures of valid requests are the same as in 1.0.7. Speeds compare the two versions on Node.js 26.15.1 and Bun 1.5.0, with the URL parsed before the call.
