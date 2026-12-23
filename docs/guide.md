@@ -130,16 +130,16 @@ Types are included (`.d.ts`, generated from the source).
 
 These throw instead of returning a signature the service would reject:
 
+- A `url` that is not a `URL` object, for example a string (`TypeError`).
+- An `accessKeyId` or `secretAccessKey` that is missing or empty, for example from an environment variable that is not set (`TypeError`).
 - `signHeaders` that name `x-amz-date`, `authorization` or `__proto__`, or whose value holds a line break (`TypeError`).
 - `end(trailers)` with a trailer whose name or value holds a line break (`TypeError`).
 - `presign` and `presignV4a` with a URL that is not `http:` or `https:`, or that already carries `X-Amz-Signature` or `X-Amz-Algorithm` (`TypeError`), or an `expires` outside 1 to 604800 (`RangeError`).
 - `chunkSigner` and `eventSigner` given the headers of a SigV4a signature (`TypeError`): chunks and events are signed with SigV4 only.
 - `getAuthHeadersV4a` and `presignV4a` without `regionSet` (`TypeError`).
 
-TypeScript catches most other mistakes. Without it, check these yourself, because they return a signature that the service rejects:
+TypeScript catches most other mistakes. Without it, check these yourself, because they return a signature that does not match the request you meant:
 
-- An access key or secret key that is `undefined`, for example from an environment variable that is not set.
-- `url` given to `getAuthHeaders` or `getAuthHeadersV4a` as a string. Pass a `URL`.
 - `signHeaders` given as a `Headers` object: none of its headers are signed. Pass `Object.fromEntries(headers)`.
 - A `signHeaders` value that is `undefined`: it is signed as the text `undefined`.
 

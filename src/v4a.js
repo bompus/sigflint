@@ -76,7 +76,7 @@ export function deriveP256(hmac, accessKeyId, secretAccessKey) {
 }
 
 /**
- * @typedef {Pick<import('./base.js').Primitives, 'hexHash' | 'hmac'> & { ecdsa: typeof import('./ecdsa-node.js').ecdsa }} AsymmetricPrimitives
+ * @typedef {Pick<import('./base.js').Primitives, 'hexHash' | 'hmac'> & { ecdsa: ReturnType<typeof import('./ecdsa-node.js').createEcdsa> }} AsymmetricPrimitives
  */
 
 /**

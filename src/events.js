@@ -1,6 +1,6 @@
 // Event streams (Transcribe, Lex, Bedrock, Kinesis, ...): each message is wrapped in an outer message that carries a :date and a :chunk-signature header.
-import { amzDatetime } from './base.js';
-import { seedOf, utf8 } from './chunks.js';
+import { amzDatetime, requireKey } from './base.js';
+import { seedOf, streamPrefix, utf8 } from './chunks.js';
 
 /** @type {Int32Array | undefined} */
 let crcTable;
@@ -96,25 +96,16 @@ export function frameEvent(dateBytes, signatureHex, inner) {
 }
 
 /**
- * @param {string} datetime
- * @param {string} scope
- * @param {string} previous
- * @param {string} headersHash
- * @param {string} payloadHash
- */
-export const eventStringToSign = (datetime, scope, previous, headersHash, payloadHash) =>
-  `AWS4-HMAC-SHA256-PAYLOAD\n${datetime}\n${scope}\n${previous}\n${headersHash}\n${payloadHash}`;
-/**
  * @param {number} ms
  * @param {string} region
  * @param {string} service
  */
 export const eventScope = (ms, region, service) => {
   const datetime = amzDatetime(ms);
+  const date = datetime.slice(0, 8);
   return {
-    datetime,
-    scope: `${datetime.slice(0, 8)}/${region}/${service}/aws4_request`,
-    date: datetime.slice(0, 8),
+    date,
+    prefix: streamPrefix('PAYLOAD', datetime, `${date}/${region}/${service}/aws4_request`),
   };
 };
 
@@ -130,15 +121,17 @@ export const eventScope = (ms, region, service) => {
 export function createEventSigner({ hexHash, hmacHex, getSigningKey }) {
   return function eventSigner(authHeaders, credentials) {
     const seed = seedOf(authHeaders);
+    requireKey(credentials, 'secretAccessKey');
     let previous = seed.signature;
     const header = new Uint8Array(15); // written again for every event
     return {
       sign(message, now = Date.now()) {
-        const { datetime, scope, date } = eventScope(now, seed.region, seed.service);
+        const { date, prefix } = eventScope(now, seed.region, seed.service);
         dateHeader(now, header);
         previous = hmacHex(
           getSigningKey(credentials.secretAccessKey, date, seed.region, seed.service),
-          eventStringToSign(datetime, scope, previous, hexHash(header), hexHash(message)),
+          prefix,
+          `${previous}\n${hexHash(header)}\n${hexHash(message)}`,
         );
         return frameEvent(header, previous, message);
       },

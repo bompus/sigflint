@@ -1,17 +1,17 @@
 // Cloudflare Workers without nodejs_compat, browsers, and anywhere else that has WebCrypto but not node:crypto.
 // WebCrypto only offers promises, so this entry returns a promise; everything else matches the other entries.
-import { payloadHashOf, prepare, stringToSign, authorize, remember } from './base.js';
+import { payloadHashOf, prepare, stringToSign, authorize, remember, requireKey } from './base.js';
 import { preparePresign, presignedUrl } from './presign.js';
 import { asymmetric, withRegionSet, regionSetQuery, kdfInput, scalarFrom } from './v4a.js';
 import {
   seedOf,
-  chunkStringToSign,
-  trailerStringToSign,
+  streamPrefix,
+  chunkRest,
   canonicalTrailers,
   frameChunk,
   frameEnd,
 } from './chunks.js';
-import { dateHeader, frameEvent, eventStringToSign, eventScope } from './events.js';
+import { dateHeader, frameEvent, eventScope } from './events.js';
 
 const subtle = /* @__PURE__ */ (() => globalThis.crypto.subtle)();
 const utf8 = /* @__PURE__ */ new TextEncoder();
@@ -311,6 +311,8 @@ function hashNow(data) {
  */
 export function chunkSigner(authHeaders, credentials) {
   const seed = seedOf(authHeaders);
+  requireKey(credentials, 'secretAccessKey');
+  const prefix = streamPrefix('PAYLOAD', seed.datetime, seed.scope);
   let previous = seed.signature;
   const keyPromise = getSigningKey(
     credentials.secretAccessKey,
@@ -325,10 +327,7 @@ export function chunkSigner(authHeaders, credentials) {
     const hash = hashNow(data);
     return inTurn(
       async () =>
-        (previous = await signWith(
-          await keyPromise,
-          chunkStringToSign(seed.datetime, seed.scope, previous, await hash),
-        )),
+        (previous = await signWith(await keyPromise, prefix + chunkRest(previous, await hash))),
     );
   };
   return {
@@ -360,7 +359,7 @@ export function chunkSigner(authHeaders, credentials) {
         text,
         await signWith(
           await keyPromise,
-          trailerStringToSign(seed.datetime, seed.scope, signature, await hexHash(text)),
+          `${streamPrefix('TRAILER', seed.datetime, seed.scope)}${signature}\n${await hexHash(text)}`,
         ),
       );
     },
@@ -375,6 +374,7 @@ export function chunkSigner(authHeaders, credentials) {
  */
 export function eventSigner(authHeaders, credentials) {
   const seed = seedOf(authHeaders);
+  requireKey(credentials, 'secretAccessKey');
   let previous = seed.signature;
   const inTurn = inOrder();
   return {
@@ -382,12 +382,12 @@ export function eventSigner(authHeaders, credentials) {
       const own = copyOf(message); // the caller may reuse its buffer once this returns, as on the synchronous entries
       const hash = hashNow(own);
       return inTurn(async () => {
-        const { datetime, scope, date } = eventScope(now, seed.region, seed.service);
+        const { date, prefix } = eventScope(now, seed.region, seed.service);
         const header = dateHeader(now);
         const headerHash = hashNow(header);
         previous = await signWith(
           await getSigningKey(credentials.secretAccessKey, date, seed.region, seed.service),
-          eventStringToSign(datetime, scope, previous, await headerHash, await hash),
+          `${prefix}${previous}\n${await headerHash}\n${await hash}`,
         );
         return frameEvent(header, previous, own);
       });

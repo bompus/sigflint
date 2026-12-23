@@ -9,7 +9,9 @@ import {
   signHeaderName,
   amzDatetime,
   payloadHashOf,
-  stringToSign,
+  scoped,
+  hostOf,
+  requireKey,
 } from './base.js';
 
 /** @param {string} text */
@@ -19,20 +21,32 @@ export const encodeQueryPart = (text) =>
     (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase(),
   );
 
-/** encodeQueryPart, remembering the last text: a credential changes once a day and a session token every few hours. */
-function rememberingEncoder() {
-  let last = '';
-  let encoded = '';
-  return (/** @type {string} */ text) => {
-    if (text !== last) {
-      encoded = encodeQueryPart(text);
-      last = text;
-    }
-    return encoded;
-  };
+// The last ones are kept: a credential changes once a day and a session token every few hours.
+let lastAccessKeyId = '';
+let lastScope = '';
+let lastCredential = '';
+/**
+ * @param {string} accessKeyId
+ * @param {string} scope
+ */
+function encodeCredential(accessKeyId, scope) {
+  if (accessKeyId !== lastAccessKeyId || scope !== lastScope) {
+    lastCredential = encodeQueryPart(`${accessKeyId}/${scope}`);
+    lastAccessKeyId = accessKeyId;
+    lastScope = scope;
+  }
+  return lastCredential;
 }
-const encodeCredential = /* @__PURE__ */ rememberingEncoder();
-const encodeToken = /* @__PURE__ */ rememberingEncoder();
+let lastToken = '';
+let lastEncodedToken = '';
+/** @param {string} token */
+function encodeToken(token) {
+  if (token !== lastToken) {
+    lastEncodedToken = encodeQueryPart(token);
+    lastToken = token;
+  }
+  return lastEncodedToken;
+}
 
 /**
  * The canonical query of the URL's own parameters and the authentication ones, which are canonical and in order already.
@@ -73,7 +87,8 @@ function mergeQuery(search, auth) {
 export function preparePresign(request, credentials, payloadHash, scheme = symmetric, extra = '') {
   const { url, signHeaders } = request;
   const method = request.method.toUpperCase();
-  const { protocol, host, pathname, search } = url;
+  const host = hostOf(url);
+  const { protocol, pathname, search } = url;
   if (protocol !== 'https:' && protocol !== 'http:') {
     throw new TypeError('presign needs an http or https URL');
   }
@@ -87,11 +102,12 @@ export function preparePresign(request, credentials, payloadHash, scheme = symme
   if (!Number.isInteger(expires) || expires < 1 || expires > 604800) {
     throw new RangeError('expires must be a whole number of seconds from 1 to 604800 (7 days)');
   }
+  requireKey(credentials, 'accessKeyId');
+  requireKey(credentials, 'secretAccessKey');
   const region = request.region ?? '';
   const service = request.service ?? 's3';
   const datetime = amzDatetime(request.now ?? Date.now());
-  const date = datetime.slice(0, 8);
-  const credentialScope = scheme.scope(date, region, service);
+  const { date, credentialScope, prefix } = scoped(scheme, datetime, region, service);
   let canonicalHeaders = `host:${host}\n`;
   let signedHeaders = 'host';
   let encodedHeaders = 'host';
@@ -107,7 +123,7 @@ export function preparePresign(request, credentials, payloadHash, scheme = symme
     ({ canonicalHeaders, signedHeaders } = headerLines(list));
     encodedHeaders = encodeQueryPart(signedHeaders);
   }
-  const start = `X-Amz-Algorithm=${scheme.algorithm}&X-Amz-Credential=${encodeCredential(`${credentials.accessKeyId}/${credentialScope}`)}&X-Amz-Date=${datetime}&X-Amz-Expires=${expires}`;
+  const start = `X-Amz-Algorithm=${scheme.algorithm}&X-Amz-Credential=${encodeCredential(credentials.accessKeyId, credentialScope)}&X-Amz-Date=${datetime}&X-Amz-Expires=${expires}`;
   const signed = `&X-Amz-SignedHeaders=${encodedHeaders}`;
   const token = credentials.sessionToken
     ? `&X-Amz-Security-Token=${encodeToken(credentials.sessionToken)}`
@@ -122,6 +138,7 @@ export function preparePresign(request, credentials, payloadHash, scheme = symme
     region,
     service,
     credentialScope,
+    prefix,
     algorithm: scheme.algorithm,
     base: `${protocol}//${host}${pathname}`,
     query,
@@ -152,7 +169,8 @@ export function createPresigner({ hexHash, hmacHex, getSigningKey }) {
           prepared.region,
           prepared.service,
         ),
-        stringToSign(prepared, hexHash(prepared.canonicalRequest)),
+        prepared.prefix,
+        hexHash(prepared.canonicalRequest),
       ),
     );
   };

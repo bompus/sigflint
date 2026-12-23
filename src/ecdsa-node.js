@@ -1,13 +1,16 @@
 // SigV4a's ECDSA P-256 for the entries that have node:crypto (Node, Deno, Bun). The key is rebuilt from the derived scalar; ECDH supplies the public point that a JWK needs.
-import crypto from 'node:crypto';
 import { remember } from './base.js';
 import { deriveP256 } from './v4a.js';
 
+/** @typedef {typeof import('node:crypto')} Crypto */
 /** @param {Uint8Array} bytes */
 const b64url = (bytes) => Buffer.from(bytes).toString('base64url');
 
-/** @param {Uint8Array} d */
-function privateKey(d) {
+/**
+ * @param {Crypto} crypto
+ * @param {Uint8Array} d
+ */
+function privateKey(crypto, d) {
   const ecdh = crypto.createECDH('prime256v1');
   ecdh.setPrivateKey(d);
   const point = ecdh.getPublicKey();
@@ -23,37 +26,35 @@ function privateKey(d) {
   });
 }
 
-/** @type {Map<string, crypto.KeyObject>} */
-const keys = /* @__PURE__ */ new Map();
-// the key used last is checked first, which skips building the lookup string on repeated calls
-let lastAccessKeyId = '';
-let lastSecret = '';
-/** @type {crypto.KeyObject | undefined} */
-let lastKey;
 /**
- * @param {crypto.KeyObject} key
- * @param {string} text
+ * @param {() => Crypto} getCrypto
+ * @returns {(credentials: import('./base.js').Credentials, text: string, hmac: import('./base.js').Primitives['hmac']) => string}
  */
-const signDer = (key, text) => crypto.sign('sha256', text, key).toString('hex'); // DER is the default for an EC key
-
-/**
- * @param {import('./base.js').Credentials} credentials
- * @param {string} text
- * @param {import('./base.js').Primitives['hmac']} hmac
- */
-export function ecdsa(credentials, text, hmac) {
-  const { accessKeyId, secretAccessKey } = credentials;
-  if (lastKey !== undefined && accessKeyId === lastAccessKeyId && secretAccessKey === lastSecret) {
-    return signDer(lastKey, text);
-  }
-  const id = `${accessKeyId}/${secretAccessKey}`;
-  let key = keys.get(id);
-  if (key === undefined) {
-    key = privateKey(deriveP256(hmac, accessKeyId, secretAccessKey));
-    remember(keys, id, key);
-  }
-  lastAccessKeyId = accessKeyId;
-  lastSecret = secretAccessKey;
-  lastKey = key;
-  return signDer(key, text);
+export function createEcdsa(getCrypto) {
+  /** @type {Map<string, import('node:crypto').KeyObject>} */
+  const keys = new Map();
+  // the key used last is checked first, which skips building the lookup string on repeated calls
+  let lastAccessKeyId = '';
+  let lastSecret = '';
+  /** @type {import('node:crypto').KeyObject | undefined} */
+  let lastKey;
+  return function ecdsa({ accessKeyId, secretAccessKey }, text, hmac) {
+    const crypto = getCrypto();
+    if (
+      lastKey === undefined ||
+      accessKeyId !== lastAccessKeyId ||
+      secretAccessKey !== lastSecret
+    ) {
+      const id = `${accessKeyId}/${secretAccessKey}`;
+      let key = keys.get(id);
+      if (key === undefined) {
+        key = privateKey(crypto, deriveP256(hmac, accessKeyId, secretAccessKey));
+        remember(keys, id, key);
+      }
+      lastAccessKeyId = accessKeyId;
+      lastSecret = secretAccessKey;
+      lastKey = key;
+    }
+    return crypto.sign('sha256', text, lastKey).toString('hex'); // DER is the default for an EC key
+  };
 }

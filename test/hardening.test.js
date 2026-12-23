@@ -282,6 +282,41 @@ for (const [
     assert.deepEqual(a, b);
   });
 
+  test(`${name}: a URL given as text and a missing key are refused, not signed`, async () => {
+    const asText = { ...request, url: /** @type {URL} */ (/** @type {unknown} */ (url.href)) };
+    const v4a = { ...request, regionSet: '*' };
+    for (const sign of [
+      (/** @type {typeof request} */ r, /** @type {typeof credentials} */ c) =>
+        getAuthHeaders(r, c),
+      (/** @type {typeof request} */ r, /** @type {typeof credentials} */ c) => presign(r, c),
+      (/** @type {typeof request} */ r, /** @type {typeof credentials} */ c) =>
+        getAuthHeadersV4a({ ...v4a, ...r }, c),
+    ]) {
+      await rejects(
+        () => sign(asText, credentials),
+        TypeError,
+        /request\.url must be a URL object/,
+      );
+      for (const key of ['accessKeyId', 'secretAccessKey']) {
+        for (const value of [undefined, '']) {
+          await rejects(
+            () => sign(request, { ...credentials, [key]: value }),
+            TypeError,
+            new RegExp(`credentials\\.${key} is missing`),
+          );
+        }
+      }
+    }
+    const headers = await chunkedHeaders();
+    for (const signer of [chunkSigner, eventSigner]) {
+      await rejects(
+        () => signer(headers, { ...credentials, secretAccessKey: '' }),
+        TypeError,
+        /credentials\.secretAccessKey is missing/,
+      );
+    }
+  });
+
   test(`${name}: a lone carriage return is refused like any other line break`, async () => {
     await rejects(
       () => getAuthHeaders({ ...request, signHeaders: { 'x-amz-meta-a': 'a\rb' } }, credentials),

@@ -1,6 +1,6 @@
 // aws-chunked uploads (x-amz-content-sha256: STREAMING-AWS4-HMAC-SHA256-PAYLOAD[-TRAILER]): every chunk is signed with the previous signature, starting from the
 // one in the request's authorization header. The pure helpers are shared by the synchronous entries (createChunkSigner) and the WebCrypto one.
-import { emptyBodyHash as emptyHash } from './base.js';
+import { emptyBodyHash as emptyHash, requireKey } from './base.js';
 
 export const utf8 = /* @__PURE__ */ new TextEncoder();
 
@@ -27,21 +27,19 @@ export function seedOf(authHeaders) {
 }
 
 /**
+ * The string to sign of a chunk, event or trailer up to the previous signature.
+ * @param {'PAYLOAD' | 'TRAILER'} kind
  * @param {string} datetime
  * @param {string} scope
+ */
+export const streamPrefix = (kind, datetime, scope) =>
+  `AWS4-HMAC-SHA256-${kind}\n${datetime}\n${scope}\n`;
+/**
+ * The rest of a chunk's string to sign.
  * @param {string} previous
  * @param {string} payloadHash
  */
-export const chunkStringToSign = (datetime, scope, previous, payloadHash) =>
-  `AWS4-HMAC-SHA256-PAYLOAD\n${datetime}\n${scope}\n${previous}\n${emptyHash}\n${payloadHash}`;
-/**
- * @param {string} datetime
- * @param {string} scope
- * @param {string} previous
- * @param {string} trailerHash
- */
-export const trailerStringToSign = (datetime, scope, previous, trailerHash) =>
-  `AWS4-HMAC-SHA256-TRAILER\n${datetime}\n${scope}\n${previous}\n${trailerHash}`;
+export const chunkRest = (previous, payloadHash) => `${previous}\n${emptyHash}\n${payloadHash}`;
 
 /** Trailing headers in canonical form: lowercase names in name order, each line ending in a newline. A line break in a name or value would start another trailer line, so it throws.
  * @param {Record<string, string>} trailers
@@ -104,14 +102,12 @@ export function frameEnd(signature, trailers, trailerSignature) {
 export function createChunkSigner({ hexHash, hmacHex, getSigningKey }) {
   return function chunkSigner(authHeaders, credentials) {
     const seed = seedOf(authHeaders);
+    requireKey(credentials, 'secretAccessKey');
     const key = getSigningKey(credentials.secretAccessKey, seed.date, seed.region, seed.service);
+    const prefix = streamPrefix('PAYLOAD', seed.datetime, seed.scope);
     let previous = seed.signature;
     /** @param {Uint8Array} data */
-    const sign = (data) =>
-      (previous = hmacHex(
-        key,
-        chunkStringToSign(seed.datetime, seed.scope, previous, hexHash(data)),
-      ));
+    const sign = (data) => (previous = hmacHex(key, prefix, chunkRest(previous, hexHash(data))));
     return {
       chunk: (data) => (data.length === 0 ? data : frameChunk(sign(data), data)), // a zero-length chunk would end the upload; it is not sent
       end(trailers) {
@@ -122,7 +118,8 @@ export function createChunkSigner({ hexHash, hmacHex, getSigningKey }) {
         }
         const trailerSignature = hmacHex(
           key,
-          trailerStringToSign(seed.datetime, seed.scope, signature, hexHash(text)),
+          streamPrefix('TRAILER', seed.datetime, seed.scope),
+          `${signature}\n${hexHash(text)}`,
         );
         return frameEnd(signature, text, trailerSignature);
       },

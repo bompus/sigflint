@@ -309,6 +309,71 @@ export function amzDatetime(now) {
 }
 
 /**
+ * What stays the same between the signatures of one second, region and service: the date, the credential scope, and the text around the hashes of the
+ * string to sign and of the usual S3 canonical request.
+ * @typedef {{ date: string, credentialScope: string, prefix: string, s3Tail: string }} Scoped
+ */
+/** @type {Scheme | undefined} */
+let lastScheme;
+let lastScopeDatetime = '';
+let lastScopeRegion = '';
+let lastScopeService = '';
+/** @type {Scoped} */
+let lastScoped;
+/**
+ * The last one is kept, because building these strings takes about a tenth of a signature's time.
+ * @param {Scheme} scheme
+ * @param {string} datetime
+ * @param {string} region
+ * @param {string} service
+ */
+export function scoped(scheme, datetime, region, service) {
+  if (
+    datetime !== lastScopeDatetime ||
+    region !== lastScopeRegion ||
+    service !== lastScopeService ||
+    scheme !== lastScheme
+  ) {
+    const date = datetime.slice(0, 8);
+    const credentialScope = scheme.scope(date, region, service);
+    lastScoped = {
+      date,
+      credentialScope,
+      prefix: `${scheme.algorithm}\n${datetime}\n${credentialScope}\n`,
+      s3Tail: `\nx-amz-date:${datetime}\n\nhost;x-amz-content-sha256;x-amz-date\n`,
+    };
+    lastScheme = scheme;
+    lastScopeDatetime = datetime;
+    lastScopeRegion = region;
+    lastScopeService = service;
+  }
+  return lastScoped;
+}
+
+/**
+ * The host to sign. A URL given as text has none, and would be signed as 'undefined'.
+ * @param {URL} url
+ */
+export function hostOf(url) {
+  const { host } = /** @type {{ host?: string }} */ (url);
+  if (host === undefined) {
+    throw new TypeError("request.url must be a URL object: new URL('https://...')");
+  }
+  return host;
+}
+
+/**
+ * Refuses credentials without a key, which would give a signature that no service accepts.
+ * @param {Credentials} credentials
+ * @param {'accessKeyId' | 'secretAccessKey'} name
+ */
+export function requireKey(credentials, name) {
+  if (!credentials[name]) {
+    throw new TypeError(`credentials.${name} is missing`);
+  }
+}
+
+/**
  * @typedef {Object} SignRequest
  * @property {string} method - GET, HEAD, PUT, POST, DELETE; any case, signed in upper case (as botocore does)
  * @property {URL} url
@@ -341,7 +406,8 @@ export function amzDatetime(now) {
  * @typedef {Object} Primitives
  * @property {(data: string | Uint8Array) => string} hexHash - SHA-256 as lowercase hex
  * @property {(key: string | Uint8Array, data: string) => Uint8Array} hmac - HMAC-SHA-256 as bytes
- * @property {(key: Uint8Array, data: string) => string} hmacHex - HMAC-SHA-256 as lowercase hex
+ * @property {(key: Uint8Array, prefix: string, rest: string) => string} hmacHex - HMAC-SHA-256 of prefix + rest as lowercase hex. The prefix ends in a line
+ *   break and is the part that repeats from call to call, so an entry can keep it hashed or written.
  * @property {ReturnType<typeof createKeys>} getSigningKey - the entry's one signing-key cache, shared by every symmetric signer
  */
 
@@ -375,9 +441,12 @@ export function prepare(request, credentials, payloadHash, scheme = symmetric) {
   const service = request.service ?? 's3';
   // S3 always sends x-amz-content-sha256; other services only when the payload is unsigned
   const withHash = service === 's3' || request.unsignedPayload === true;
+  const host = hostOf(url);
+  requireKey(credentials, 'accessKeyId');
+  requireKey(credentials, 'secretAccessKey');
   const sessionToken = credentials.sessionToken;
   const datetime = amzDatetime(request.now ?? Date.now());
-  const date = datetime.slice(0, 8);
+  const { date, credentialScope, prefix, s3Tail } = scoped(scheme, datetime, region, service);
 
   /** @type {AuthHeaders} */
   const headers = withHash
@@ -385,20 +454,20 @@ export function prepare(request, credentials, payloadHash, scheme = symmetric) {
     : { 'x-amz-date': datetime }; // as returned
 
   const extraNames = signHeaders === undefined ? [] : Object.keys(signHeaders);
-  let canonicalHeaders;
+  let canonicalRequest = `${method}\n${canonicalPath(service, url.pathname)}\n${canonicalQuery(url.search)}\n`;
   let signedHeaders;
   if (extraNames.length === 0 && !sessionToken) {
     // the usual request: only the headers that are always signed, already in sorted order
-    canonicalHeaders = withHash
-      ? `host:${url.host}\nx-amz-content-sha256:${payloadHash}\nx-amz-date:${datetime}\n`
-      : `host:${url.host}\nx-amz-date:${datetime}\n`;
+    canonicalRequest += withHash
+      ? `host:${host}\nx-amz-content-sha256:${payloadHash}${s3Tail}${payloadHash}`
+      : `host:${host}\nx-amz-date:${datetime}\n\nhost;x-amz-date\n${payloadHash}`;
     signedHeaders = withHash ? 'host;x-amz-content-sha256;x-amz-date' : 'host;x-amz-date';
   } else {
     // the headers that are always signed, in name order; the session token and the extra headers are inserted among them,
     // and one named like an earlier one replaces it
     const list = withHash
-      ? ['host', url.host, 'x-amz-content-sha256', payloadHash, 'x-amz-date', datetime]
-      : ['host', url.host, 'x-amz-date', datetime];
+      ? ['host', host, 'x-amz-content-sha256', payloadHash, 'x-amz-date', datetime]
+      : ['host', host, 'x-amz-date', datetime];
     if (sessionToken) {
       headers['x-amz-security-token'] = sessionToken;
       insert(list, 'x-amz-security-token', sessionToken.trim());
@@ -415,10 +484,11 @@ export function prepare(request, credentials, payloadHash, scheme = symmetric) {
         payloadHash = signedValue;
       } // a caller-supplied one replaces the computed one
     }
-    ({ canonicalHeaders, signedHeaders } = headerLines(list));
+    const lines = headerLines(list);
+    signedHeaders = lines.signedHeaders;
+    canonicalRequest += `${lines.canonicalHeaders}\n${signedHeaders}\n${payloadHash}`;
   }
 
-  const canonicalRequest = `${method}\n${canonicalPath(service, url.pathname)}\n${canonicalQuery(url.search)}\n${canonicalHeaders}\n${signedHeaders}\n${payloadHash}`;
   return {
     headers,
     canonicalRequest,
@@ -426,20 +496,19 @@ export function prepare(request, credentials, payloadHash, scheme = symmetric) {
     date,
     region,
     service,
-    credentialScope: scheme.scope(date, region, service),
+    credentialScope,
+    prefix,
     signedHeaders,
     algorithm: scheme.algorithm,
   };
 }
 
-/** @typedef {{ algorithm: string, datetime: string, credentialScope: string }} StringToSignParts */
-
 /**
- * @param {StringToSignParts} prepared
+ * @param {{ prefix: string }} prepared
  * @param {string} canonicalRequestHash
  */
 export const stringToSign = (prepared, canonicalRequestHash) =>
-  `${prepared.algorithm}\n${prepared.datetime}\n${prepared.credentialScope}\n${canonicalRequestHash}`;
+  prepared.prefix + canonicalRequestHash;
 
 /**
  * Adds the authorization header to the headers to return.
@@ -530,7 +599,8 @@ export function createSigner({ hexHash, hmacHex, getSigningKey }) {
           prepared.region,
           prepared.service,
         ),
-        stringToSign(prepared, hexHash(prepared.canonicalRequest)),
+        prepared.prefix,
+        hexHash(prepared.canonicalRequest),
       ),
     );
   };
