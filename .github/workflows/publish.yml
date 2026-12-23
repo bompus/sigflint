@@ -1,6 +1,8 @@
 name: Publish
 
-# Runs when a version tag is pushed. npm trusted publishing (OIDC) signs the provenance statement; no token is stored.
+# Runs when a version tag is pushed. The build job installs the dev dependencies, runs every check and cannot publish. The publish job can, and installs
+# nothing: it publishes the tagged commit, plus the four generated files, whose dist/ hashes must be the recorded ones. npm trusted publishing (OIDC) signs
+# the provenance statement; no token is stored.
 on:
   push:
     tags: ['v*']
@@ -9,13 +11,9 @@ permissions:
   contents: read
 
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    environment: npm
-    permissions:
-      contents: read
-      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -53,6 +51,49 @@ jobs:
       # the build above is the one that is published, so it must be the one that was measured
       - name: The build is the measured one
         run: node bench/check-benchmarked.mjs --built
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: generated
+          path: |
+            dist/node.js
+            dist/bun.js
+            types/base.d.ts
+            types/web.d.ts
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+          registry-url: https://registry.npmjs.org
+      # into a folder of its own, so that it cannot replace a file of the checkout
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: generated
+          path: generated
+      - name: Take the four generated files
+        run: |
+          mkdir dist types
+          for f in dist/node.js dist/bun.js types/base.d.ts types/web.d.ts; do
+            # a link could point at this job's environment, which holds its token
+            if [ -L "generated/$f" ]; then
+              echo "::error::generated/$f is a link"
+              exit 1
+            fi
+            cp "generated/$f" "$f"
+          done
+          node bench/check-benchmarked.mjs --built
       # A rerun after a partial failure must not fail on a version that is already on the registry.
       - name: Publish to npm
         run: |
@@ -61,9 +102,9 @@ jobs:
           if npm view "$name@$version" version --fetch-timeout=10000 --fetch-retries=0 >/dev/null 2>&1; then
             echo "skip $name@$version (already published)"
           else
-            npm publish --provenance --access public
+            npm publish --ignore-scripts --provenance --access public
           fi
-      # npm can take about a minute to show a new version, so a green run means the version is really on the registry (up to 5 minutes).
+      # npm can take about a minute to show a new version, so a green run means the version is really on the registry (up to about 10 minutes).
       - name: Verify the version is on the registry
         run: |
           name=$(node -p "require('./package.json').name")
