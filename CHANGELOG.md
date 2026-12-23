@@ -1,10 +1,17 @@
 # Changelog
 
-## Unreleased
+## 1.2.1 - 2026-12-23
+
+Valid requests are signed the same way as in 1.2.0.
 
 ### Fixed
 
 - A line break in the name of a `signHeaders` entry now throws a `TypeError`, as one in its value already did. It used to give a signature that no server accepts.
+
+### Changed
+
+- Bundles grow by 0.1 kB minified: `getAuthHeaders` is now 6.5 kB on Node.js and 6.1 kB on Bun; `sigflint/web` is 6.2 kB.
+- Speed, memory and size were measured again, on a busier computer than for 1.2.0, so every library's signatures per second are lower. Sigflint is 1.06 to 1.35 times as fast as `fast-s3`, the closest library, with no clear difference on the part upload or the 1 KiB upload on Node.js, or on the GET that needs encoding on Bun.
 
 ## 1.2.0 - 2026-12-23
 

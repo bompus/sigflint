@@ -10,7 +10,7 @@
  "candidates": {
   "sigflint": {
    "label": "sigflint",
-   "version": "1.2.0",
+   "version": "1.2.1",
    "unsupported": 0,
    "byTag": {
     "well-formed": {

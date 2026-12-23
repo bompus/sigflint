@@ -1,25 +1,25 @@
 {
- "srcTree": "676615549e43873c5d7f17b61a5ae5c49c607e8e",
+ "srcTree": "165c37e65dd0b4817212659c7433edc45a33a9a0",
  "sigflint-node": {
-  "bundledBytes": 13393,
-  "minifiedBytes": 6367,
-  "gzipBytes": 3007,
-  "brotliBytes": 2759,
+  "bundledBytes": 13553,
+  "minifiedBytes": 6496,
+  "gzipBytes": 3044,
+  "brotliBytes": 2786,
   "source": {
-   "bytes": 48813,
-   "lines": 1345
+   "bytes": 49132,
+   "lines": 1352
   },
   "directDependencies": 0,
   "dependencyNames": []
  },
  "sigflint-bun": {
-  "bundledBytes": 12628,
-  "minifiedBytes": 6007,
-  "gzipBytes": 2844,
-  "brotliBytes": 2605,
+  "bundledBytes": 12788,
+  "minifiedBytes": 6136,
+  "gzipBytes": 2876,
+  "brotliBytes": 2642,
   "source": {
-   "bytes": 47818,
-   "lines": 1322
+   "bytes": 48137,
+   "lines": 1329
   },
   "directDependencies": 0,
   "dependencyNames": []
