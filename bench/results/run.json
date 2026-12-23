@@ -1,12 +1,12 @@
 {
   "date": "2026-12-23",
   "measured": {
-    "node.js": "9cde2287cea6e7b4b7caeb69082348e4f94c907e6d7b7b50348ddde351d1b10b",
-    "bun.js": "5a131fba72a831a375ce6ad9e2505f3a24bbba1289ecbb6a153a167e7448bc5c"
+    "node.js": "8c03681c2a259b657874037d1d09be02cf6696906ce9c7ae0256601efca1750c",
+    "bun.js": "1f962221ccc3ee53933f5d1fda537ef36f5f644246ba4f1c63c7da01d9df9a9c"
   },
   "raw": {
-    "speed-raw.jsonl": "a13b7ca241c7a1fa44d77088ced094f980bdf5437dc89916efa9800053039a3a",
-    "memory-raw.jsonl": "014d1bb48c93a639fdf9ff44461a6b7370d3e6899844695ebc8cb27e50d8940b",
-    "memory-calibration-final.jsonl": "37dfc4274d27ba7a01c3b00b215d2ed4853affec50c2656a86a51c271aaf0643"
+    "speed-raw.jsonl": "1d14833368f0da5be4dcb28bbfcb2d94c79d0a11271e5e0148fc6c9487815ca4",
+    "memory-raw.jsonl": "57664318acf262db56e97692189d872ebbce1d80419a9439e0211d59c3d25ab3",
+    "memory-calibration-final.jsonl": "3b1414eaaddb0984ccc583c4f6d0503783c17b3c62c9f05e2a946b74710f9e60"
   }
 }

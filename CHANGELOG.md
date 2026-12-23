@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 - 2026-12-23
+
+Valid requests are signed the same way as in 1.1.0.
 
 ### Added
 
@@ -8,7 +10,9 @@
 
 ### Changed
 
-- **More input that cannot work is now refused.** These throw a `TypeError` (in `sigflint/web` the promise rejects with it): a `secretAccessKey` with a line break in it, and `signHeaders` or `chunkSigner` trailers that are a `Headers` object or a `Map`, or have an `undefined` value. These calls used to return a signature that did not cover the request you meant, so a test against a server that ignores signatures can start to fail.
+- **More input that cannot work is now refused.** A `secretAccessKey` with a line break in it, and `signHeaders` or `chunkSigner` trailers that are a `Headers` object or a `Map` or have an `undefined` value, throw a `TypeError`; in `sigflint/web` the promise rejects with it, except that `chunkSigner` and `eventSigner` refuse such a key at once. These calls used to return a signature that did not cover the request you meant, so a test against a server that ignores signatures can start to fail.
+- Bundles grow by 0.1 to 0.3 kB minified: `getAuthHeaders` is now 6.4 kB on Node.js and 6.0 kB on Bun and in `sigflint/web`.
+- Speed, memory and size were measured again. Sigflint is 1.04 to 1.33 times as fast as `fast-s3`, the closest library (1.04 to 1.32 in the run for 1.1.0), with no clear difference on the 1 KiB upload on Node.js or the GET that needs encoding on Bun.
 
 ## 1.1.0 - 2026-12-22
 

@@ -178,6 +178,11 @@ test('stale headline figures in docs/benchmarks.md fail the drift check', () => 
       ),
     ],
     [
+      'unsettled memory comparisons',
+      benchDoc.replace(exp.mem.unsettled, exp.mem.unsettled.replace(/\d+/, bumpInt)),
+    ],
+    ['CPU time', benchDoc.replace(exp.mem.cpu, exp.mem.cpu.replace(/\d+(?= ms)/, bumpInt))],
+    [
       'tiers table',
       benchDoc.replace(
         `| all six | ${allSix.minifiedBytes.toLocaleString('en-US')} | ${allSix.gzipBytes.toLocaleString('en-US')} |`,

@@ -99,7 +99,7 @@ Returns an object of headers to send with the request (or, in Workers and browse
 | `url` | `URL` | the full request URL, host included |
 | `service` | `string` | for example `s3` (the default), `dynamodb`, `sqs`, `execute-api` |
 | `region` | `string` | for example `us-west-2`. Pass it: the default is an empty string, which AWS refuses and Cloudflare R2 takes as `auto` |
-| `body` | `string` or `Uint8Array` | hashed into `x-amz-content-sha256`. A Node `Buffer` is a `Uint8Array`; wrap an `ArrayBuffer` in `new Uint8Array(buffer)`. In `sigflint/web`, bytes in a `SharedArrayBuffer` are refused, because WebCrypto does not read shared memory: pass a copy (`bytes.slice()`). Missing or empty means the hash of an empty body |
+| `body` | `string` or `Uint8Array` | hashed into `x-amz-content-sha256`. A Node `Buffer` is a `Uint8Array`; wrap an `ArrayBuffer` in `new Uint8Array(buffer)`. In `sigflint/web`, bytes in a `SharedArrayBuffer` are refused, because WebCrypto does not read shared memory: pass a copy (`Uint8Array.from(bytes)`). Missing or empty means the hash of an empty body |
 | `unsignedPayload` | `boolean` | send `UNSIGNED-PAYLOAD` instead of hashing the body |
 | `signHeaders` | `Record<string, string>` | extra headers to sign and return, such as `x-amz-acl` or `content-type`. `x-amz-date` and `authorization` are set by the signer and are refused here |
 | `now` | `number` | signing time in milliseconds since the epoch. Default: the current time |
@@ -138,7 +138,7 @@ These throw instead of returning a signature the service would reject:
 - `end(trailers)` with a `Headers` object or a `Map`, or with a trailer that is `undefined` or whose name or value holds a line break (`TypeError`).
 - `presign` and `presignV4a` with a URL that is not `http:` or `https:`, or that already carries `X-Amz-Signature` or `X-Amz-Algorithm` (`TypeError`), or an `expires` outside 1 to 604800 (`RangeError`).
 - `chunkSigner` and `eventSigner` given the headers of a SigV4a signature (`TypeError`): chunks and events are signed with SigV4 only.
-- `getAuthHeadersV4a` and `presignV4a` without `regionSet` (`TypeError`).
+- `getAuthHeadersV4a` and `presignV4a` without `regionSet` (`TypeError`). In `getAuthHeadersV4a`, `regionSet` replaces an `x-amz-region-set` in `signHeaders`, whatever its value.
 
 `chunk(data)` with an empty `data` returns it unchanged (zero bytes) and signs nothing, because a zero-length chunk ends the upload; call `end()` for that. Trailer names are lowercased before they are signed.
 

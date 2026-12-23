@@ -1,9 +1,9 @@
 {"arm":"calib","candidate":"calib","runtime":"node 26.15.1","mode":"alloc","workload":"calib-512","status":"ok","heapBytesPerCall":3993,"keptChunks":40,"droppedChunks":0,"round":1,"kind":"alloc","armTag":"calib","rt":"node"}
 {"arm":"calib","candidate":"calib","runtime":"node 26.15.1","mode":"alloc","workload":"calib-2048","status":"ok","heapBytesPerCall":17262,"keptChunks":40,"droppedChunks":0,"round":1,"kind":"alloc","armTag":"calib","rt":"node"}
-{"arm":"calib","candidate":"calib","runtime":"node 26.15.1","mode":"alloc","workload":"(process)","status":"ok","maxRssBytes":135872512,"round":1,"kind":"alloc","armTag":"calib","rt":"node"}
+{"arm":"calib","candidate":"calib","runtime":"node 26.15.1","mode":"alloc","workload":"(process)","status":"ok","maxRssBytes":135946240,"round":1,"kind":"alloc","armTag":"calib","rt":"node"}
 {"arm":"calib","candidate":"calib","runtime":"bun 1.5.0","mode":"alloc","workload":"calib-512","status":"pending-log","na":10000,"round":1,"kind":"alloc","armTag":"calib","rt":"bun"}
 {"arm":"calib","candidate":"calib","runtime":"bun 1.5.0","mode":"alloc","workload":"calib-2048","status":"pending-log","na":10000,"round":1,"kind":"alloc","armTag":"calib","rt":"bun"}
-{"arm":"calib","candidate":"calib","runtime":"bun 1.5.0","mode":"alloc","workload":"(process)","status":"ok","maxRssBytes":64819200,"round":1,"kind":"alloc","armTag":"calib","rt":"bun"}
+{"arm":"calib","candidate":"calib","runtime":"bun 1.5.0","mode":"alloc","workload":"(process)","status":"ok","maxRssBytes":64339968,"round":1,"kind":"alloc","armTag":"calib","rt":"bun"}
 {"arm":"calib","round":1,"workload":"calib-512","region":"alloc-real","calls":10000,"collections":7,"heapBytes":65617920,"heapBytesPerCall":6561.792,"src":"jsc-log","rt":"bun","armTag":"calib","procKind":"alloc"}
 {"arm":"calib","round":1,"workload":"calib-512","region":"alloc-control","calls":10000,"collections":1,"heapBytes":973824,"heapBytesPerCall":97.3824,"src":"jsc-log","rt":"bun","armTag":"calib","procKind":"alloc"}
 {"arm":"calib","round":1,"workload":"calib-2048","region":"alloc-real","calls":10000,"collections":20,"heapBytes":180610048,"heapBytesPerCall":18061.0048,"src":"jsc-log","rt":"bun","armTag":"calib","procKind":"alloc"}

@@ -209,17 +209,31 @@ export function loadExpectedFigures(rootDir) {
   /** How many times as long a plain GET takes when no other request shares its second. @param {string} rt */
   const apart = (rt) => speed.cells[`${rt}|bench-download`].arms['sigflint-apart'].times.toFixed(1);
 
-  /** @param {string} metric @param {'node' | 'bun'} rt @param {string} wl */
-  const memMedian = (metric, rt, wl) => {
+  /** @param {string} metric @param {'node' | 'bun'} rt @param {string} wl @param {string} [arm] */
+  const memMedian = (metric, rt, wl, arm = 'sigflint-A') => {
     const cell = memory.cells.find(
       (/** @type {{ metric: string, runtime: string, workload: string }} */ c) =>
         c.metric === metric && c.runtime === rt && c.workload === wl,
     );
-    const med = cell?.arms?.['sigflint-A']?.median;
+    const med = cell?.arms?.[arm]?.median;
     if (typeof med !== 'number') {
-      throw new Error(`Missing memory-summary median for ${metric}|${rt}|${wl}`);
+      throw new Error(`Missing memory-summary median for ${metric}|${rt}|${wl}|${arm}`);
     }
     return med;
+  };
+  /** CPU milliseconds for 10,000 plain GETs. @param {'node' | 'bun'} rt @param {string} arm */
+  const cpuMs = (rt, arm) => (memMedian('cpuUs', rt, 'bench-download', arm) * 10).toFixed(0);
+  /** How many comparisons with the other libraries show no clear change. @param {string} metric */
+  const unsettled = (metric) => {
+    const verdicts = memory.cells
+      .filter((/** @type {{ metric: string }} */ c) => c.metric === metric)
+      .flatMap((/** @type {{ arms: Record<string, { verdict: string }> }} */ c) =>
+        Object.entries(c.arms)
+          .filter(([arm]) => !arm.startsWith('sigflint'))
+          .map(([, v]) => v.verdict),
+      );
+    const open = verdicts.filter((/** @type {string} */ v) => v === 'no clear change').length;
+    return `${open} of ${verdicts.length}`;
   };
 
   const corpusS3 = readJson(join(rootDir, 'test', 'corpus.json')).length;
@@ -256,6 +270,8 @@ export function loadExpectedFigures(rootDir) {
     mem: {
       node: { firstMs: memMedian('firstMs', 'node', '-').toFixed(2) },
       bun: { firstMs: memMedian('firstMs', 'bun', '-').toFixed(2) },
+      unsettled: `${unsettled('retained')} retained-heap comparisons, ${unsettled('maxRss')} peak-RSS comparisons and ${unsettled('firstMs')} import-plus-first-signature comparisons are not settled.`,
+      cpu: `10,000 calls of \`aws4\` use ${cpuMs('node', 'aws4')} ms of CPU on Node and ${cpuMs('bun', 'aws4')} ms on Bun, those of \`lean-s3\` ${cpuMs('node', 'lean-s3')} and ${cpuMs('bun', 'lean-s3')} ms, those of \`fast-s3\` ${cpuMs('node', 'fast-s3')} and ${cpuMs('bun', 'fast-s3')} ms, and those of Sigflint ${cpuMs('node', 'sigflint-A')} and ${cpuMs('bun', 'sigflint-A')} ms.`,
     },
     size: {
       minifiedKb: (sizes['sigflint-node'].minifiedBytes / 1000).toFixed(1),
@@ -411,6 +427,8 @@ export function checkDocNumbers({ rootDir, readmeText, benchmarksDocText }) {
     benchDoc,
     `Import plus the first signature takes a median ${exp.mem.node.firstMs} ms on Node and ${exp.mem.bun.firstMs} ms on Bun,`,
   );
+  expectExact('docs/benchmarks.md unsettled memory comparisons', benchDoc, exp.mem.unsettled);
+  expectExact('docs/benchmarks.md CPU time', benchDoc, exp.mem.cpu);
 
   for (const [
     label,
