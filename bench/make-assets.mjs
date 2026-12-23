@@ -35,7 +35,7 @@ const headline = readHeadlineSummary(`${here}results`);
 const esc = escSvg;
 /** @type {Record<string, string>} */
 const NAMES = {
-  sigflint: 'sigflint',
+  sigflint: 'Sigflint',
   'sigflint-web': 'sigflint/web',
   aws4fetch: 'aws4fetch',
   aws4: 'aws4',
@@ -244,7 +244,7 @@ tables.push(
       .map((id) => {
         const ordinary = /** @type {ScreenRow} */ (groups[0].rows.find((r) => r.id === id));
         const edge = /** @type {ScreenRow} */ (groups[1].rows.find((r) => r.id === id));
-        return `| ${id === 'sigflint' ? '**sigflint**' : name(id)} | Serialized URL | ${ordinary.version} | ${fmtInt(ordinary.pass)} / ${fmtInt(groups[0].total)} | ${ordinary.na} | ${fmtInt(edge.pass)} / ${fmtInt(groups[1].total)} | Not applicable |`;
+        return `| ${id === 'sigflint' ? '**Sigflint**' : name(id)} | Serialized URL | ${ordinary.version} | ${fmtInt(ordinary.pass)} / ${fmtInt(groups[0].total)} | ${ordinary.na} | ${fmtInt(edge.pass)} / ${fmtInt(groups[1].total)} | Not applicable |`;
       })
       .join('\n') +
     '\n' +
@@ -393,13 +393,13 @@ out.speed = (t, mode) => {
           const cells = workloads.map(([w]) => cellText(rt, w, l));
           return own
             ? [
-                `| **sigflint** | ${cells.map((c) => `**${c}**`).join(' | ')} |`,
+                `| **Sigflint** | ${cells.map((c) => `**${c}**`).join(' | ')} |`,
                 ...[
                   ['sigflint-parsed', 'URL already parsed'],
                   ['sigflint-apart', 'each request in another second'],
                 ].map(
                   ([id, label]) =>
-                    `| sigflint, ${label} | ${workloads.map(([w]) => fmtRate(speed.cells[`${rt}|${w}`].arms[/** @type {string} */ (id)].medianNs)).join(' | ')} |`,
+                    `| Sigflint, ${label} | ${workloads.map(([w]) => fmtRate(speed.cells[`${rt}|${w}`].arms[/** @type {string} */ (id)].medianNs)).join(' | ')} |`,
                 ),
               ]
             : [`| ${name(l)} | ${cells.join(' | ')} |`];
@@ -474,7 +474,7 @@ out.size = (t, mode) => {
     h: g.height,
     title: 'Size of the code you ship',
     note: sizeNote,
-    desc: sizeRows.map(([id, lib]) => `${lib} ${sizes[id].gzipBytes} B`).join(', '),
+    desc: sizeRows.map(([id, lib]) => `${name(lib)} ${sizes[id].gzipBytes} B`).join(', '),
     body:
       header(
         t,
@@ -494,7 +494,7 @@ tables.push(
     sizeRows
       .map(([id, lib]) => {
         const s = sizes[id];
-        return `| ${lib === 'sigflint' ? '**sigflint**' : name(lib)} | ${s.source ? fmtInt(s.source.bytes) : ''} | ${fmtInt(s.minifiedBytes)} | ${fmtInt(s.gzipBytes)} | ${fmtInt(s.brotliBytes)} | ${s.directDependencies ?? ''} | ${s.unpackedBytes ? fmtInt(s.unpackedBytes) : ''} |`;
+        return `| ${lib === 'sigflint' ? '**Sigflint**' : name(lib)} | ${s.source ? fmtInt(s.source.bytes) : ''} | ${fmtInt(s.minifiedBytes)} | ${fmtInt(s.gzipBytes)} | ${fmtInt(s.brotliBytes)} | ${s.directDependencies ?? ''} | ${s.unpackedBytes ? fmtInt(s.unpackedBytes) : ''} |`;
       })
       .join('\n') +
     '\n' +
@@ -797,7 +797,7 @@ const moreRows = (runtime, w) => {
   /** @type {{ label: string, value: number, ours?: boolean, vl: string }[]} */
   const rows = [
     {
-      label: 'sigflint',
+      label: 'Sigflint',
       value: 1e9 / ownNs(runtime, w),
       ours: true,
       vl: fmtRate(ownNs(runtime, w)),

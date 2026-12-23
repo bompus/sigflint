@@ -45,7 +45,7 @@ export function fillMoreTables(docPath, summary) {
   /** @param {string} runtime */
   const speedMoreTable = (runtime) => {
     const lines = [
-      `| Request | sigflint | ${moreColumns.map(([, n]) => n).join(' | ')} |`,
+      `| Request | Sigflint | ${moreColumns.map(([, n]) => n).join(' | ')} |`,
       `| --- | --: |${moreColumns.map(() => ' --: |').join('')}`,
     ];
     for (const w of Object.keys(moreLabels)) {

@@ -144,7 +144,7 @@ test(
       assert.doesNotMatch(allocSvg, /Speed/, 'alternate dir without speed-summary omits Speed');
       assert.doesNotMatch(allocSvg, /Size:/, 'alternate dir without sizes.json omits Size');
       const updatedDoc = readFileSync(docCopy, 'utf8');
-      assert.match(updatedDoc, /\| \*\*sigflint\*\* \| Not measured \|/);
+      assert.match(updatedDoc, /\| \*\*Sigflint\*\* \| Not measured \|/);
 
       // Another run's folder uses its own speed figures rather than the current run's.
       const archiveDir = join(dir, 'another-run');

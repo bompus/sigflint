@@ -54,7 +54,7 @@ const campaignHeadline = readOptionalSpeedSize(dirname(resolve(summaryPath)));
 /** @typedef {import('./make-svg-helpers.mjs').ChartTheme} Theme */
 /** @type {Record<string, string>} */
 const NAMES = {
-  'sigflint-A': 'sigflint',
+  'sigflint-A': 'Sigflint',
   aws4fetch: 'aws4fetch',
   aws4: 'aws4',
   smithy: '@smithy/signature-v4',
@@ -331,7 +331,7 @@ const FULL = {
   smithy: '@smithy/signature-v4',
   'aws-sig': 'aws-sig',
   wdl: '@wdl-dev/aws-sigv4',
-  'sigflint-A': '**sigflint**',
+  'sigflint-A': '**Sigflint**',
 };
 /** @param {string} rt */
 const runtimeLabel = (rt) => `${rt === 'node' ? 'Node' : 'Bun'} ${runtimes[rt]}`;

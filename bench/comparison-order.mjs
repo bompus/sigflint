@@ -4,13 +4,13 @@
  */
 export function compareLibraries(a, b) {
   return (
-    Number(b.startsWith('sigflint')) - Number(a.startsWith('sigflint')) ||
+    Number(/^sigflint/i.test(b)) - Number(/^sigflint/i.test(a)) ||
     a.localeCompare(b, 'en', { ignorePunctuation: true, numeric: true })
   );
 }
 
 /**
- * Order the bars of a chart of one measurement: sigflint first, then best to worst, ties alphabetically.
+ * Order the bars of a chart of one measurement: Sigflint first, then best to worst, ties alphabetically.
  * @template {{ label: string, value: number }} T
  * @param {T[]} rows
  * @param {'higher' | 'lower'} better
@@ -19,7 +19,7 @@ export function sortBestFirst(rows, better) {
   const sign = better === 'higher' ? -1 : 1;
   return rows.toSorted(
     (a, b) =>
-      Number(b.label === 'sigflint') - Number(a.label === 'sigflint') ||
+      Number(b.label === 'Sigflint') - Number(a.label === 'Sigflint') ||
       sign * (a.value - b.value) ||
       compareLibraries(a.label, b.label),
   );

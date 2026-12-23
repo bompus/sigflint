@@ -136,7 +136,7 @@ export function clientCorrectnessRow(r, name, fmtInt) {
   const common = /** @type {ClientTally} */ (clientGroups[1].rows.find((c) => c.id === r.id));
   const edge = r.id === 'sigflint' ? clientScreen.edgeBaseline : clientCoverage(r.id, 'edge');
   const version = ['lean-s3', 'tiny-oss'].includes(r.id) ? `${r.version} source` : r.version;
-  return `| ${r.id === 'sigflint' ? '**sigflint**' : name(r.id)} | Decoded key | ${version} | ${fmtInt(r.pass)} / ${fmtInt(ordinaryClientTotal - r.na)} | ${fmtInt(r.na)} | ${fmtInt(edge.pass)} / ${fmtInt(edge.tested)} (${fmtInt(edge.total - edge.tested)} unsupported) | ${fmtInt(common.pass)} / ${fmtInt(clientGroups[1].total)} |`;
+  return `| ${r.id === 'sigflint' ? '**Sigflint**' : name(r.id)} | Decoded key | ${version} | ${fmtInt(r.pass)} / ${fmtInt(ordinaryClientTotal - r.na)} | ${fmtInt(r.na)} | ${fmtInt(edge.pass)} / ${fmtInt(edge.tested)} (${fmtInt(edge.total - edge.tested)} unsupported) | ${fmtInt(common.pass)} / ${fmtInt(clientGroups[1].total)} |`;
 }
 
 /** @typedef {{ title?: string, total: number, rows: Record<string, { pass: number, fail: number, na: number }> }} MoreGroup */
@@ -163,7 +163,7 @@ export function completeClientComparison(moreGroups, name, fmtInt) {
       .sort((a, b) => compareLibraries(name(a), name(b)))
       .map(
         (id) =>
-          `| ${id === 'sigflint' ? '**sigflint**' : name(id)} | ` +
+          `| ${id === 'sigflint' ? '**Sigflint**' : name(id)} | ` +
           moreGroups
             .map((g) => {
               const r = /** @type {{ pass: number, fail: number, na: number }} */ (g.rows[id]);

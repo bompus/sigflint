@@ -16,7 +16,7 @@ Speed is the median of six processes per runtime; memory and import use three ro
 
 | Library | Node.js | Bun | Deno | Workers + nodejs_compat | Workers, no flag |
 |---|:-:|:-:|:-:|:-:|:-:|
-| **sigflint** | ✓ | ✓ | ✓ | ✓ | ✓ |
+| **Sigflint** | ✓ | ✓ | ✓ | ✓ | ✓ |
 | **sigflint/web** | ✓ | ✓ | ✓ | ✓ | ✓ |
 | aws4 | ✓ | ✓ | ✓ | ✓ | ✗ |
 | aws4fetch | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -48,14 +48,14 @@ Matches against botocore with the same key and clock. Compare libraries within a
 
 | Library | Input method | Version | Ordinary matches / supported | Unsupported ordinary | Edge matches / tested | Common decoded-key matches / 578 |
 |---|---|---|--:|--:|--:|--:|
-| **sigflint** | Serialized URL | 1.2.0 | 1,520 / 1,520 | 0 | 1,838 / 1,838 | Not applicable |
+| **Sigflint** | Serialized URL | 1.2.0 | 1,520 / 1,520 | 0 | 1,838 / 1,838 | Not applicable |
 | aws4 | Serialized URL | 1.13.2 | 1,264 / 1,520 | 0 | 424 / 1,838 | Not applicable |
 | aws4fetch | Serialized URL | 1.0.20 | 1,408 / 1,520 | 0 | 790 / 1,838 | Not applicable |
 | aws-sig | Serialized URL | 2.1.0 | 379 / 1,520 | 0 | 65 / 1,838 | Not applicable |
 | minio | Serialized URL | 8.0.7 | 526 / 1,520 | 0 | 40 / 1,838 | Not applicable |
 | @smithy/signature-v4 | Serialized URL | 5.7.6 | 904 / 1,520 | 0 | 333 / 1,838 | Not applicable |
 | @wdl-dev/aws-sigv4 | Serialized URL | 3.0.4 | 1,174 / 1,520 | 0 | 234 / 1,838 | Not applicable |
-| **sigflint** | Decoded key | 1.2.0 | 1,520 / 1,520 | 0 | 1,252 / 1,252 (588 unsupported) | 578 / 578 |
+| **Sigflint** | Decoded key | 1.2.0 | 1,520 / 1,520 | 0 | 1,252 / 1,252 (588 unsupported) | 578 / 578 |
 | fast-s3 | Decoded key | 0.2.0 | 1,519 / 1,520 | 0 | 1,252 / 1,252 (588 unsupported) | 578 / 578 |
 | lean-s3 | Decoded key | 0.12.0 source | 1,293 / 1,520 | 0 | 1,013 / 1,252 (588 unsupported) | 458 / 578 |
 | s3-lite-client | Decoded key | 1.0.1 | 1,519 / 1,520 | 0 | 1,252 / 1,252 (588 unsupported) | 578 / 578 |
@@ -141,7 +141,7 @@ baseline is checked against botocore for every supported new comparison.
 <!-- BEGIN compat-table -->
 | Library | Header signing, other services (1,622) | Presigned URLs, other services (696) | Presigned URLs, other services, payload opt-out (127) | Presigned URLs, S3 (777) |
 |---|--:|--:|--:|--:|
-| **sigflint** | 1,622 / 1,622 | 696 / 696 | 127 / 127 | 777 / 777 |
+| **Sigflint** | 1,622 / 1,622 | 696 / 696 | 127 / 127 | 777 / 777 |
 | aws4 | 930 / 1,622 | 696 / 696 | 127 / 127 | 777 / 777 |
 | aws4fetch | 1,371 / 1,371 (251 unsupported) | 696 / 696 | 0 / 127 | 777 / 777 |
 | aws-sig | 776 / 1,622 | 183 / 696 | 0 / 0 (127 unsupported) | 0 / 777 |
@@ -187,9 +187,9 @@ Signatures per second, one at a time (higher is better), median of 6 processes. 
 
 | Library | GET, plain key | part upload (query, headers) | GET, key and query to encode | PUT, 1 KiB body |
 |---|--:|--:|--:|--:|
-| **sigflint** | **954,000** | **747,000** | **519,000** | **558,000** |
-| sigflint, each request in another second | 573,000 | 483,000 | 373,000 | 396,000 |
-| sigflint, URL already parsed | 1,110,000 | 827,000 | 584,000 | 590,000 |
+| **Sigflint** | **954,000** | **747,000** | **519,000** | **558,000** |
+| Sigflint, each request in another second | 573,000 | 483,000 | 373,000 | 396,000 |
+| Sigflint, URL already parsed | 1,110,000 | 827,000 | 584,000 | 590,000 |
 | aws4 | 196,000 | 152,000 | 133,000 | 180,000 |
 | aws4fetch | 38,600 | 33,800 | 34,500 | 34,800 |
 | aws-sig | 20,100 | wrong signature | wrong signature | 16,300 |
@@ -206,9 +206,9 @@ Signatures per second, one at a time (higher is better), median of 6 processes. 
 
 | Library | GET, plain key | part upload (query, headers) | GET, key and query to encode | PUT, 1 KiB body |
 |---|--:|--:|--:|--:|
-| **sigflint** | **1,430,000** | **1,070,000** | **615,000** | **779,000** |
-| sigflint, each request in another second | 1,000,000 | 775,000 | 506,000 | 604,000 |
-| sigflint, URL already parsed | 1,560,000 | 1,160,000 | 643,000 | 821,000 |
+| **Sigflint** | **1,430,000** | **1,070,000** | **615,000** | **779,000** |
+| Sigflint, each request in another second | 1,000,000 | 775,000 | 506,000 | 604,000 |
+| Sigflint, URL already parsed | 1,560,000 | 1,160,000 | 643,000 | 821,000 |
 | aws4 | 331,000 | 241,000 | 194,000 | 296,000 |
 | aws4fetch | 54,100 | 50,900 | 49,600 | 51,200 |
 | aws-sig | 32,100 | wrong signature | wrong signature | 23,100 |
@@ -258,7 +258,7 @@ Other-service and presigned-URL signing run in the same six processes, with the 
 <!-- END pic-speed-more-node -->
 
 <!-- BEGIN speed-more-node-table -->
-| Request | sigflint | aws4 | aws4fetch | aws-sig | fast-s3 | lean-s3 | minio | s3-lite-client | s3mini | @smithy/signature-v4 | tiny-oss | @wdl-dev/aws-sigv4 |
+| Request | Sigflint | aws4 | aws4fetch | aws-sig | fast-s3 | lean-s3 | minio | s3-lite-client | s3mini | @smithy/signature-v4 | tiny-oss | @wdl-dev/aws-sigv4 |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
 | DynamoDB POST, JSON body | **713,000** | wrong signature | 27,900 (25.4×) | 19,600 (36.1×) | Not measured | Not measured | cannot sign | Not measured | Not measured | 111,000 (6.4×) | Not measured | wrong signature |
 | API Gateway GET, session token | **879,000** | 216,000 (4.0×) | 30,200 (29.2×) | wrong signature | Not measured | Not measured | cannot sign | Not measured | Not measured | 128,000 (6.9×) | Not measured | 14,800 (60.3×) |
@@ -277,7 +277,7 @@ Other-service and presigned-URL signing run in the same six processes, with the 
 <!-- END pic-speed-more-bun -->
 
 <!-- BEGIN speed-more-bun-table -->
-| Request | sigflint | aws4 | aws4fetch | aws-sig | fast-s3 | lean-s3 | minio | s3-lite-client | s3mini | @smithy/signature-v4 | tiny-oss | @wdl-dev/aws-sigv4 |
+| Request | Sigflint | aws4 | aws4fetch | aws-sig | fast-s3 | lean-s3 | minio | s3-lite-client | s3mini | @smithy/signature-v4 | tiny-oss | @wdl-dev/aws-sigv4 |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
 | DynamoDB POST, JSON body | **1,130,000** | wrong signature | 49,700 (22.3×) | 32,200 (34.7×) | Not measured | Not measured | cannot sign | Not measured | Not measured | 171,000 (6.6×) | Not measured | wrong signature |
 | API Gateway GET, session token | **1,350,000** | 419,000 (3.3×) | 49,900 (27.4×) | wrong signature | Not measured | Not measured | cannot sign | Not measured | Not measured | 195,000 (7.0×) | Not measured | 20,100 (68.1×) |
@@ -309,7 +309,7 @@ Other-service and presigned-URL signing run in the same six processes, with the 
 
 | Library | Heap allocated per call | Collections per 10,000 calls | GC pause per 10,000 calls | Peak memory of the process | Import + first signature |
 |---|--:|--:|--:|--:|--:|
-| **sigflint** | **2.4 KiB** | **5** | **0.4 ms** | **81.4 MiB** | **3.30 ms** |
+| **Sigflint** | **2.4 KiB** | **5** | **0.4 ms** | **81.4 MiB** | **3.30 ms** |
 | aws4 | 9.4 KiB (4.0×) | 23 (4.6×) | 3.2 ms (7.9×) | 82.5 MiB (no clear change) | 2.99 ms (no clear change) |
 | aws4fetch | 28.9 KiB (12×) | 89 (18×) | 10.7 ms (26×) | 99.4 MiB (1.2×) | 23.18 ms (7.0×) |
 | aws-sig | 69.9 KiB (30×) | 23 (4.6×) | 23.0 ms (56×) | 209.9 MiB (2.6×) | 8.07 ms (2.4×) |
@@ -326,7 +326,7 @@ Other-service and presigned-URL signing run in the same six processes, with the 
 
 | Library | Heap allocated per call | Collections per 10,000 calls | GC pause per 10,000 calls | Peak memory of the process | Import + first signature |
 |---|--:|--:|--:|--:|--:|
-| **sigflint** | **1.1 KiB** | **1** | **0.5 ms** | **80.8 MiB** | **1.84 ms** |
+| **Sigflint** | **1.1 KiB** | **1** | **0.5 ms** | **80.8 MiB** | **1.84 ms** |
 | aws4 | 5.3 KiB (4.8×) | 6 (6.0×) | 2.8 ms (5.3×) | 91.5 MiB (1.1×) | 4.09 ms (2.2×) |
 | aws4fetch | 12.1 KiB (11×) | 13 (13×) | 6.6 ms (12×) | 81.8 MiB (no clear change) | 2.23 ms (no clear change) |
 | aws-sig | 45.2 KiB (41×) | 44 (44×) | 17.6 ms (33×) | 90.2 MiB (1.1×) | 3.10 ms (no clear change) |
@@ -360,7 +360,7 @@ All figures use three rounds on the shipped built files, with ten fresh import p
 
 | Library | Source, all signers (bytes) | Bundled + minified (bytes) | + gzip | + brotli | Direct dependencies | Installed on disk (bytes) |
 |---|--:|--:|--:|--:|--:|--:|
-| **sigflint** | 48,813 | 6,367 | 3,007 | 2,759 | 0 |  |
+| **Sigflint** | 48,813 | 6,367 | 3,007 | 2,759 | 0 |  |
 | aws4 |  | 9,025 | 3,234 | 2,985 | 0 | 23,399 |
 | aws4fetch |  | 7,428 | 2,912 | 2,633 | 0 | 65,541 |
 | aws-sig |  | 9,937 | 4,152 | 3,836 | 0 | 270,403 |
