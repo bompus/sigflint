@@ -299,6 +299,7 @@ for (const [
       );
       for (const key of ['accessKeyId', 'secretAccessKey']) {
         for (const value of [undefined, '']) {
+          await sign(request, { ...credentials, [key]: 'undefined' }); // now kept as the last key, which must not stand in for a missing one
           await rejects(
             () => sign(request, { ...credentials, [key]: value }),
             TypeError,

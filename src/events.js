@@ -121,7 +121,7 @@ export const eventScope = (ms, region, service) => {
 export function createEventSigner({ hexHash, hmacHex, getSigningKey }) {
   return function eventSigner(authHeaders, credentials) {
     const seed = seedOf(authHeaders);
-    requireKey(credentials, 'secretAccessKey');
+    requireKey(credentials.secretAccessKey, 'secretAccessKey');
     let previous = seed.signature;
     const header = new Uint8Array(15); // written again for every event
     return {

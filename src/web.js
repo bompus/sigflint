@@ -76,6 +76,7 @@ async function getSigningKey(secretAccessKey, date, region, service) {
   ) {
     return /** @type {CryptoKey} */ (lastKey);
   }
+  requireKey(secretAccessKey, 'secretAccessKey');
   const cacheKey = `${date}\n${region}\n${service}\n${secretAccessKey}`;
   let signingKey = signingKeys.get(cacheKey);
   if (signingKey === undefined) {
@@ -123,6 +124,7 @@ const pkcs8 = /* @__PURE__ */ Uint8Array.from([
 const asymmetricKeys = new Map();
 /** @param {import('./base.js').Credentials} credentials */
 async function getAsymmetricKey({ accessKeyId, secretAccessKey }) {
+  requireKey(secretAccessKey, 'secretAccessKey');
   const id = `${accessKeyId}/${secretAccessKey}`;
   let key = asymmetricKeys.get(id);
   if (key === undefined) {
@@ -311,7 +313,7 @@ function hashNow(data) {
  */
 export function chunkSigner(authHeaders, credentials) {
   const seed = seedOf(authHeaders);
-  requireKey(credentials, 'secretAccessKey');
+  requireKey(credentials.secretAccessKey, 'secretAccessKey');
   const prefix = streamPrefix('PAYLOAD', seed.datetime, seed.scope);
   let previous = seed.signature;
   const keyPromise = getSigningKey(
@@ -374,7 +376,7 @@ export function chunkSigner(authHeaders, credentials) {
  */
 export function eventSigner(authHeaders, credentials) {
   const seed = seedOf(authHeaders);
-  requireKey(credentials, 'secretAccessKey');
+  requireKey(credentials.secretAccessKey, 'secretAccessKey');
   let previous = seed.signature;
   const inTurn = inOrder();
   return {

@@ -1,6 +1,6 @@
 // aws-chunked uploads (x-amz-content-sha256: STREAMING-AWS4-HMAC-SHA256-PAYLOAD[-TRAILER]): every chunk is signed with the previous signature, starting from the
 // one in the request's authorization header. The pure helpers are shared by the synchronous entries (createChunkSigner) and the WebCrypto one.
-import { emptyBodyHash as emptyHash, requireKey } from './base.js';
+import { emptyBodyHash as emptyHash } from './base.js';
 
 export const utf8 = /* @__PURE__ */ new TextEncoder();
 
@@ -102,7 +102,6 @@ export function frameEnd(signature, trailers, trailerSignature) {
 export function createChunkSigner({ hexHash, hmacHex, getSigningKey }) {
   return function chunkSigner(authHeaders, credentials) {
     const seed = seedOf(authHeaders);
-    requireKey(credentials, 'secretAccessKey');
     const key = getSigningKey(credentials.secretAccessKey, seed.date, seed.region, seed.service);
     const prefix = streamPrefix('PAYLOAD', seed.datetime, seed.scope);
     let previous = seed.signature;

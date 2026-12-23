@@ -363,12 +363,12 @@ export function hostOf(url) {
 }
 
 /**
- * Refuses credentials without a key, which would give a signature that no service accepts.
- * @param {Credentials} credentials
+ * Refuses a missing key, which would give a signature that no service accepts. The secret key is checked where a signing key is looked up, not on every call.
+ * @param {string} key
  * @param {'accessKeyId' | 'secretAccessKey'} name
  */
-export function requireKey(credentials, name) {
-  if (!credentials[name]) {
+export function requireKey(key, name) {
+  if (!key) {
     throw new TypeError(`credentials.${name} is missing`);
   }
 }
@@ -442,8 +442,7 @@ export function prepare(request, credentials, payloadHash, scheme = symmetric) {
   // S3 always sends x-amz-content-sha256; other services only when the payload is unsigned
   const withHash = service === 's3' || request.unsignedPayload === true;
   const host = hostOf(url);
-  requireKey(credentials, 'accessKeyId');
-  requireKey(credentials, 'secretAccessKey');
+  requireKey(credentials.accessKeyId, 'accessKeyId');
   const sessionToken = credentials.sessionToken;
   const datetime = amzDatetime(request.now ?? Date.now());
   const { date, credentialScope, prefix, s3Tail } = scoped(scheme, datetime, region, service);
@@ -564,6 +563,7 @@ export function createKeys(hmac) {
     ) {
       return /** @type {Uint8Array} */ (lastKey);
     }
+    requireKey(secretAccessKey, 'secretAccessKey'); // a missing one is never kept as the last one, so it always gets here
     const cacheKey = `${date}\n${region}\n${service}\n${secretAccessKey}`; // a region or service cannot contain a line break, so two scopes never share a key
     let signingKey = signingKeys.get(cacheKey);
     if (signingKey === undefined) {

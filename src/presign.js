@@ -31,6 +31,7 @@ let lastCredential = '';
  */
 function encodeCredential(accessKeyId, scope) {
   if (accessKeyId !== lastAccessKeyId || scope !== lastScope) {
+    requireKey(accessKeyId, 'accessKeyId'); // a missing one is never kept, so it always gets here
     lastCredential = encodeQueryPart(`${accessKeyId}/${scope}`);
     lastAccessKeyId = accessKeyId;
     lastScope = scope;
@@ -102,8 +103,6 @@ export function preparePresign(request, credentials, payloadHash, scheme = symme
   if (!Number.isInteger(expires) || expires < 1 || expires > 604800) {
     throw new RangeError('expires must be a whole number of seconds from 1 to 604800 (7 days)');
   }
-  requireKey(credentials, 'accessKeyId');
-  requireKey(credentials, 'secretAccessKey');
   const region = request.region ?? '';
   const service = request.service ?? 's3';
   const datetime = amzDatetime(request.now ?? Date.now());
