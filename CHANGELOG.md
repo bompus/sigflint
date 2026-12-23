@@ -9,6 +9,8 @@
 - Small event-stream messages (100 bytes) sign about 1.3 times as fast on Node.js and 1.1 times on Bun.
 - Requests to services other than S3 whose path needs no clean-up sign about 1.3 times as fast.
 - In `sigflint/web`, chunks and event messages signed at the same time are hashed side by side, about 1.8 times as fast for 64 KiB chunks. The bytes are the same.
+- The package no longer ships seven type files that no import could reach.
+- `docs/guide.md` lists the mistakes that return a signature the service rejects, instead of saying that every such request throws.
 - The comparison includes `@platformatic/fast-s3`, whose signer is the fastest of the other libraries: Sigflint is 1.0 to 1.3 times as fast.
 - The benchmark runs the libraries side by side and takes about 10 minutes instead of waiting for a quiet machine.
 - The README, `docs/benchmarks.md` and their charts give signing speed as signatures per second, one at a time, instead of microseconds per signature.

@@ -23,6 +23,8 @@ bun run check       # format, lint and all of the above (`bun fmt`, oxlint; `bun
 
 `bench/` and `conformance/streams/` are not part of the published package and have their own `package.json` and `bun.lock`; `bun run types:bench` and `bun run types:streams` install them with `bun install --frozen-lockfile --cwd <folder>`. `bench/` depends on this repository as `link:..`, so it always measures the checkout it sits in.
 
+To run one test file, build first, because the tests also load `dist/`: `bun run build && node --test test/corpus.test.js`. `bun run test` always runs every file.
+
 The tests also run on Bun (`bun test test/`) and Deno (`deno test -A --no-check test/`; `bun run types` does the type checking); run `bun run build` first, because they load `dist/`. Please run the runtimes you have.
 
 ## The conformance corpus

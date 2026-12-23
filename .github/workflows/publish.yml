@@ -46,6 +46,8 @@ jobs:
           bun-version: 1.5.0
       - run: bun install --frozen-lockfile
       - run: bun run test
+      # the suite above runs on Node; this one runs the Bun entry that the package also ships
+      - run: bun test test/
       - run: bun run types
       - run: bun run check:package
       # A rerun after a partial failure must not fail on a version that is already on the registry.

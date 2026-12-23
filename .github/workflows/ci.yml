@@ -93,7 +93,6 @@ jobs:
           bun-version: 1.5.0
       - run: bun install --frozen-lockfile
       - run: bun run check:package
-      - run: npm pack --dry-run
 
   lint:
     name: Lint and format

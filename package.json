@@ -28,7 +28,8 @@
   "files": [
     "src",
     "dist",
-    "types",
+    "types/base.d.ts",
+    "types/web.d.ts",
     "index.d.ts",
     "README.md",
     "LICENSE",
