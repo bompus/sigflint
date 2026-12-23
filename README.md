@@ -45,7 +45,7 @@ It signs requests with the `Authorization` header or as a presigned URL, for S3 
 **Not a fit**
 
 - You want uploads, retries, credential lookup or typed service calls. Use the [AWS SDK](https://github.com/aws/aws-sdk-js-v3).
-- You need the hash of a stream or `Blob` in the signature. Sigflint hashes text and `Uint8Array` bodies only.
+- You want a stream or `Blob` hashed for you. Sigflint hashes text and `Uint8Array` bodies; for anything else, pass the SHA-256 you already have or sign without it.
 - You are on Node.js older than 22.12.
 
 **What you get**
@@ -119,7 +119,7 @@ For hosting services such as Vercel, Netlify, Supabase and AWS Lambda, see [depl
 
 The [correctness comparison](docs/benchmarks.md#correctness) includes fast-s3, s3mini, tiny-oss, lean-s3 and s3-lite-client, alongside the other libraries, with explicit input methods, supported-request counts and missing measurements.
 
-Correctness, [speed](docs/benchmarks.md#speed), [memory](docs/benchmarks.md#memory) and [size](docs/benchmarks.md#size), the [test corpora](docs/benchmarks.md#how-it-is-tested) and the [methodology and limits](docs/benchmarks.md#methodology-and-limits) are in [docs/benchmarks.md](docs/benchmarks.md). Every figure there comes from raw results committed in `bench/results/`. The speed, memory and import figures are for the latest release and are measured again before each one.
+Correctness, [speed](docs/benchmarks.md#speed), [memory](docs/benchmarks.md#memory) and [size](docs/benchmarks.md#size), the [test corpora](docs/benchmarks.md#how-it-is-tested) and the [methodology and limits](docs/benchmarks.md#methodology-and-limits) are in [docs/benchmarks.md](docs/benchmarks.md). Every figure there comes from raw results committed in `bench/results/`. The speed, memory and import figures on Node and Bun are for the latest release and are measured again before each one; the Deno speeds are from an older run on 2026-10-30.
 
 ## Scope
 
