@@ -88,6 +88,8 @@ jobs:
         run: |
           mkdir unpacked
           tar -xzf artifact/package.tgz -C unpacked
+          # npm follows a link, which could point at this job's environment and put its token in the published README
+          test -z "$(find unpacked ! -type f ! -type d)"
           node -e '
             const { name, version, publishConfig } = JSON.parse(require("fs").readFileSync("unpacked/package/package.json", "utf8"))
             if (name !== process.env.NAME || `v${version}` !== process.env.TAG || publishConfig !== undefined) {
