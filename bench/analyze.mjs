@@ -1,108 +1,134 @@
-// Summarizes results/speed-raw.jsonl against the preset criterion in protocol.md -> results/speed-summary.json + printed table.
+// Summarizes speed-raw.jsonl (written by measure.mjs) into speed-summary.json and prints a table.
+// Usage: bun bench/analyze.mjs [results dir=bench/results]
+// All libraries of one process run side by side, so each is compared with Sigflint inside that process: its ratio is its time over the mean of the two
+// Sigflint controls. A figure is the median over the processes. The band is the larger of 3% and the widest gap between the two identical controls in any
+// process. A comparison is clear when every process agrees on which is faster and the slower one takes longer than the other by more than the band.
 import { readFileSync, writeFileSync } from 'node:fs';
-const rows = readFileSync(new URL('results/speed-raw.jsonl', import.meta.url), 'utf8')
-  .trim()
-  .split('\n')
-  .map((l) => JSON.parse(l));
-const rejected = rows.filter((r) => r.status === 'rejected-load' || r.status === 'error');
-/** @param {number[]} a */
-const med = (a) => {
-  const s = [...a].sort((x, y) => x - y);
-  const mid = Math.floor(s.length / 2);
-  // the middle value, or the mean of the two middle ones for an even count (two rounds give their mean, not the larger)
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const CONTROLS = ['sigflint-A', 'sigflint-B'];
+
+/** @param {number[]} values */
+const median = (values) => {
+  const sorted = values.toSorted((a, b) => a - b);
+  const mid = sorted.length >> 1;
   return /** @type {number} */ (
-    s.length % 2
-      ? s[mid]
-      : (/** @type {number} */ (s[mid - 1]) + /** @type {number} */ (s[mid])) / 2
+    sorted.length % 2
+      ? sorted[mid]
+      : (/** @type {number} */ (sorted[mid - 1]) + /** @type {number} */ (sorted[mid])) / 2
   );
 };
-const workloads = ['bench-download', 'bench-part-put', 'bench-encode', 'bench-body-1k'];
-const runtimes = [...new Set(rows.map((r) => r.runtime).filter(Boolean))];
-const arms = [...new Set(rows.map((r) => r.arm))];
+
 /**
- * An arm of one (runtime, workload): an arm that ran has the timing fields, any other only its status.
- * @typedef {{ arms: Record<string, any>, bandPct: number, aaGapPct: number | null }} Cell
+ * One library on one workload: its time per call, and its time as a multiple of Sigflint's. A library that was not timed has only its status.
+ * @typedef {{ status: string, n?: number, medianNs?: number, minNs?: number, maxNs?: number, times?: number, minTimes?: number, maxTimes?: number, clear?: boolean }} Arm
  */
-/** @type {{ rejected: number, rejectedRows: any[], cells: Record<string, Cell> }} */
-const out = { rejected: rejected.length, rejectedRows: rejected, cells: {} };
+/** @typedef {{ bandPct: number, arms: Record<string, Arm> }} Cell */
+/** @typedef {{ runtime: string, round: number, workload: string, arm: string, status: string, nsPerOp?: number }} SpeedRow */
+
 /**
- * @param {string} rt
- * @param {string} w
+ * @param {SpeedRow[]} rows
+ * @returns {{ processes: number, cells: Record<string, Cell> }}
  */
-const cellOf = (rt, w) => {
-  const cell = /** @type {Cell} */ ({ arms: {} });
-  for (const arm of arms) {
-    const rs = rows.filter((r) => r.arm === arm && r.runtime === rt && r.workload === w);
-    if (!rs.length) {
-      continue;
+export function summarizeSpeed(rows) {
+  /** @type {Map<string, Map<string, Map<number, SpeedRow>>>} */
+  const byCell = new Map();
+  const rounds = new Set(rows.map((r) => r.round));
+  for (const row of rows) {
+    const key = `${row.runtime}|${row.workload}`;
+    const arms = byCell.get(key) ?? new Map();
+    const seen = arms.get(row.arm) ?? new Map();
+    if (seen.has(row.round)) {
+      throw new Error(`${key}|${row.arm}: process ${row.round} is there twice`);
     }
-    const ok = rs.filter((r) => r.status === 'ok');
-    if (!ok.length) {
-      cell.arms[arm] = { status: rs[0].status };
-      continue;
-    }
-    const v = ok.map((r) => r.nsPerOp);
-    cell.arms[arm] = {
-      status: 'ok',
-      n: ok.length,
-      medianNs: med(v),
-      minNs: Math.min(...v),
-      maxNs: Math.max(...v),
-      rangePct: (100 * (Math.max(...v) - Math.min(...v))) / med(v),
-      values: v,
+    byCell.set(key, arms.set(row.arm, seen.set(row.round, row)));
+  }
+  /** @type {Record<string, Cell>} */
+  const cells = {};
+  for (const [key, arms] of byCell) {
+    /** @param {string} arm */
+    const timesOf = (arm) => {
+      const seen = arms.get(arm);
+      if (seen?.size !== rounds.size) {
+        throw new Error(`${key}|${arm}: ${seen?.size ?? 0} of ${rounds.size} processes`);
+      }
+      const statuses = new Set([...seen.values()].map((r) => r.status));
+      if (statuses.size !== 1) {
+        throw new Error(`${key}|${arm}: ${[...statuses].join(' and ')} in different processes`);
+      }
+      return [...rounds].map((round) => /** @type {SpeedRow} */ (seen.get(round)));
     };
-  }
-  const A = cell.arms['sigflint-A'],
-    B = cell.arms['sigflint-B'];
-  const bothOk = A?.status === 'ok' && B?.status === 'ok';
-  cell.aaGapPct = bothOk
-    ? (100 * Math.abs(A.medianNs - B.medianNs)) / Math.min(A.medianNs, B.medianNs)
-    : null;
-  // the band is twice the larger of the controls' run-to-run range and their median gap (as in analyze-more.mjs); without both controls
-  // measured in at least two rounds nothing is called clear
-  cell.bandPct = Math.max(3, 2 * Math.max(A?.rangePct ?? 0, B?.rangePct ?? 0, cell.aaGapPct ?? 0));
-  const controlsOk = bothOk && A.n >= 2 && B.n >= 2;
-  for (const [arm, s] of Object.entries(cell.arms)) {
-    if (s.status !== 'ok' || A?.status !== 'ok' || arm === 'sigflint-A') {
-      continue;
-    }
-    const overlap = !(s.maxNs < A.minNs || s.minNs > A.maxNs);
-    s.vsSigflint = {
-      timesFasterThanBaseline: A.medianNs / s.medianNs,
-      // A clear verdict needs two rounds for both controls and the arm (protocol-release-1.0.4.md)
-      // and a gap beyond twice the band (protocol-rerun-3.md).
-      clear:
-        Math.abs((100 * (s.medianNs - A.medianNs)) / A.medianNs) > 2 * cell.bandPct &&
-        !overlap &&
-        s.n >= 2 &&
-        controlsOk,
-    };
-  }
-  return cell;
-};
-for (const rt of runtimes) {
-  for (const w of workloads) {
-    out.cells[`${rt}|${w}`] = cellOf(rt, w);
-  }
-}
-writeFileSync(new URL('results/speed-summary.json', import.meta.url), JSON.stringify(out, null, 1));
-for (const [k, c] of Object.entries(out.cells)) {
-  const gap = c.aaGapPct === null ? 'n/a' : `${c.aaGapPct.toFixed(1)}%`;
-  console.log(`\n== ${k}   band ${c.bandPct.toFixed(1)}%   A/A gap ${gap}`);
-  const baseline = c.arms['sigflint-A'];
-  for (const [arm, s] of Object.entries(c.arms)) {
-    const label = `  ${arm.padEnd(12)} `;
-    if (s.status !== 'ok') {
-      console.log(label + s.status);
-      continue;
-    }
-    const comparison =
-      baseline?.status === 'ok'
-        ? `this arm takes ${(s.medianNs / baseline.medianNs).toFixed(2)}x the time of ours-new`
-        : 'n/a';
-    console.log(
-      `${label}${(s.medianNs / 1000).toFixed(2).padStart(9)} us/op  range ${s.rangePct.toFixed(1)}%  n=${s.n}   ${comparison}`,
+    const [a, b] = /** @type {[number[], number[]]} */ (
+      CONTROLS.map((arm) =>
+        timesOf(arm).map((r) => {
+          if (r.status !== 'ok' || !r.nsPerOp) {
+            throw new Error(`${key}|${arm}: the control was not timed (${r.status})`);
+          }
+          return r.nsPerOp;
+        }),
+      )
     );
+    const own = a.map((ns, i) => (ns + /** @type {number} */ (b[i])) / 2);
+    const bandPct = Math.max(
+      3,
+      ...a.map((ns, i) => {
+        const other = /** @type {number} */ (b[i]);
+        return (100 * Math.abs(ns - other)) / Math.min(ns, other);
+      }),
+    );
+    /** @type {Cell} */
+    const cell = { bandPct, arms: {} };
+    for (const arm of arms.keys()) {
+      const samples = timesOf(arm);
+      const status = /** @type {SpeedRow} */ (samples[0]).status;
+      if (status !== 'ok') {
+        cell.arms[arm] = { status };
+        continue;
+      }
+      const ns = samples.map((r) => /** @type {number} */ (r.nsPerOp));
+      cell.arms[arm] = {
+        status,
+        n: ns.length,
+        medianNs: median(ns),
+        minNs: Math.min(...ns),
+        maxNs: Math.max(...ns),
+      };
+      if (!CONTROLS.includes(arm)) {
+        const ratios = ns.map((v, i) => v / /** @type {number} */ (own[i]));
+        const times = median(ratios);
+        const [minTimes, maxTimes] = [Math.min(...ratios), Math.max(...ratios)];
+        const clear =
+          (minTimes > 1 || maxTimes < 1) && 100 * (Math.max(times, 1 / times) - 1) > bandPct;
+        Object.assign(/** @type {Arm} */ (cell.arms[arm]), { times, minTimes, maxTimes, clear });
+      }
+    }
+    cells[key] = cell;
+  }
+  return { processes: rounds.size, cells };
+}
+
+/** @param {string} dir */
+export const readSpeedRows = (dir) =>
+  readFileSync(`${dir}/speed-raw.jsonl`, 'utf8')
+    .trim()
+    .split('\n')
+    .map((line) => JSON.parse(line));
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const dir = resolve(process.argv[2] ?? fileURLToPath(new URL('results', import.meta.url)));
+  const summary = summarizeSpeed(readSpeedRows(dir));
+  writeFileSync(`${dir}/speed-summary.json`, JSON.stringify(summary, null, 1));
+  for (const [key, { bandPct, arms }] of Object.entries(summary.cells)) {
+    console.log(`\n${key}   band ${bandPct.toFixed(1)}%`);
+    for (const [arm, s] of Object.entries(arms)) {
+      const compared =
+        s.times === undefined
+          ? ''
+          : `  ${s.times.toFixed(2)}x (${s.minTimes?.toFixed(2)}-${s.maxTimes?.toFixed(2)})${s.clear ? '' : ' no clear difference'}`;
+      console.log(
+        `  ${arm.padEnd(16)}${s.status === 'ok' ? `${Math.round(s.medianNs ?? 0)} ns${compared}` : s.status}`,
+      );
+    }
   }
 }
-console.log(`\nrejected or errored processes: ${rejected.length}`);

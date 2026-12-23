@@ -1,46 +1,116 @@
 // Release and doc-drift gate:
-// - `node bench/check-benchmarked.mjs --record` stores the package version and git tree of src/ in bench/results/benchmarked.json.
-// - `node bench/check-benchmarked.mjs --docs-only` checks that headline benchmark figures in README.md and docs/benchmarks.md match bench/results/*.json and test/corpus*.json.
-// - `node bench/check-benchmarked.mjs` runs both checks (used by `bun run check:benchmarked` and the publish workflow).
+// - `node bench/check-benchmarked.mjs --record` stores the package version, the git tree of src/ and the hash of run.json in bench/results/benchmarked.json.
+//   It refuses when the run in bench/results/ (run.json, written by measure.mjs) measured another build than the one src/ gives now, or the sizes are of
+//   another src/.
+// - `node bench/check-benchmarked.mjs --built` checks that dist/ is the build that was measured (the publish workflow, after it builds).
+// - `node bench/check-benchmarked.mjs --docs-only` checks that the saved raw results are the ones the run wrote, that the summaries, charts, tables and headline
+//   figures in README.md and docs/benchmarks.md follow from them, and that the corpus counts match test/corpus*.json.
+// - `node bench/check-benchmarked.mjs` checks the record and does the --docs-only checks (used by `bun run check:benchmarked` and the publish workflow).
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import {
+  copyFileSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSpeedRows, summarizeSpeed } from './analyze.mjs';
 import { fmtRate } from './rate.mjs';
+import { srcTree } from './src-tree.mjs';
 
 /** @param {string} p */
 const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
+/** @param {string} p */
+const sha256 = (p) => createHash('sha256').update(readFileSync(p)).digest('hex');
+/** Runs a script of this repository on the current runtime. @param {string[]} args */
+const run = (...args) => execFileSync(process.execPath, args, { stdio: 'pipe' });
 /** @param {number} n */
 const fmtInt = (n) => Math.round(n).toLocaleString('en-US');
-/** @param {number} v */
-const fmtBytes = (v) =>
-  v >= 1048576
-    ? `${(v / 1048576).toFixed(1)} MiB`
-    : v >= 1024
-      ? `${(v / 1024).toFixed(1)} KiB`
-      : `${Math.round(v)} B`;
-/** @param {number} v */
-const fmtMs = (v) => `${v >= 100 ? v.toFixed(0) : v.toFixed(1)} ms`;
 /** @param {string} s */
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const RAW_FILES = ['speed-raw.jsonl', 'memory-raw.jsonl', 'memory-calibration-final.jsonl'];
+const BUILDS = ['node.js', 'bun.js'];
 /** @type {Record<string, string>} */
 const DISPLAY_NAMES = {
   smithy: '@smithy/signature-v4',
   wdl: '@wdl-dev/aws-sigv4',
 };
+/** @type {Record<string, string>} */
+const REQUEST_NAMES = {
+  'bench-download': 'the plain GET',
+  'bench-part-put': 'the part upload',
+  'bench-encode': 'the GET that needs encoding',
+  'bench-body-1k': 'the 1 KiB upload',
+};
 /** @param {string} id */
 const displayName = (id) => DISPLAY_NAMES[id] ?? id;
 
 /**
- * Extract a marked `<!-- BEGIN key --> ... <!-- END key -->` block from markdown.
- * @param {string} text
- * @param {string} key
+ * The saved results that do not belong together: raw files other than the ones the run wrote, and summaries that do not follow from them.
+ * @param {string} rootDir
+ * @returns {string[]}
  */
-function extractBlock(text, key) {
-  const m = text.match(
-    new RegExp(`<!-- BEGIN ${escapeRe(key)} -->([\\s\\S]*?)<!-- END ${escapeRe(key)} -->`),
+export function checkResults(rootDir) {
+  const results = join(rootDir, 'bench', 'results');
+  const { raw } = readJson(join(results, 'run.json'));
+  const errors = RAW_FILES.filter((file) => sha256(join(results, file)) !== raw[file]).map(
+    (file) => `bench/results/${file}: not the file the run in run.json wrote`,
   );
-  return m?.[1] ?? null;
+  const speed = JSON.stringify(summarizeSpeed(readSpeedRows(results)), null, 1);
+  if (speed !== readFileSync(join(results, 'speed-summary.json'), 'utf8')) {
+    errors.push(
+      'bench/results/speed-summary.json: does not follow from speed-raw.jsonl; run analyze.mjs',
+    );
+  }
+  const fresh = mkdtempSync(join(tmpdir(), 'sigflint-memory-'));
+  try {
+    const summary = join(fresh, 'memory-summary.json');
+    run(join(rootDir, 'bench', 'analyze-memory.mjs'), join(results, 'memory-raw.jsonl'), summary);
+    if (
+      readFileSync(summary, 'utf8') !== readFileSync(join(results, 'memory-summary.json'), 'utf8')
+    ) {
+      errors.push(
+        'bench/results/memory-summary.json: does not follow from memory-raw.jsonl; run analyze-memory.mjs',
+      );
+    }
+  } finally {
+    rmSync(fresh, { recursive: true });
+  }
+  return errors;
+}
+
+/**
+ * The generated files that differ from what make-assets.mjs and make-memory-assets.mjs give for the saved results: every chart, and the marked
+ * blocks of docs/benchmarks.md.
+ * @param {string} rootDir
+ * @returns {string[]}
+ */
+export function checkGenerated(rootDir) {
+  const docs = join(rootDir, 'docs');
+  const fresh = mkdtempSync(join(tmpdir(), 'sigflint-docs-'));
+  try {
+    copyFileSync(join(docs, 'benchmarks.md'), join(fresh, 'benchmarks.md'));
+    run(join(rootDir, 'bench', 'make-assets.mjs'), fresh);
+    run(
+      join(rootDir, 'bench', 'make-memory-assets.mjs'),
+      join(rootDir, 'bench', 'results', 'memory-summary.json'),
+      fresh,
+      join(fresh, 'benchmarks.md'),
+    );
+    return readdirSync(fresh)
+      .filter((f) => readFileSync(join(fresh, f), 'utf8') !== readFileSync(join(docs, f), 'utf8'))
+      .map(
+        (f) =>
+          `docs/${f}: differs from its generator; run make-assets.mjs and make-memory-assets.mjs`,
+      );
+  } finally {
+    rmSync(fresh, { recursive: true });
+  }
 }
 
 /**
@@ -50,7 +120,6 @@ function extractBlock(text, key) {
 export function loadExpectedFigures(rootDir) {
   const resultsDir = join(rootDir, 'bench', 'results');
   const speed = readJson(join(resultsDir, 'speed-summary.json'));
-  const more = readJson(join(resultsDir, 'speed-more-summary.json'));
   const memory = readJson(join(resultsDir, 'memory-summary.json'));
   const sizes = readJson(join(resultsDir, 'sizes.json'));
   const tiers = readJson(join(resultsDir, 'tiers.json'));
@@ -69,14 +138,6 @@ export function loadExpectedFigures(rootDir) {
   const bunRuntime = /** @type {string} */ (bunDownloadKey.split('|')[0]);
   const nodeVer = nodeRuntime.replace(/^node /, '');
   const bunVer = bunRuntime.replace(/^bun /, '');
-
-  const moreNodeVer = String(more.versions?.node ?? '').replace(/^node /, '');
-  const moreBunVer = String(more.versions?.bun ?? '').replace(/^bun /, '');
-  if (!moreNodeVer || !moreBunVer) {
-    throw new Error(
-      'bench/results/speed-more-summary.json is missing versions.node or versions.bun',
-    );
-  }
 
   const memNodeVer = String(memory.runtimes?.node ?? '');
   const memBunVer = String(memory.runtimes?.bun ?? '');
@@ -106,78 +167,47 @@ export function loadExpectedFigures(rootDir) {
   }
   const nextFastestLib = displayName(nextFastest[0]);
   const nextFastestNs = nextFastest[1].medianNs;
-  const nextRatio = nextFastestNs / nodeGet;
-
-  const bunDownloadArms = Object.entries(speed.cells[bunDownloadKey].arms).filter(
-    ([id, a]) => !id.startsWith('sigflint') && a.status === 'ok' && typeof a.medianNs === 'number',
-  );
-  bunDownloadArms.sort((a, b) => a[1].medianNs - b[1].medianNs);
-  const bunNextFastest = bunDownloadArms[0];
-  if (!bunNextFastest) {
+  const nextRatio = nextFastest[1].times;
+  if (!nextFastest[1].clear) {
     throw new Error(
-      'bench/results/speed-summary.json has no comparable library on bun bench-download',
+      `${nextFastestLib} and Sigflint show no clear difference on the plain GET on Node: rewrite the README's headline and its check`,
     );
   }
-  const nodeDownloadCompetitors = nodeDownloadArms.map(([id, a]) => [
-    displayName(id),
-    fmtRate(a.medianNs),
-  ]);
-  const bunDownloadCompetitors = bunDownloadArms.map(([id, a]) => [
-    displayName(id),
-    fmtRate(a.medianNs),
-  ]);
 
   const s3Workloads = ['bench-download', 'bench-part-put', 'bench-encode', 'bench-body-1k'];
   const nodeS3Ns = s3Workloads.map((w) => speedNs(nodeRuntime, w, 'sigflint-A'));
   const bunS3Ns = s3Workloads.map((w) => speedNs(bunRuntime, w, 'sigflint-A'));
 
   const moreWorkloads = ['any-post-json', 'any-token', 'any-query', 'presign-any', 'presign-s3'];
-  /** @param {'node' | 'bun'} rt @param {string} wl */
-  const moreSigflintNs = (rt, wl) => {
-    const row = more.more.find(
-      (/** @type {{ runtime: string, workload: string }} */ r) =>
-        r.runtime === rt && r.workload === wl,
-    );
-    if (!row || typeof row.sigflintNs !== 'number') {
-      throw new Error(`Missing speed-more-summary row for ${rt}|${wl}`);
-    }
-    return row.sigflintNs;
-  };
-  const nodeMoreNs = moreWorkloads.map((w) => moreSigflintNs('node', w));
-  const bunMoreNs = moreWorkloads.map((w) => moreSigflintNs('bun', w));
+  const nodeMoreNs = moreWorkloads.map((w) => speedNs(nodeRuntime, w, 'sigflint-A'));
+  const bunMoreNs = moreWorkloads.map((w) => speedNs(bunRuntime, w, 'sigflint-A'));
 
   const nodeSingleRegion = [...nodeS3Ns, ...nodeMoreNs];
   const bunSingleRegion = [...bunS3Ns, ...bunMoreNs];
-  const v4aHeaderNode = more.alone['sigv4a-header'].nodeNs;
-  const v4aHeaderBun = more.alone['sigv4a-header'].bunNs;
-  const v4aPresignNode = more.alone['sigv4a-presign'].nodeNs;
-  const v4aPresignBun = more.alone['sigv4a-presign'].bunNs;
-  const v4aAll = [v4aHeaderNode, v4aHeaderBun, v4aPresignNode, v4aPresignBun];
+  const v4aAll = [nodeRuntime, bunRuntime].flatMap((rt) =>
+    ['sigv4a-header', 'sigv4a-presign'].map((w) => speedNs(rt, w, 'sigflint-A')),
+  );
 
-  /** @type {{ id: string, times: number }[]} */
-  const multipliers = [];
-  for (const c of Object.values(speed.cells)) {
-    const base = c.arms['sigflint-A']?.medianNs;
-    if (typeof base !== 'number') {
-      continue;
-    }
-    for (const [id, a] of Object.entries(c.arms)) {
-      if (!id.startsWith('sigflint') && a.status === 'ok' && typeof a.medianNs === 'number') {
-        multipliers.push({ id, times: a.medianNs / base });
-      }
-    }
-  }
-  for (const row of more.more) {
-    for (const [id, v] of Object.entries(row.libraries)) {
-      if (v && typeof v === 'object' && typeof v.times === 'number') {
-        multipliers.push({ id, times: v.times });
-      }
-    }
-  }
-
-  // the library closest to Sigflint on the plain GET, and all the rest
-  const closest = multipliers.filter((m) => m.id === nextFastest[0]).map((m) => m.times);
-  const others = multipliers.filter((m) => m.id !== nextFastest[0]).map((m) => m.times);
+  // how many times as long each library takes as Sigflint: the closest one on the plain GET, and all the rest
+  const compared = Object.entries(speed.cells).flatMap(([key, c]) =>
+    Object.entries(c.arms).flatMap(([id, a]) =>
+      !id.startsWith('sigflint') && typeof a.times === 'number'
+        ? [{ key, id, times: a.times, clear: a.clear }]
+        : [],
+    ),
+  );
+  const closestAll = compared.filter((m) => m.id === nextFastest[0]);
+  // the range holds only clear differences; the text names the requests without one
+  const closest = closestAll.filter((m) => m.clear).map((m) => m.times);
+  const level = closestAll
+    .filter((m) => !m.clear)
+    .map(({ key }) => {
+      const [rt, wl] = /** @type {[string, string]} */ (key.split('|'));
+      return `${REQUEST_NAMES[wl] ?? wl} on ${rt.startsWith('node') ? 'Node' : 'Bun'}`;
+    });
+  const others = compared.filter((m) => m.id !== nextFastest[0]).map((m) => m.times);
+  /** How many times as long a plain GET takes when no other request shares its second. @param {string} rt */
+  const apart = (rt) => speed.cells[`${rt}|bench-download`].arms['sigflint-apart'].times.toFixed(1);
 
   /** @param {string} metric @param {'node' | 'bun'} rt @param {string} wl */
   const memMedian = (metric, rt, wl) => {
@@ -203,57 +233,31 @@ export function loadExpectedFigures(rootDir) {
   return {
     nodeVer,
     bunVer,
-    moreNodeVer,
-    moreBunVer,
     memNodeVer,
     memBunVer,
     nodeGetRate: fmtRate(nodeGet),
     nodeGetAbout: fmtRate(nodeGet, 2),
     nextFastestLib,
     nextFastestRate: fmtRate(nextFastestNs),
-    nextRatio: nextRatio.toFixed(1),
-    nodeDownloadCompetitors,
-    bunDownloadCompetitors,
+    nextRatio: nextRatio.toFixed(2),
+    parsedRate: fmtRate(speedNs(nodeRuntime, 'bench-download', 'sigflint-parsed')),
     nodeRangeLo: fmtRate(Math.max(...nodeSingleRegion), 2),
     nodeRangeHi: fmtRate(Math.min(...nodeSingleRegion), 2),
     bunRangeLo: fmtRate(Math.max(...bunSingleRegion), 2),
     bunRangeHi: fmtRate(Math.min(...bunSingleRegion), 2),
     v4aLo: fmtRate(Math.max(...v4aAll), 2),
     v4aHi: fmtRate(Math.min(...v4aAll), 2),
-    v4aHeaderNode: fmtRate(v4aHeaderNode),
-    v4aHeaderBun: fmtRate(v4aHeaderBun),
-    v4aPresignNode: fmtRate(v4aPresignNode),
-    v4aPresignBun: fmtRate(v4aPresignBun),
-    closestLo: Math.min(...closest).toFixed(1),
-    closestHi: Math.max(...closest).toFixed(1),
+    closestLo: Math.min(...closest).toFixed(2),
+    closestHi: Math.max(...closest).toFixed(2),
+    closestLevel: level.length ? ` (no clear difference on ${level.join(' or ')})` : '',
+    apart: `${apart(nodeRuntime)} times as long on Node and ${apart(bunRuntime)} times on Bun`,
     // rounded down: the text says "at least"
     othersLo: (Math.floor(Math.min(...others) * 10) / 10).toFixed(1),
-    nodeS3: nodeS3Ns.map((v) => fmtRate(v)),
-    bunS3: bunS3Ns.map((v) => fmtRate(v)),
-    nodeMore: nodeMoreNs.map((v) => fmtRate(v)),
-    bunMore: bunMoreNs.map((v) => fmtRate(v)),
     mem: {
-      node: {
-        alloc: fmtBytes(memMedian('allocBytes', 'node', 'bench-download')),
-        gcCount: String(Math.round(memMedian('gcCount', 'node', 'bench-download'))),
-        gcMs: fmtMs(memMedian('gcMs', 'node', 'bench-download')),
-        maxRss: fmtBytes(memMedian('maxRss', 'node', '-')),
-        firstMs: memMedian('firstMs', 'node', '-').toFixed(2),
-      },
-      bun: {
-        alloc: fmtBytes(memMedian('allocBytes', 'bun', 'bench-download')),
-        gcCount: String(Math.round(memMedian('gcCount', 'bun', 'bench-download'))),
-        gcMs: fmtMs(memMedian('gcMs', 'bun', 'bench-download')),
-        maxRss: fmtBytes(memMedian('maxRss', 'bun', '-')),
-        firstMs: memMedian('firstMs', 'bun', '-').toFixed(2),
-      },
+      node: { firstMs: memMedian('firstMs', 'node', '-').toFixed(2) },
+      bun: { firstMs: memMedian('firstMs', 'bun', '-').toFixed(2) },
     },
     size: {
-      sourceBytes: fmtInt(sizes['sigflint-node'].source.bytes),
-      minifiedBytes: fmtInt(sizes['sigflint-node'].minifiedBytes),
-      gzipBytes: fmtInt(sizes['sigflint-node'].gzipBytes),
-      brotliBytes: fmtInt(sizes['sigflint-node'].brotliBytes),
-      directDependencies: String(sizes['sigflint-node'].directDependencies),
       minifiedKb: (sizes['sigflint-node'].minifiedBytes / 1000).toFixed(1),
       gzipKb: (sizes['sigflint-node'].gzipBytes / 1000).toFixed(1),
     },
@@ -296,11 +300,6 @@ export function checkDocNumbers({ rootDir, readmeText, benchmarksDocText }) {
   /** @type {string[]} */
   const errors = [];
 
-  if (exp.moreNodeVer !== exp.nodeVer || exp.moreBunVer !== exp.bunVer) {
-    errors.push(
-      `bench/results runtime mismatch: speed-summary.json has Node ${exp.nodeVer} / Bun ${exp.bunVer}, speed-more-summary.json has Node ${exp.moreNodeVer} / Bun ${exp.moreBunVer}`,
-    );
-  }
   if (exp.memNodeVer !== exp.nodeVer || exp.memBunVer !== exp.bunVer) {
     errors.push(
       `bench/results runtime mismatch: speed-summary.json has Node ${exp.nodeVer} / Bun ${exp.bunVer}, memory-summary.json has Node ${exp.memNodeVer} / Bun ${exp.memBunVer}`,
@@ -353,7 +352,7 @@ export function checkDocNumbers({ rootDir, readmeText, benchmarksDocText }) {
   expectExact(
     'README.md speed multiplier and runtime versions',
     readme,
-    `Sigflint is ${exp.closestLo} to ${exp.closestHi} times as fast as \`${exp.nextFastestLib}\`, the closest library, and at least ${exp.othersLo} times as fast as the others, on the requests they sign correctly on Node and Bun. Measured on Node ${exp.nodeVer} and Bun ${exp.bunVer} (`,
+    `Sigflint is ${exp.closestLo} to ${exp.closestHi} times as fast as \`${exp.nextFastestLib}\`, the closest library${exp.closestLevel}, and at least ${exp.othersLo} times as fast as the others, on the requests they sign correctly on Node and Bun. Measured on Node ${exp.nodeVer} and Bun ${exp.bunVer} (`,
   );
   expectExact(
     'README.md bundle size',
@@ -364,6 +363,11 @@ export function checkDocNumbers({ rootDir, readmeText, benchmarksDocText }) {
     'README.md speed chart caption',
     readme,
     `On Node ${exp.nodeVer}, Sigflint signs ${exp.nodeGetRate} plain S3 GETs per second and \`${exp.nextFastestLib}\`, the fastest of the other libraries, ${exp.nextFastestRate}.`,
+  );
+  expectExact(
+    'README.md request alone in its second',
+    readme,
+    `a request alone in its second takes about [${exp.apart}](docs/benchmarks.md#methodology-and-limits).`,
   );
 
   // --- docs/benchmarks.md headline tables and prose ---
@@ -381,135 +385,33 @@ export function checkDocNumbers({ rootDir, readmeText, benchmarksDocText }) {
     `All current speed, memory and import measurements use Node ${exp.nodeVer} and Bun ${exp.bunVer},`,
   );
   expectExact(
+    'docs/benchmarks.md request alone in its second',
+    benchDoc,
+    `A plain GET signed alone in its second takes about ${exp.apart} as one that shares it with many others.`,
+  );
+  expectExact(
     'docs/benchmarks.md correctness prose S3 corpus count',
     benchDoc,
     `(\`test/corpus.json\`, ${exp.corpus.s3} requests).`,
   );
 
-  const speedBlock = extractBlock(benchDoc, 'speed');
-  if (speedBlock === null) {
-    errors.push('docs/benchmarks.md: missing <!-- BEGIN speed --> block');
-  } else {
-    expectExact('docs/benchmarks.md speed Node heading', speedBlock, `**Node ${exp.nodeVer}**`);
-    expectExact('docs/benchmarks.md speed Bun heading', speedBlock, `**Bun ${exp.bunVer}**`);
-    const nodeSection = speedBlock.split(`**Bun ${exp.bunVer}**`)[0] ?? '';
-    const bunSection = speedBlock.split(`**Bun ${exp.bunVer}**`)[1] ?? '';
-    expectExact(
-      'docs/benchmarks.md speed Node sigflint row',
-      nodeSection,
-      `| **sigflint** | ${exp.nodeS3.map((v) => `**${v}**`).join(' | ')} |`,
-    );
-    for (const [lib, rate] of exp.nodeDownloadCompetitors) {
-      expectExact(
-        `docs/benchmarks.md speed Node ${lib} plain GET`,
-        nodeSection,
-        `| ${lib} | ${rate} |`,
-      );
-    }
-    expectExact(
-      'docs/benchmarks.md speed Bun sigflint row',
-      bunSection,
-      `| **sigflint** | ${exp.bunS3.map((v) => `**${v}**`).join(' | ')} |`,
-    );
-    for (const [lib, rate] of exp.bunDownloadCompetitors) {
-      expectExact(
-        `docs/benchmarks.md speed Bun ${lib} plain GET`,
-        bunSection,
-        `| ${lib} | ${rate} |`,
-      );
-    }
-  }
-
   expectExact(
     'docs/benchmarks.md other-services Node heading',
     benchDoc,
-    `**Node ${exp.moreNodeVer}**, signatures per second, one at a time`,
+    `**Node ${exp.nodeVer}**, signatures per second, one at a time`,
   );
   expectExact(
     'docs/benchmarks.md other-services Bun heading',
     benchDoc,
-    `**Bun ${exp.moreBunVer}**, signatures per second, one at a time`,
+    `**Bun ${exp.bunVer}**, signatures per second, one at a time`,
   );
 
-  const moreLabels = [
-    'DynamoDB POST, JSON body',
-    'API Gateway GET, session token',
-    'SQS, query parameters',
-    'presigned URL, API Gateway',
-    'presigned URL, S3',
-  ];
-  for (const [blockKey, vals] of /** @type {[string, string[]][]} */ ([
-    ['speed-more-node-table', exp.nodeMore],
-    ['speed-more-bun-table', exp.bunMore],
-  ])) {
-    const block = extractBlock(benchDoc, blockKey);
-    if (block === null) {
-      errors.push(`docs/benchmarks.md: missing <!-- BEGIN ${blockKey} --> block`);
-    } else {
-      moreLabels.forEach((label, i) => {
-        expectExact(
-          `docs/benchmarks.md ${blockKey} ${label}`,
-          block,
-          `| ${label} | **${vals[i]}** |`,
-        );
-      });
-    }
-  }
-
-  const moreNotes = extractBlock(benchDoc, 'speed-more-notes');
-  if (moreNotes === null) {
-    errors.push('docs/benchmarks.md: missing <!-- BEGIN speed-more-notes --> block');
-  } else {
-    expectExact(
-      'docs/benchmarks.md SigV4a speed notes',
-      moreNotes,
-      `SigV4a headers ${exp.v4aHeaderNode} / ${exp.v4aHeaderBun}, SigV4a presigned URL ${exp.v4aPresignNode} / ${exp.v4aPresignBun},`,
-    );
-  }
-
-  const memBlock = extractBlock(benchDoc, 'memory');
-  if (memBlock === null) {
-    errors.push('docs/benchmarks.md: missing <!-- BEGIN memory --> block');
-  } else {
-    expectExact(
-      'docs/benchmarks.md memory Node heading',
-      memBlock,
-      `**Node ${exp.memNodeVer}**, plain GET of one key:`,
-    );
-    expectExact(
-      'docs/benchmarks.md memory Bun heading',
-      memBlock,
-      `**Bun ${exp.memBunVer}**, plain GET of one key:`,
-    );
-    const nodeMem = memBlock.split(`**Bun ${exp.memBunVer}**`)[0] ?? '';
-    const bunMem = memBlock.split(`**Bun ${exp.memBunVer}**`)[1] ?? '';
-    expectExact(
-      'docs/benchmarks.md memory Node sigflint row',
-      nodeMem,
-      `| **sigflint** | **${exp.mem.node.alloc}** | **${exp.mem.node.gcCount}** | **${exp.mem.node.gcMs}** | **${exp.mem.node.maxRss}** | **${exp.mem.node.firstMs} ms** |`,
-    );
-    expectExact(
-      'docs/benchmarks.md memory Bun sigflint row',
-      bunMem,
-      `| **sigflint** | **${exp.mem.bun.alloc}** | **${exp.mem.bun.gcCount}** | **${exp.mem.bun.gcMs}** | **${exp.mem.bun.maxRss}** | **${exp.mem.bun.firstMs} ms** |`,
-    );
-  }
   expectExact(
     'docs/benchmarks.md memory import prose',
     benchDoc,
     `Import plus the first signature takes a median ${exp.mem.node.firstMs} ms on Node and ${exp.mem.bun.firstMs} ms on Bun,`,
   );
 
-  const sizeBlock = extractBlock(benchDoc, 'size');
-  if (sizeBlock === null) {
-    errors.push('docs/benchmarks.md: missing <!-- BEGIN size --> block');
-  } else {
-    expectExact(
-      'docs/benchmarks.md size sigflint row',
-      sizeBlock,
-      `| **sigflint** | ${exp.size.sourceBytes} | ${exp.size.minifiedBytes} | ${exp.size.gzipBytes} | ${exp.size.brotliBytes} | ${exp.size.directDependencies} |  |`,
-    );
-  }
   for (const [
     label,
     tier,
@@ -556,97 +458,107 @@ export function checkDocNumbers({ rootDir, readmeText, benchmarksDocText }) {
 }
 
 /**
- * Check bench/results/benchmarked.json against package.json version and git HEAD:src.
+ * What bench/results/benchmarked.json has to hold for this checkout. It throws when src/ has uncommitted changes, or when the sizes are of another src/.
+ * @param {string} rootDir
+ */
+function currentRecord(rootDir) {
+  const results = join(rootDir, 'bench', 'results');
+  const tree = srcTree(rootDir);
+  for (const [file, script] of [
+    ['sizes.json', 'sizes.mjs'],
+    ['tiers.json', 'tiers.mjs'],
+  ]) {
+    const measured = readJson(join(results, /** @type {string} */ (file))).srcTree;
+    if (measured !== tree) {
+      throw new Error(
+        `bench/results/${file} is of src tree ${measured}, this is ${tree}: run bench/${script}`,
+      );
+    }
+  }
+  return {
+    version: readJson(join(rootDir, 'package.json')).version,
+    srcTree: tree,
+    run: sha256(join(results, 'run.json')),
+  };
+}
+
+/**
+ * Check bench/results/benchmarked.json against package.json, src/, the sizes and run.json. It throws on a mismatch.
  * @param {string} rootDir
  */
 function checkRecordedBenchmarks(rootDir) {
-  const file = join(rootDir, 'bench', 'results', 'benchmarked.json');
-  const { version } = readJson(join(rootDir, 'package.json'));
-  const srcTree = execFileSync('git', ['rev-parse', 'HEAD:src'], {
-    encoding: 'utf8',
-    cwd: rootDir,
-  }).trim();
+  const current = currentRecord(rootDir);
+  const recorded = readJson(join(rootDir, 'bench', 'results', 'benchmarked.json'));
+  for (const [key, value] of Object.entries(current)) {
+    if (recorded[key] !== value) {
+      throw new Error(
+        `the benchmarks were last recorded for ${key} ${recorded[key]}; this is ${value}. Re-run them, then --record`,
+      );
+    }
+  }
+  return `benchmarks recorded for version ${recorded.version} (${recorded.date})`;
+}
 
-  let recorded;
-  try {
-    recorded = readJson(file);
-  } catch {
-    return {
-      ok: false,
-      message:
-        'bench/results/benchmarked.json is missing: re-run the benchmarks, then `node bench/check-benchmarked.mjs --record`',
-    };
+/**
+ * Check that dist/ is the build that the run in bench/results/ measured. It throws when it is not.
+ * @param {string} rootDir
+ */
+function checkBuilt(rootDir) {
+  const { measured } = readJson(join(rootDir, 'bench', 'results', 'run.json'));
+  for (const name of BUILDS) {
+    if (sha256(join(rootDir, 'dist', name)) !== measured[name]) {
+      throw new Error(
+        `the run in bench/results/ measured another ${name} than the one in dist/: measure again (bench/README.md), then record`,
+      );
+    }
   }
-  if (recorded.version !== version || recorded.srcTree !== srcTree) {
-    return {
-      ok: false,
-      message: `the benchmarks were last recorded for version ${recorded.version}, src tree ${recorded.srcTree}; this is version ${version}, src tree ${srcTree}. Re-run them, then --record`,
-    };
-  }
-  return { ok: true, message: `benchmarks recorded for version ${version} (${recorded.date})` };
 }
 
 function main() {
   const rootDir = fileURLToPath(new URL('..', import.meta.url));
-  const rawArgs = process.argv.slice(2);
-  const allowed = new Set(['--record', '--docs-only']);
-  for (const arg of rawArgs) {
-    if (!allowed.has(arg)) {
-      console.error(
-        `unknown argument: ${arg}. Usage: node bench/check-benchmarked.mjs [--record | --docs-only]`,
-      );
-      process.exit(1);
-    }
-  }
-  const args = new Set(rawArgs);
-  if (args.has('--record') && args.has('--docs-only')) {
-    console.error('--record and --docs-only cannot be combined');
-    process.exit(1);
-  }
-
-  if (args.has('--record')) {
-    const file = join(rootDir, 'bench', 'results', 'benchmarked.json');
-    const { version } = readJson(join(rootDir, 'package.json'));
-    const srcTree = execFileSync('git', ['rev-parse', 'HEAD:src'], {
-      encoding: 'utf8',
-      cwd: rootDir,
-    }).trim();
-    writeFileSync(
-      file,
-      JSON.stringify({ version, srcTree, date: new Date().toISOString().slice(0, 10) }, null, 2) +
-        '\n',
+  const [mode, ...rest] = process.argv.slice(2);
+  if ((mode && !['--record', '--docs-only', '--built'].includes(mode)) || rest.length) {
+    throw new Error(
+      `unknown argument: ${rest[0] ?? mode}. Usage: node bench/check-benchmarked.mjs [--record | --docs-only | --built]`,
     );
-    console.log(`recorded version ${version}, src tree ${srcTree}`);
+  }
+  if (mode === '--record') {
+    const record = { ...currentRecord(rootDir), date: new Date().toISOString().slice(0, 10) };
+    execFileSync('bun', ['run', 'build'], { cwd: rootDir, stdio: 'pipe' });
+    checkBuilt(rootDir);
+    writeFileSync(
+      join(rootDir, 'bench', 'results', 'benchmarked.json'),
+      `${JSON.stringify(record, null, 2)}\n`,
+    );
+    console.log(`recorded version ${record.version}, src tree ${record.srcTree}`);
     return;
   }
-
-  let failed = false;
-
-  if (!args.has('--docs-only')) {
-    const rec = checkRecordedBenchmarks(rootDir);
-    if (!rec.ok) {
-      console.error(rec.message);
-      failed = true;
-    } else {
-      console.log(rec.message);
-    }
+  if (mode === '--built') {
+    checkBuilt(rootDir);
+    console.log('dist/ is the measured build');
+    return;
   }
-
-  const docErrors = checkDocNumbers({ rootDir });
-  if (docErrors.length > 0) {
-    console.error(
-      `README.md / docs/benchmarks.md headline figures drift from bench/results/:\n  - ${docErrors.join('\n  - ')}`,
+  if (!mode) {
+    console.log(checkRecordedBenchmarks(rootDir));
+  }
+  const errors = [
+    ...checkResults(rootDir),
+    ...checkDocNumbers({ rootDir }),
+    ...checkGenerated(rootDir),
+  ];
+  if (errors.length > 0) {
+    throw new Error(
+      `the published figures and bench/results/ do not match:\n  - ${errors.join('\n  - ')}`,
     );
-    failed = true;
-  } else {
-    console.log('README.md and docs/benchmarks.md headline figures match bench/results/');
   }
-
-  if (failed) {
-    process.exit(1);
-  }
+  console.log('README.md and docs/benchmarks.md headline figures match bench/results/');
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  main();
+  try {
+    main();
+  } catch (e) {
+    console.error(e instanceof Error ? e.message : e);
+    process.exit(1);
+  }
 }

@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-23",
+  "measured": {
+    "node.js": "9cde2287cea6e7b4b7caeb69082348e4f94c907e6d7b7b50348ddde351d1b10b",
+    "bun.js": "5a131fba72a831a375ce6ad9e2505f3a24bbba1289ecbb6a153a167e7448bc5c"
+  },
+  "raw": {
+    "speed-raw.jsonl": "a13b7ca241c7a1fa44d77088ced094f980bdf5437dc89916efa9800053039a3a",
+    "memory-raw.jsonl": "014d1bb48c93a639fdf9ff44461a6b7370d3e6899844695ebc8cb27e50d8940b",
+    "memory-calibration-final.jsonl": "37dfc4274d27ba7a01c3b00b215d2ed4853affec50c2656a86a51c271aaf0643"
+  }
+}

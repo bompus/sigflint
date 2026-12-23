@@ -1,23 +1,30 @@
-// Runs the whole measurement: bun bench/measure.mjs <artifact dir with node.js and bun.js> <fresh results dir> [parts=speed,memory,import]
-// Libraries take turns in short steps, so other work on the machine slows all of them alike; it does not wait for a quiet machine. Writes speed-raw.jsonl and
-// speed-more.jsonl, memory-raw.jsonl and memory-calibration-final.jsonl. A child that fails stops the run.
-import { appendFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+// Runs the whole measurement: bun bench/measure.mjs <artifact dir with node.js and bun.js> <new results dir>
+// Libraries take turns in short steps, so other work on the machine slows all of them alike; it does not wait for a quiet machine. Writes speed-raw.jsonl,
+// memory-raw.jsonl and memory-calibration-final.jsonl, and last run.json, which names what was measured: check-benchmarked.mjs --record needs it. A child
+// that fails stops the run, and then there is no run.json.
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { loadavg } from 'node:os';
 
-const [artifactArg, resultsArg, partsArg = 'speed,memory,import'] = process.argv.slice(2);
-if (!artifactArg || !resultsArg) {
-  throw new Error('usage: bun bench/measure.mjs <artifact dir> <fresh results dir> [parts]');
+const [artifactArg, resultsArg, ...rest] = process.argv.slice(2);
+if (!artifactArg || !resultsArg || rest.length) {
+  throw new Error('usage: bun bench/measure.mjs <artifact dir> <new results dir>');
 }
 const here = new URL('.', import.meta.url).pathname;
 const artifacts = new URL(`${artifactArg}/`, `file://${process.cwd()}/`).pathname.slice(0, -1);
 const results = new URL(`${resultsArg}/`, `file://${process.cwd()}/`).pathname.slice(0, -1);
-const parts = partsArg.split(',');
-mkdirSync(results, { recursive: true });
+if (existsSync(results)) {
+  throw new Error(`${results} exists: a run needs a new results directory`);
+}
+if (!existsSync(`${here}compat/compiled/lean-s3.mjs`)) {
+  throw new Error('run `bun bench/compat/build-clients.mjs` first: it compiles the client signers');
+}
+if (!Bun.which('hyperfine')) {
+  throw new Error('hyperfine 2 is not on the PATH: it times the cold starts');
+}
 
 const RUNTIMES = ['node', 'bun'];
-/** Each speed figure of a round is a library's best of this many processes. */
-const PROCESSES = 3;
-const SPEED_ROUNDS = 2;
+const PROCESSES = 6;
 const ROUNDS = 3;
 const STARTS = 10;
 /** @type {[string, string][]} arm, candidate */
@@ -68,40 +75,19 @@ async function run(command, env = {}) {
   return { out, err };
 }
 
-if (parts.includes('speed')) {
-  for (const [part, file] of [
-    ['s3', 'speed-raw.jsonl'],
-    ['more', 'speed-more.jsonl'],
-  ]) {
-    /** @type {Map<string, any>} */
-    const best = new Map();
-    for (let turn = 0; turn < PROCESSES * SPEED_ROUNDS; turn++) {
-      const round = (turn % SPEED_ROUNDS) + 1; // the processes of a round are spread over the whole run
-      for (const rt of rotate(RUNTIMES, turn)) {
-        const { out } = await run([
-          rt,
-          `${here}speed-together.mjs`,
-          /** @type {string} */ (part),
-          artifacts,
-          String(round),
-        ]);
-        for (const row of parse(out)) {
-          const key = [rt, round, row.workload, row.arm].join('|');
-          const seen = best.get(key);
-          if (seen && seen.status !== row.status) {
-            throw new Error(`${key}: ${seen.status}, then ${row.status}`);
-          }
-          const times = [...(seen?.processNs ?? []), row.nsPerOp];
-          best.set(key, {
-            ...(seen && seen.nsPerOp <= row.nsPerOp ? seen : row),
-            ...(row.status === 'ok' ? { processNs: times } : {}),
-          });
-        }
-      }
-      log(`speed ${part} ${turn + 1}/${PROCESSES * SPEED_ROUNDS}`);
-    }
-    save(/** @type {string} */ (file), [...best.values()]);
+/** @param {string} file */
+const sha256 = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
+const measured = Object.fromEntries(
+  RUNTIMES.map((rt) => [`${rt}.js`, sha256(`${artifacts}/${rt}.js`)]),
+);
+mkdirSync(results, { recursive: true });
+
+for (let turn = 1; turn <= PROCESSES; turn++) {
+  for (const rt of rotate(RUNTIMES, turn)) {
+    const { out } = await run([rt, `${here}speed-together.mjs`, artifacts, String(turn)]);
+    save('speed-raw.jsonl', parse(out));
   }
+  log(`speed ${turn}/${PROCESSES}`);
 }
 
 /**
@@ -142,11 +128,9 @@ async function memory(mode, arm, candidate, rt, round) {
   return rows;
 }
 
-if (parts.includes('memory')) {
-  if (!existsSync(`${results}/memory-calibration-final.jsonl`)) {
-    for (const rt of RUNTIMES) {
-      save('memory-calibration-final.jsonl', await memory('alloc', 'calib', 'calib', rt, 1));
-    }
+{
+  for (const rt of RUNTIMES) {
+    save('memory-calibration-final.jsonl', await memory('alloc', 'calib', 'calib', rt, 1));
   }
   for (let round = 1; round <= ROUNDS; round++) {
     // allocated bytes do not depend on load, so those processes run a few at a time; the others also give CPU and collection times and run alone
@@ -180,10 +164,20 @@ if (parts.includes('memory')) {
   }
 }
 
-if (parts.includes('import')) {
+{
   /** @type {[string, string][]} */
   const arms = [['none', 'none'], ...ARMS];
   const report = `${results}/hyperfine.json`;
+  /** @type {{ id: string }[]} */
+  const corpus = JSON.parse(readFileSync(`${here}../test/corpus.json`, 'utf8'));
+  // s3mini signs only unsigned-payload requests: it signs the unsigned part upload instead
+  /** @param {string} id */
+  const request = (id) =>
+    `${results}/first-${id === 's3mini' ? 'bench-part-put' : 'bench-download'}.json`;
+  for (const id of ['none', 's3mini']) {
+    const file = request(id);
+    writeFileSync(file, JSON.stringify(corpus.find((c) => file.endsWith(`first-${c.id}.json`))));
+  }
   for (let round = 1; round <= ROUNDS; round++) {
     for (let rep = 0; rep <= STARTS; rep++) {
       // one Hyperfine call times one start of every library on both runtimes, so the starts take turns
@@ -191,7 +185,7 @@ if (parts.includes('import')) {
         rotate(RUNTIMES, rep).map((rt) => ({
           arm,
           rt,
-          command: `${rt} ${here}import-once.mjs ${id} ${artifacts}/${rt}.js`,
+          command: `${rt} ${here}import-once.mjs ${id} ${artifacts}/${rt}.js ${request(id)}`,
         })),
       );
       await run([
@@ -221,6 +215,26 @@ if (parts.includes('import')) {
     }
     log(`import ${round}/${ROUNDS}`);
   }
-  await Bun.file(report).delete();
+  for (const file of [report, request('none'), request('s3mini')]) {
+    await Bun.file(file).delete();
+  }
 }
+for (const rt of RUNTIMES) {
+  if (sha256(`${artifacts}/${rt}.js`) !== measured[`${rt}.js`]) {
+    throw new Error(`${rt}.js changed during the run`);
+  }
+}
+const files = ['speed-raw.jsonl', 'memory-raw.jsonl', 'memory-calibration-final.jsonl'];
+writeFileSync(
+  `${results}/run.json`,
+  `${JSON.stringify(
+    {
+      date: new Date().toISOString().slice(0, 10),
+      measured,
+      raw: Object.fromEntries(files.map((file) => [file, sha256(`${results}/${file}`)])),
+    },
+    null,
+    2,
+  )}\n`,
+);
 log('done');

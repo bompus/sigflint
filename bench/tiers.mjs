@@ -4,8 +4,10 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { gzipSync, brotliCompressSync, constants } from 'node:zlib';
 import { join } from 'node:path';
+import { srcTree } from './src-tree.mjs';
 
 const here = new URL('.', import.meta.url).pathname;
+const tree = srcTree(join(here, '..'));
 const combinations = {
   headers: ['getAuthHeaders'],
   'headers + presign': ['getAuthHeaders', 'presign'],
@@ -47,7 +49,7 @@ for (const entry of ['node', 'bun', 'web']) {
     };
   }
 }
-writeFileSync(join(here, 'results/tiers.json'), JSON.stringify(out, null, 1));
+writeFileSync(join(here, 'results/tiers.json'), JSON.stringify({ srcTree: tree, ...out }, null, 1));
 console.table(
   Object.fromEntries(
     Object.entries(combinations).map(([name]) => [

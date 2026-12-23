@@ -8,7 +8,8 @@
 //   session-token    a case with a session token, passed as each library takes it (a credentials option, else the x-amz-security-token header)
 //   unsigned-header  a header some libraries deliberately never sign (date, range): valid, but a different signature
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { loadAdapters, freezeClock } from './adapters.mjs';
+import { loadAdapters } from './adapters.mjs';
+import { freezeClock } from './admission.mjs';
 import { tagOf } from './tags.mjs';
 /** @typedef {import('./adapters.mjs').Case & { kind: string, sig: string, canonical: string }} CorpusCase */
 /** @typedef {{ pass: number, fail: number, error: number }} TagResult */

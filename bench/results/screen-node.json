@@ -10,7 +10,7 @@
  "candidates": {
   "sigflint": {
    "label": "sigflint",
-   "version": "1.0.7",
+   "version": "1.1.0",
    "unsupported": 0,
    "byTag": {
     "well-formed": {
@@ -247,60 +247,6 @@
    },
    "failIds": [
     "headers-around-the-fixed-three"
-   ],
-   "errIds": []
-  },
-  "smithy-web": {
-   "label": "@smithy/signature-v4 (web SHA-256)",
-   "version": "5.7.6",
-   "unsupported": 0,
-   "byTag": {
-    "well-formed": {
-     "pass": 904,
-     "fail": 616,
-     "error": 0
-    },
-    "unsigned-header": {
-     "pass": 1,
-     "fail": 1,
-     "error": 0
-    },
-    "plus-in-path": {
-     "pass": 0,
-     "fail": 90,
-     "error": 0
-    },
-    "malformed": {
-     "pass": 223,
-     "fail": 1176,
-     "error": 0
-    },
-    "session-token": {
-     "pass": 97,
-     "fail": 219,
-     "error": 0
-    },
-    "empty-query-name": {
-     "pass": 12,
-     "fail": 19,
-     "error": 0
-    }
-   },
-   "failIds": [
-    "path-sub-delims",
-    "path-encoded-slash",
-    "path-lowercase-hex",
-    "bench-encode",
-    "headers-around-the-fixed-three",
-    "fuzz-2",
-    "fuzz-8",
-    "fuzz-12",
-    "fuzz-13",
-    "fuzz-15",
-    "fuzz-16",
-    "fuzz-18",
-    "fuzz-20",
-    "fuzz-26"
    ],
    "errIds": []
   },

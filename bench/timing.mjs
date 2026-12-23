@@ -9,8 +9,22 @@ const BLOCKS = 60;
 const ONE_BLOCK = { time: 0, iterations: 1, warmup: false, throws: true };
 
 /**
+ * Pseudo-random numbers from 0 to 1 (mulberry32); the same seed gives the same order in every run.
+ * @param {number} seed
+ */
+function generator(seed) {
+  let state = seed;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
+  };
+}
+
+/**
  * Times many operations side by side: every operation runs one short block in turn, again and again, so whatever else the machine is doing slows all of them
- * alike. The order turns by one place and flips on every pass. An operation's figure is the time per call of its fastest tenth of blocks: other work on the
+ * alike. The order is shuffled on every pass, so no operation always runs after the same neighbour. An operation's figure is the time per call of its fastest tenth of blocks: other work on the
  * machine can only add time, and it adds most to a library that hands each call to another thread (WebCrypto), which a median would charge to that library.
  * @template {{ call: () => string | Promise<string>, isSync: boolean }} T
  * @param {T[]} operations each call returns a non-empty string; its length is summed so the call cannot be dropped
@@ -23,6 +37,7 @@ export async function timeTogether(operations) {
     const s = {
       operation,
       calls: 1,
+      fastestMs: Infinity,
       ns: /** @type {number[]} */ ([]),
       bench: new Bench(ONE_BLOCK),
     };
@@ -64,16 +79,21 @@ export async function timeTogether(operations) {
       s.calls *= 2;
     }
   }
+  // The size comes from the fastest pass, so that two copies of the same code get blocks of the same size: a longer block holds more garbage collections.
   for (let pass = 0; pass < 25; pass++) {
     for (const s of state) {
-      const ms = await block(s);
-      s.calls = Math.max(1, Math.round((s.calls * BLOCK_MS) / Math.max(ms, BLOCK_MS / 8)));
+      s.fastestMs = Math.min(s.fastestMs, (await block(s)) / s.calls);
+      s.calls = Math.max(1, Math.round(BLOCK_MS / s.fastestMs));
     }
   }
+  const order = [...state];
+  const random = generator(1);
   for (let pass = 0; pass < BLOCKS; pass++) {
-    const turn = pass % state.length;
-    const order = [...state.slice(turn), ...state.slice(0, turn)];
-    for (const s of pass % 2 ? order.reverse() : order) {
+    // each step moves one of the operations not yet drawn in this pass to the end
+    for (let left = order.length; left > 0; left--) {
+      order.push(...order.splice(Math.floor(random() * left), 1));
+    }
+    for (const s of order) {
       s.ns.push(((await block(s)) * 1e6) / s.calls);
     }
   }

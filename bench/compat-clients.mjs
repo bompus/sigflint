@@ -2,7 +2,8 @@
 // Run: bun bench/compat-clients.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { CREDS, freezeClock, loadAdapters } from './adapters.mjs';
+import { CREDS, loadAdapters } from './adapters.mjs';
+import { freezeClock } from './admission.mjs';
 import { loadClientAdapters } from './adapters-clients.mjs';
 import {
   loadClientPresignAdapters,

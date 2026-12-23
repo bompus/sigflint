@@ -48,7 +48,7 @@ The package has no dependencies and uses only what the runtime provides. A chang
 
 ## Releases
 
-Before every version bump, re-run the speed, memory, import and size measurements on the code being released (`bench/measure.mjs`; `bench/README.md` says how), regenerate the charts and tables, and correct every README and CHANGELOG number. Then run `node bench/check-benchmarked.mjs --record`. The publish workflow runs `bench/check-benchmarked.mjs`, which stops when the recorded version or `src/` tree differs from the tag or when headline figures in `README.md` or `docs/benchmarks.md` drift from `bench/results/` (`bun run check:docs` runs the doc-drift check during `bun run check` and CI). [AGENTS.md](AGENTS.md) has the rest of the release steps.
+[AGENTS.md](AGENTS.md) has the release steps and `bench/README.md` the measurements each release needs. The publish workflow stops when the recorded version or `src/` tree differs from the tag, or when a published figure does not follow from `bench/results/` (`bun run check:docs` checks the figures during `bun run check` and in CI).
 
 ## Conduct
 

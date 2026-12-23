@@ -1,17 +1,17 @@
 // One adapter per candidate signer (sigflint plus the libraries it is compared with). Each adapter turns a corpus case into the SigV4 Authorization value its library
 // produces, given the natural inputs a caller has (the serialized URL, method, extra headers, payload hash or body).
 // `unsupported(case)` names the cases a library cannot express at all (kept visible, not counted as wrong).
-import { hash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { FIXED_ISO } from './admission.mjs';
 
 export const CREDS = {
   accessKeyId: 'AKIAIOSFODNN7EXAMPLE',
   secretAccessKey: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY',
 };
 export const REGION = 'us-east-1';
-export const FIXED_ISO = '2013-05-24T00:00:00.000Z';
 export const FIXED = new Date(FIXED_ISO);
+const DAY_MS = 86_400_000;
 
 /**
  * A corpus case as the adapters read it (test/corpus.json).
@@ -40,22 +40,45 @@ export const FIXED = new Date(FIXED_ISO);
  */
 /** @typedef {Record<string, string | string[]>} Query */
 
+/** @type {typeof import('node:crypto').hash | undefined} */
+let hash;
 /**
- * The payload hash a library's caller has to supply, by the cheapest means it has: a constant for an empty body, else a one-shot hash.
+ * The payload hash a library's caller has to supply, by the cheapest means it has: a constant for an empty body, else a one-shot hash. node:crypto is
+ * loaded when the first body is hashed, so a cold start does not charge it to a library that does not load it.
  * @param {string} body
  */
 export const payloadHash = (body) =>
   body === ''
     ? 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
-    : hash('sha256', body, 'hex');
+    : (hash ??= process.getBuiltinModule('node:crypto').hash)('sha256', body, 'hex');
 /** @param {Case} c */
 const payloadOf = (c) => (c.unsigned ? 'UNSIGNED-PAYLOAD' : payloadHash(c.body));
 /** @param {string} auth */
 const sigOf = (auth) => auth.slice(-64); // validated against the reference before any timing
 const require = createRequire(import.meta.url);
-// the URL object is built once per case: callers of these signers already hold a parsed URL
+// parsed once per case, for the libraries that take a host and a path: their callers hold those, not a URL
 /** @param {Case} c */
 const U = (c) => (c.url ??= new URL(c.href));
+/** @type {WeakMap<object, Query>} */
+const queries = new WeakMap();
+/**
+ * The query as the object @smithy/protocol-http takes, built once per case: its caller holds one.
+ * @param {{ href: string, url?: URL }} c
+ */
+export function queryOf(c) {
+  let query = queries.get(c);
+  if (!query) {
+    query = {};
+    for (const [k, v] of (c.url ??= new URL(c.href)).searchParams) {
+      query[k] =
+        k in query
+          ? /** @type {string[]} */ ([]).concat(/** @type {string | string[]} */ (query[k]), v)
+          : v;
+    }
+    queries.set(c, query);
+  }
+  return query;
+}
 // A session token travels as `x-amz-security-token`, signed with the other headers, as the SDKs send it. Libraries with
 // a credentials option for it use that instead.
 /**
@@ -64,31 +87,7 @@ const U = (c) => (c.url ??= new URL(c.href));
  */
 const tok = (c) => (c.token ? { 'x-amz-security-token': c.token } : {});
 
-// freezes `new Date()` and Date.now() for libraries that read the clock themselves
-/** @param {string} [iso] */
-export function freezeClock(iso = FIXED_ISO) {
-  const RealDate = globalThis.Date;
-  // a cast: the subclass has no call signature (Date() without new), which DateConstructor declares
-  globalThis.Date = /** @type {DateConstructor} */ (
-    /** @type {unknown} */ (
-      class extends RealDate {
-        /** @param {...any} a */
-        constructor(...a) {
-          super(.../** @type {[string]} */ (a.length === 0 ? [iso] : a));
-        }
-        /** @override */
-        static now() {
-          return RealDate.parse(iso);
-        }
-      }
-    )
-  );
-  return () => {
-    globalThis.Date = RealDate;
-  };
-}
-
-// `only` (optional array of section ids: sigflint, aws4fetch, aws4, smithy, smithy-web, aws-sig, wdl, minio) loads just those libraries,
+// `only` (optional array of section ids: sigflint, aws4fetch, aws4, smithy, aws-sig, wdl, minio) loads just those libraries,
 // so a memory or import-time measurement does not carry the other libraries; without it every library is loaded.
 /**
  * @param {string} oursPath
@@ -115,12 +114,23 @@ export async function loadAdapters(oursPath, expected, only) {
       ),
     ).version;
 
-  // --- sigflint (the entry for the runtime this process runs on, from the frozen copy)
-  if (want('sigflint')) {
+  // --- sigflint (the entry for the runtime this process runs on)
+  // It takes a URL object, and every request has its own, so parsing it is part of the call. Two more rows are loaded only by name: `sigflint-parsed` is
+  // given a URL that the caller had parsed already, and `sigflint-apart` signs each request one second after the last, on the same day, so it gets nothing
+  // from what Sigflint keeps within a second.
+  let calls = 0;
+  const nextSecond = () => {
+    const now = Date.now();
+    return now - (now % DAY_MS) + ((now + 1000 * calls++) % DAY_MS);
+  };
+  for (const id of ['sigflint', 'sigflint-parsed', 'sigflint-apart']) {
+    if (!(only ?? ['sigflint']).includes(id)) {
+      continue;
+    }
     const { getAuthHeaders } = await import(oursPath);
     add({
-      id: 'sigflint',
-      label: 'sigflint',
+      id,
+      label: id,
       kind: 'sync',
       version: JSON.parse(
         /** @type {string} */ (
@@ -134,7 +144,8 @@ export async function loadAdapters(oursPath, expected, only) {
           getAuthHeaders(
             {
               method: c.method,
-              url: U(c),
+              url: id === 'sigflint-parsed' ? U(c) : new URL(c.href),
+              now: id === 'sigflint-apart' ? nextSecond() : undefined,
               region: c.region ?? REGION,
               body: c.body,
               unsignedPayload: c.unsigned,
@@ -212,21 +223,13 @@ export async function loadAdapters(oursPath, expected, only) {
       unsupported: () => null,
       async sign(c) {
         const u = U(c);
-        /** @type {Query} */
-        const query = {};
-        for (const [k, v] of u.searchParams) {
-          query[k] =
-            k in query
-              ? /** @type {string[]} */ ([]).concat(/** @type {string | string[]} */ (query[k]), v)
-              : v;
-        }
         const req = new HttpRequest({
           method: c.method,
           protocol: u.protocol,
           hostname: u.hostname,
           port: u.port ? Number(u.port) : undefined,
           path: u.pathname,
-          query,
+          query: { ...queryOf(c) },
           headers: { host: u.host, 'x-amz-content-sha256': payloadOf(c), ...c.headers, ...tok(c) },
         });
         const signed = await smithy.sign(req, { signingDate: FIXED });
@@ -285,51 +288,6 @@ export async function loadAdapters(oursPath, expected, only) {
         },
       });
     }
-  }
-  // --- @smithy/signature-v4 with the web SHA-256 helper (what the AWS SDK uses off Node)
-  if (want('smithy-web')) {
-    const { SignatureV4 } = await import('@smithy/signature-v4');
-    const { HttpRequest } = await import('@smithy/protocol-http');
-    const { Sha256 } = await import('@aws-crypto/sha256-js');
-    const smithyWeb = new SignatureV4({
-      credentials: CREDS,
-      region: REGION,
-      service: 's3',
-      sha256: Sha256,
-      uriEscapePath: false,
-    });
-    add({
-      id: 'smithy-web',
-      label: '@smithy/signature-v4 (web SHA-256)',
-      kind: 'async',
-      version: ver('@smithy/signature-v4'),
-      unsupported: () => null,
-      async sign(c) {
-        const u = U(c);
-        /** @type {Query} */
-        const query = {};
-        for (const [k, v] of u.searchParams) {
-          query[k] =
-            k in query
-              ? /** @type {string[]} */ ([]).concat(/** @type {string | string[]} */ (query[k]), v)
-              : v;
-        }
-        const req = new HttpRequest({
-          method: c.method,
-          protocol: u.protocol,
-          hostname: u.hostname,
-          port: u.port ? Number(u.port) : undefined,
-          path: u.pathname,
-          query,
-          headers: { host: u.host, 'x-amz-content-sha256': payloadOf(c), ...c.headers, ...tok(c) },
-        });
-        return sigOf(
-          /** @type {string} */ (
-            (await smithyWeb.sign(req, { signingDate: FIXED })).headers.authorization
-          ),
-        );
-      },
-    });
   }
   // --- aws-sig
   if (want('aws-sig')) {

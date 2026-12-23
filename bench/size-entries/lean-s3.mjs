@@ -3,6 +3,6 @@ export {
   buildRequestUrl,
   prepareHeadersForSigning,
   encodeURIComponentExtended,
-  getAmzDate,
+  now,
   KeyCache,
 } from '../compat/compiled/lean-s3.mjs';

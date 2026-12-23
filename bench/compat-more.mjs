@@ -1,265 +1,9 @@
 // Compare signatures against botocore at each case's fixed time. A throw counts as "cannot express", a different signature as "differs".
 import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import {
-  CREDS,
-  creds,
-  hdrs,
-  sigFromUrl,
-  withExpires,
-  smithyFor,
-  smithyReq,
-} from './request-more.mjs';
+import { freezeClock } from './admission.mjs';
+import { header, presign } from './adapters-more.mjs';
 /** @typedef {import('./request-more.mjs').MCase} MCase */
 /** @typedef {import('./request-more.mjs').Signer} Signer */
-const require = createRequire(import.meta.url);
-const aws4 = (await import('aws4')).default;
-const { AwsClient } = await import('aws4fetch');
-const { signedHeaders, signedQuery } = await import('aws-sig');
-const { signAwsRequest } = await import('@wdl-dev/aws-sigv4');
-const minio = require('minio/dist/main/signing.js');
-
-// aws4 and aws-sig take the signing time from the clock when presigning, so the clock is frozen around the call
-const RealDate = Date;
-/**
- * @template T
- * @param {MCase} c
- * @param {() => T} fn
- * @returns {T}
- */
-const frozen = (c, fn) => {
-  const t = RealDate.parse(
-    c.stamp.replace(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/, '$1-$2-$3T$4:$5:$6Z'),
-  );
-  // a cast: the subclass has no call signature (Date() without new), which DateConstructor declares
-  globalThis.Date = /** @type {DateConstructor} */ (
-    /** @type {unknown} */ (
-      class extends RealDate {
-        /** @param {...any} a */
-        constructor(...a) {
-          super(.../** @type {[number]} */ (a.length ? a : [t]));
-        }
-        /** @override */
-        static now() {
-          return t;
-        }
-      }
-    )
-  );
-  try {
-    return fn();
-  } finally {
-    globalThis.Date = RealDate;
-  }
-};
-/** @param {MCase} c */
-const date = (c) =>
-  new Date(c.stamp.replace(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/, '$1-$2-$3T$4:$5:$6Z'));
-
-// header signing: returns the 64-hex signature
-/** @type {Record<string, Signer>} */
-const header = {
-  aws4(c) {
-    const u = new URL(c.href);
-    const o = aws4.sign(
-      {
-        host: u.host,
-        path: u.pathname + u.search,
-        method: c.method,
-        headers: { 'X-Amz-Date': c.stamp, ...hdrs(c) },
-        body: c.body ?? undefined,
-        service: c.service,
-        region: c.region,
-      },
-      creds(c),
-    );
-    return o.headers.Authorization.slice(-64);
-  },
-  async aws4fetch(c) {
-    const r = await new AwsClient({ ...creds(c), service: c.service, region: c.region }).sign(
-      c.href,
-      {
-        method: c.method,
-        headers: hdrs(c),
-        body: c.body ?? undefined,
-        aws: { allHeaders: true, datetime: c.stamp },
-      },
-    );
-    return /** @type {string} */ (r.headers.get('authorization')).slice(-64);
-  },
-  async smithy(c) {
-    const r = await smithyFor(c).sign(smithyReq(c, new URL(c.href)), { signingDate: date(c) });
-    return r.headers.authorization.slice(-64);
-  },
-  'aws-sig'(c) {
-    const s = signedHeaders(
-      {
-        method: c.method,
-        url: c.href,
-        region: c.region,
-        service: c.service,
-        body: c.body ?? undefined,
-        headers: { host: new URL(c.href).host, 'X-Amz-Date': c.stamp, ...hdrs(c) },
-      },
-      { ...creds(c), region: c.region, service: c.service },
-    );
-    return s.headers[
-      /** @type {string} */ (
-        Object.keys(s.headers).find((h) => h.toLowerCase() === 'authorization')
-      )
-    ].slice(-64);
-  },
-  async wdl(c) {
-    const r = await signAwsRequest({
-      ...creds(c),
-      service: c.service,
-      region: c.region,
-      method: c.method,
-      url: c.href,
-      headers: c.headers,
-      // bytes, not a string: a string body makes wdl add (and sign) a Content-Type header
-      body: c.body ? new TextEncoder().encode(c.body) : undefined,
-      signingDate: c.stamp,
-      signAllHeaders: true,
-      unsignedPayload: c.unsigned,
-    });
-    return /** @type {string} */ (r.headers.get('authorization')).slice(-64);
-  },
-  minio(c) {
-    if (c.service !== 's3') {
-      throw new Error('S3 only');
-    }
-    const u = new URL(c.href);
-    const h = {
-      host: u.host,
-      'x-amz-date': c.stamp,
-      'x-amz-content-sha256': 'UNSIGNED-PAYLOAD',
-      ...c.headers,
-    };
-    return minio
-      .signV4(
-        // signV4 reads method, path and headers; it does not use protocol
-        /** @type {Parameters<typeof minio.signV4>[0]} */ (
-          /** @type {unknown} */ ({ method: c.method, path: u.pathname + u.search, headers: h })
-        ),
-        CREDS.accessKeyId,
-        CREDS.secretAccessKey,
-        c.region,
-        date(c),
-        'UNSIGNED-PAYLOAD',
-      )
-      .slice(-64);
-  },
-};
-/**
- * aws-sig always hashes the body: sending `x-amz-content-sha256` does not make it sign `UNSIGNED-PAYLOAD`, and it
- * offers no payload-hash option, so it cannot express a payload opt-out outside S3.
- * @param {MCase} c
- */
-const optOutUnsigned = (c) => {
-  if (c.service !== 's3' && c.unsigned) {
-    throw new Error('no payload opt-out');
-  }
-};
-// presigned URLs: returns the X-Amz-Signature value
-/** @type {Record<string, Signer>} */
-const presign = {
-  aws4(c) {
-    const u = withExpires(c.href, c.expires);
-    const o = frozen(c, () =>
-      aws4.sign(
-        {
-          host: u.host,
-          path: u.pathname + u.search,
-          method: c.method,
-          headers: hdrs(c),
-          service: c.service,
-          region: c.region,
-          signQuery: true,
-          // the payload opt-out header carries the hash and is not signed, as the reference signs without it
-          extraHeadersToIgnore: c.unsigned ? { 'x-amz-content-sha256': true } : undefined,
-        },
-        creds(c),
-      ),
-    );
-    return sigFromUrl(o.path);
-  },
-  async aws4fetch(c) {
-    const r = await new AwsClient({ ...creds(c), service: c.service, region: c.region }).sign(
-      withExpires(c.href, c.expires).href,
-      {
-        method: c.method,
-        headers: hdrs(c),
-        aws: { signQuery: true, allHeaders: true, datetime: c.stamp },
-      },
-    );
-    return sigFromUrl(r.url);
-  },
-  async smithy(c) {
-    // S3 presigns with an unsigned payload; any other service does when the caller opts out. The header carries the
-    // payload hash to the signer and is left unhoisted and unsigned, as the reference signs only `host`.
-    const unsigned = c.service === 's3' || c.unsigned;
-    const u = new URL(c.href);
-    const r = await smithyFor(c).presign(
-      smithyReq(
-        c,
-        u,
-        unsigned
-          ? { headers: { host: u.host, ...c.headers, 'x-amz-content-sha256': 'UNSIGNED-PAYLOAD' } }
-          : {},
-      ),
-      {
-        expiresIn: c.expires,
-        signingDate: date(c),
-        unhoistableHeaders: new Set(['x-amz-content-sha256', ...Object.keys(c.headers)]),
-        unsignableHeaders: new Set(unsigned ? ['x-amz-content-sha256'] : []),
-      },
-    );
-    return r.query['X-Amz-Signature'];
-  },
-  'aws-sig'(c) {
-    optOutUnsigned(c);
-    const s = frozen(c, () =>
-      signedQuery(
-        {
-          method: c.method,
-          url: withExpires(c.href, c.expires).href,
-          region: c.region,
-          service: c.service,
-          headers: hdrs(c),
-        },
-        { ...creds(c), region: c.region, service: c.service },
-      ),
-    );
-    return sigFromUrl(s.url);
-  },
-  wdl() {
-    throw new Error('no presigning');
-  },
-  minio(c) {
-    if (c.service !== 's3') {
-      throw new Error('S3 only');
-    }
-    const u = new URL(c.href);
-    return sigFromUrl(
-      minio.presignSignatureV4(
-        /** @type {Parameters<typeof minio.presignSignatureV4>[0]} */ ({
-          protocol: u.protocol,
-          host: u.host,
-          path: u.pathname + u.search,
-          headers: { host: u.host, ...c.headers },
-          method: c.method,
-        }),
-        CREDS.accessKeyId,
-        CREDS.secretAccessKey,
-        /** @type {string | undefined} */ (c.token ?? null),
-        c.region,
-        date(c),
-        c.expires,
-      ),
-    );
-  },
-};
 
 /**
  * Prints how many cases each library signs the same as the reference.
@@ -283,6 +27,9 @@ async function run(name, impls, corpus, expected, filter = () => true) {
       errs = {};
     for (const c of corpus.filter(filter)) {
       n++;
+      const restore = freezeClock(
+        c.stamp.replace(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/, '$1-$2-$3T$4:$5:$6Z'),
+      );
       try {
         const got = await fn(c);
         if (got === expected(c)) {
@@ -303,6 +50,8 @@ async function run(name, impls, corpus, expected, filter = () => true) {
         cannot++;
         errs[String(/** @type {Error} */ (e).message).slice(0, 50)] =
           (errs[String(/** @type {Error} */ (e).message).slice(0, 50)] ?? 0) + 1;
+      } finally {
+        restore();
       }
     }
     rows.push({ library: lib, same, differs, cannot, 'same %': +((100 * same) / n).toFixed(1) });

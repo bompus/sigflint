@@ -1,9 +1,12 @@
-// Timed adapters use the current clock and reuse clients across calls.
+// Other services and presigned URLs: one adapter per library, used by speed-together.mjs (timed) and compat-more.mjs (correctness).
+// They sign at the current clock, which the correctness check freezes, and reuse clients across calls.
 import { createRequire } from 'node:module';
+import { CREDS } from './adapters.mjs';
+import { Unsupported } from './admission.mjs';
 import {
-  CREDS,
   creds,
   hdrs,
+  urlOf,
   sigFromUrl,
   withExpires,
   smithyFor,
@@ -33,7 +36,7 @@ const minio = require('minio/dist/main/signing.js');
 /** @type {Record<string, Signer>} */
 const header = {
   aws4(c) {
-    const u = new URL(c.href);
+    const u = urlOf(c);
     const o = aws4.sign(
       {
         host: u.host,
@@ -58,7 +61,7 @@ const header = {
     return r.headers.get('authorization').slice(-64);
   },
   async smithy(c) {
-    const r = await smithyFor(c).sign(smithyReq(c, new URL(c.href)), {});
+    const r = await smithyFor(c).sign(smithyReq(c), {});
     return r.headers.authorization.slice(-64);
   },
   'aws-sig'(c) {
@@ -69,7 +72,7 @@ const header = {
         region: c.region,
         service: c.service,
         body: c.body ?? undefined,
-        headers: { host: new URL(c.href).host, 'X-Amz-Date': amz(), ...hdrs(c) },
+        headers: { host: urlOf(c).host, 'X-Amz-Date': amz(), ...hdrs(c) },
       },
       { ...creds(c), region: c.region, service: c.service },
     );
@@ -87,7 +90,8 @@ const header = {
       method: c.method,
       url: c.href,
       headers: c.headers,
-      body: c.body ? c.body : undefined,
+      // bytes, not a string: a string body makes wdl add (and sign) a Content-Type header
+      body: c.body ? new TextEncoder().encode(c.body) : undefined,
       signAllHeaders: true,
       unsignedPayload: c.unsigned,
     });
@@ -95,9 +99,9 @@ const header = {
   },
   minio(c) {
     if (c.service !== 's3') {
-      throw new Error('S3 only');
+      throw new Unsupported('S3 only');
     }
-    const u = new URL(c.href);
+    const u = urlOf(c);
     const h = {
       host: u.host,
       'x-amz-date': amz(),
@@ -123,23 +127,25 @@ const header = {
 /** @type {Record<string, Signer>} */
 const presign = {
   aws4(c) {
-    const u = withExpires(c.href, c.expires);
+    const u = urlOf(c);
     const o = aws4.sign(
       {
         host: u.host,
-        path: u.pathname + u.search,
+        path: withExpires(u.pathname + u.search, c.expires),
         method: c.method,
         headers: hdrs(c),
         service: c.service,
         region: c.region,
         signQuery: true,
+        // the payload opt-out header carries the hash and is not signed, as the reference signs without it
+        extraHeadersToIgnore: c.unsigned ? { 'x-amz-content-sha256': true } : undefined,
       },
       creds(c),
     );
     return sigFromUrl(o.path);
   },
   async aws4fetch(c) {
-    const r = await fetchClient(c).sign(withExpires(c.href, c.expires).href, {
+    const r = await fetchClient(c).sign(withExpires(c.href, c.expires), {
       method: c.method,
       headers: hdrs(c),
       aws: { signQuery: true, allHeaders: true },
@@ -147,29 +153,34 @@ const presign = {
     return sigFromUrl(r.url);
   },
   async smithy(c) {
-    const s3 = c.service === 's3';
-    const u = new URL(c.href);
+    // S3 presigns with an unsigned payload; any other service does when the caller opts out. The header carries the
+    // payload hash to the signer and is left unhoisted and unsigned, as the reference signs only `host`.
+    const unsigned = c.service === 's3' || c.unsigned;
+    const u = urlOf(c);
     const r = await smithyFor(c).presign(
       smithyReq(
         c,
-        u,
-        s3
+        unsigned
           ? { headers: { host: u.host, ...c.headers, 'x-amz-content-sha256': 'UNSIGNED-PAYLOAD' } }
           : {},
       ),
       {
         expiresIn: c.expires,
         unhoistableHeaders: new Set(['x-amz-content-sha256', ...Object.keys(c.headers)]),
-        unsignableHeaders: new Set(s3 ? ['x-amz-content-sha256'] : []),
+        unsignableHeaders: new Set(unsigned ? ['x-amz-content-sha256'] : []),
       },
     );
     return r.query['X-Amz-Signature'];
   },
   'aws-sig'(c) {
+    // aws-sig always hashes the body and offers no payload-hash option
+    if (c.service !== 's3' && c.unsigned) {
+      throw new Unsupported('no payload opt-out');
+    }
     const s = signedQuery(
       {
         method: c.method,
-        url: withExpires(c.href, c.expires).href,
+        url: withExpires(c.href, c.expires),
         region: c.region,
         service: c.service,
         headers: hdrs(c),
@@ -179,13 +190,13 @@ const presign = {
     return sigFromUrl(s.url);
   },
   wdl() {
-    throw new Error('no presigning');
+    throw new Unsupported('no presigning');
   },
   minio(c) {
     if (c.service !== 's3') {
-      throw new Error('S3 only');
+      throw new Unsupported('S3 only');
     }
-    const u = new URL(c.href);
+    const u = urlOf(c);
     return sigFromUrl(
       minio.presignSignatureV4(
         /** @type {Parameters<typeof minio.presignSignatureV4>[0]} */ ({

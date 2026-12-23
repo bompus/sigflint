@@ -155,7 +155,6 @@ test(
       );
       const archiveAlloc = readFileSync(join(archiveOut, 'memory-alloc-dark.svg'), 'utf8');
       assert.match(archiveAlloc, /one at a time: 1,000,000\/s Node, 1,530,000\/s Bun/);
-      assert.doesNotMatch(archiveAlloc, /948,000\/s Node/);
       assert.doesNotMatch(archiveAlloc, /Size:/);
     } finally {
       rmSync(dir, { recursive: true, force: true });

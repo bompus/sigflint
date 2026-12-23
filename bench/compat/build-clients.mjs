@@ -6,7 +6,7 @@ writeFileSync(
   `${out}lean-source.mjs`,
   `export { getAuthorizationHeader } from '../../node_modules/lean-s3/src/request.ts';
 export { default as KeyCache } from '../../node_modules/lean-s3/src/KeyCache.ts';
-export { getAmzDate } from '../../node_modules/lean-s3/src/AmzDate.ts';
+export { getAmzDate, now } from '../../node_modules/lean-s3/src/AmzDate.ts';
 export { buildRequestUrl, prepareHeadersForSigning } from '../../node_modules/lean-s3/src/url.ts';
 export { encodeURIComponentExtended } from '../../node_modules/lean-s3/src/encode.ts';`,
 );

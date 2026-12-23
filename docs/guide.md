@@ -131,7 +131,7 @@ Types are included (`.d.ts`, generated from the source).
 These throw instead of returning a signature the service would reject:
 
 - A `url` that is not a `URL` object, for example a string (`TypeError`).
-- An `accessKeyId` or `secretAccessKey` that is missing or empty, for example from an environment variable that is not set (`TypeError`).
+- An `accessKeyId` or `secretAccessKey` that is missing or empty, for example from an environment variable that is not set (`TypeError`). `chunkSigner` and `eventSigner` check only `secretAccessKey`, because the access key id is not part of what they sign.
 - `signHeaders` that name `x-amz-date`, `authorization` or `__proto__`, or whose value holds a line break (`TypeError`).
 - `end(trailers)` with a trailer whose name or value holds a line break (`TypeError`).
 - `presign` and `presignV4a` with a URL that is not `http:` or `https:`, or that already carries `X-Amz-Signature` or `X-Amz-Algorithm` (`TypeError`), or an `expires` outside 1 to 604800 (`RangeError`).

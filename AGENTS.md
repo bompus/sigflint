@@ -29,17 +29,15 @@ Before a release benchmark run, check root, `bench/` and `conformance/streams/`
 dependencies (`bun outdated`, `bun audit` and open Dependabot PRs) so the
 comparison cohort and lockfiles are current before measuring.
 
-Before every version bump, re-run the speed, memory, import and size
-measurements on the code being released (`bench/measure.mjs`; `bench/README.md`
-says how), regenerate the charts and tables, correct
-every README and CHANGELOG number, then record the run with
-`node bench/check-benchmarked.mjs --record`. The publish workflow runs the
-same script without the flag and stops when the recorded version or the `src/`
-tree differs from what is being tagged. A change to `src/` after the record
-needs a new run.
+For every release, once `src/` is final and committed, follow the release run
+in `bench/README.md`: measure, set the version, re-run the screens, regenerate
+the charts and tables, correct every README and CHANGELOG number, and record.
+The publish workflow stops when the recorded version, `src/` tree or build
+differs from what is being tagged, so a change to `src/`, the build script or
+the pinned Bun version after the run needs a new one.
 
-Then prepare one release commit that moves the `Unreleased` entries into a
-dated version section and sets `package.json` `version` to the same version.
+All of that is one release commit, which also moves the `Unreleased` entries
+into a dated version section.
 Once that commit is verified on `main`, tag it `v<version>`; the tag starts
 the publish workflow (npm trusted publishing, no stored token). Publishing,
 tagging and announcing wait for the maintainer's go.

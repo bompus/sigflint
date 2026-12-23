@@ -1,19 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import {
-  copyFileSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from 'node:fs';
+import { createHash } from 'node:crypto';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkDocNumbers, loadExpectedFigures } from '../bench/check-benchmarked.mjs';
+import {
+  checkDocNumbers,
+  checkGenerated,
+  checkResults,
+  loadExpectedFigures,
+} from '../bench/check-benchmarked.mjs';
 
 const rootDir = fileURLToPath(new URL('..', import.meta.url));
 const skipCli = 'Deno' in globalThis ? 'The CLI child uses the Node/Bun runtime' : false;
@@ -31,8 +29,17 @@ const bumpVersion = (v) => {
   const last = Number(parts.at(-1) ?? 0) + 1;
   return [...parts.slice(0, -1), String(last)].join('.');
 };
-/** @param {string} s */
-const bumpMeasured = (s) => s.replace(/[\d.]+/, (m) => bumpDecimal(m));
+/** A copy of the files the check reads, without the retained raw runs. */
+function checkout() {
+  const dir = mkdtempSync(join(tmpdir(), 'sigflint-docs-check-'));
+  for (const part of ['README.md', 'package.json', 'docs', 'src', 'test', 'bench']) {
+    cpSync(join(rootDir, part), join(dir, part), {
+      recursive: true,
+      filter: (from) => !/node_modules|bench.results.[^/\\]+[/\\]|bench.compat|-out$/.test(from),
+    });
+  }
+  return dir;
+}
 
 /**
  * Produce a stale README guaranteed to differ from the live expected lead S3 GET figure.
@@ -97,6 +104,14 @@ test('stale headline figures in README.md fail the drift check', () => {
       readme.replace(`and Bun ${exp.bunVer} (`, `and Bun ${exp.bunVer}9 (`),
     ],
     [
+      'closest library, lowest ratio',
+      readme.replace(
+        `${exp.closestLo} to ${exp.closestHi} times as fast`,
+        `1.00 to ${exp.closestHi} times as fast`,
+      ),
+    ],
+    ['request alone in its second', readme.replace(exp.apart, `1${exp.apart}`)],
+    [
       'bundle size',
       readme.replace(
         `${exp.size.minifiedKb} kB minified, ${exp.size.gzipKb} kB gzipped`,
@@ -124,8 +139,6 @@ test('stale headline figures in docs/benchmarks.md fail the drift check', () => 
   const allSix = /** @type {[string, { minifiedBytes: number, gzipBytes: number }]} */ (
     exp.tiers.node.find(([label]) => label === 'all six')
   )[1];
-  const nodeSecond = /** @type {[string, string]} */ (exp.nodeDownloadCompetitors[1]);
-  const bunSecond = /** @type {[string, string]} */ (exp.bunDownloadCompetitors[1]);
   const mutations = [
     [
       'intro runtime versions (even if historical prose keeps old pair)',
@@ -144,60 +157,17 @@ test('stale headline figures in docs/benchmarks.md fail the drift check', () => 
       ),
     ],
     [
-      'Node speed row',
-      benchDoc.replace(
-        `| **sigflint** | **${exp.nodeS3[0]}** | **${exp.nodeS3[1]}** |`,
-        `| **sigflint** | **${bumpInt(/** @type {string} */ (exp.nodeS3[0]))}** | **${exp.nodeS3[1]}** |`,
-      ),
-    ],
-    [
-      'Node competitor plain GET cell',
-      benchDoc.replace(`| ${nodeSecond[0]} | ${nodeSecond[1]} |`, `| ${nodeSecond[0]} | 0.01 |`),
-    ],
-    [
-      'Bun speed row',
-      benchDoc.replace(
-        `| **sigflint** | **${exp.bunS3[0]}** | **${exp.bunS3[1]}** |`,
-        `| **sigflint** | **${bumpInt(/** @type {string} */ (exp.bunS3[0]))}** | **${exp.bunS3[1]}** |`,
-      ),
-    ],
-    [
-      'Bun competitor plain GET cell',
-      benchDoc.replace(`| ${bunSecond[0]} | ${bunSecond[1]} |`, `| ${bunSecond[0]} | 0.01 |`),
-    ],
-    [
       'other-services Node heading',
       benchDoc.replace(
-        `**Node ${exp.moreNodeVer}**, signatures per second, one at a time`,
-        `**Node ${bumpVersion(exp.moreNodeVer)}**, signatures per second, one at a time`,
+        `**Node ${exp.nodeVer}**, signatures per second, one at a time`,
+        `**Node ${bumpVersion(exp.nodeVer)}**, signatures per second, one at a time`,
       ),
     ],
     [
       'other-services Bun heading',
       benchDoc.replace(
-        `**Bun ${exp.moreBunVer}**, signatures per second, one at a time`,
-        `**Bun ${bumpVersion(exp.moreBunVer)}**, signatures per second, one at a time`,
-      ),
-    ],
-    [
-      'other-services speed row',
-      benchDoc.replace(
-        `| DynamoDB POST, JSON body | **${exp.nodeMore[0]}** |`,
-        `| DynamoDB POST, JSON body | **${bumpInt(/** @type {string} */ (exp.nodeMore[0]))}** |`,
-      ),
-    ],
-    [
-      'SigV4a notes trailing digit',
-      benchDoc.replace(
-        `SigV4a presigned URL ${exp.v4aPresignNode} / ${exp.v4aPresignBun},`,
-        `SigV4a presigned URL ${exp.v4aPresignNode} / ${exp.v4aPresignBun}9,`,
-      ),
-    ],
-    [
-      'Node memory row',
-      benchDoc.replace(
-        `| **sigflint** | **${exp.mem.node.alloc}** | **${exp.mem.node.gcCount}** |`,
-        `| **sigflint** | **${bumpMeasured(exp.mem.node.alloc)}** | **${exp.mem.node.gcCount}** |`,
+        `**Bun ${exp.bunVer}**, signatures per second, one at a time`,
+        `**Bun ${bumpVersion(exp.bunVer)}**, signatures per second, one at a time`,
       ),
     ],
     [
@@ -205,13 +175,6 @@ test('stale headline figures in docs/benchmarks.md fail the drift check', () => 
       benchDoc.replace(
         `median ${exp.mem.node.firstMs} ms on Node and ${exp.mem.bun.firstMs} ms on Bun,`,
         `median ${bumpDecimal(exp.mem.node.firstMs)} ms on Node and ${exp.mem.bun.firstMs} ms on Bun,`,
-      ),
-    ],
-    [
-      'size row',
-      benchDoc.replace(
-        `| **sigflint** | ${exp.size.sourceBytes} | ${exp.size.minifiedBytes} |`,
-        `| **sigflint** | ${exp.size.sourceBytes} | ${bumpInt(exp.size.minifiedBytes)} |`,
       ),
     ],
     [
@@ -256,10 +219,6 @@ test('stale headline figures in docs/benchmarks.md fail the drift check', () => 
         `| \`test/corpus-stream.json\` | ${exp.corpus.chunks} chunk chains, ${bumpInt(exp.corpus.events)} event chains |`,
       ),
     ],
-    [
-      'missing speed block',
-      benchDoc.replace('<!-- BEGIN speed -->', '<!-- BEGIN speed-removed -->'),
-    ],
   ];
   for (const [label, mutated] of mutations) {
     assert.notEqual(mutated, benchDoc, `mutation "${label}" did not change docs/benchmarks.md`);
@@ -268,139 +227,111 @@ test('stale headline figures in docs/benchmarks.md fail the drift check', () => 
   }
 });
 
-test(
-  'CLI --docs-only exits 0 on current repo and exits 1 on stale README',
-  { skip: skipCli },
-  () => {
-    const exp = loadExpectedFigures(rootDir);
-    const okOut = execFileSync(
-      process.execPath,
-      [join(rootDir, 'bench', 'check-benchmarked.mjs'), '--docs-only'],
-      { encoding: 'utf8' },
-    );
-    assert.match(okOut, /headline figures match/);
-
-    const dir = mkdtempSync(join(tmpdir(), 'sigflint-doc-drift-'));
-    try {
-      mkdirSync(join(dir, 'bench'));
-      mkdirSync(join(dir, 'docs'));
-      copyFileSync(
-        join(rootDir, 'bench', 'check-benchmarked.mjs'),
-        join(dir, 'bench', 'check-benchmarked.mjs'),
-      );
-      copyFileSync(join(rootDir, 'bench', 'rate.mjs'), join(dir, 'bench', 'rate.mjs'));
-      symlinkSync(join(rootDir, 'bench', 'results'), join(dir, 'bench', 'results'));
-      symlinkSync(join(rootDir, 'test'), join(dir, 'test'));
-      copyFileSync(join(rootDir, 'docs', 'benchmarks.md'), join(dir, 'docs', 'benchmarks.md'));
-      writeFileSync(join(dir, 'README.md'), makeStaleReadme(exp));
-
-      assert.throws(
-        () => {
-          execFileSync(
-            process.execPath,
-            [join(dir, 'bench', 'check-benchmarked.mjs'), '--docs-only'],
-            {
-              encoding: 'utf8',
-              stdio: 'pipe',
-            },
-          );
-        },
-        (err) => {
-          const stderr = String(/** @type {{ stderr?: unknown }} */ (err).stderr ?? '');
-          assert.match(stderr, /README\.md lead S3 GET headline/);
-          return true;
-        },
-      );
-
-      assert.throws(
-        () => {
-          execFileSync(
-            process.execPath,
-            [join(dir, 'bench', 'check-benchmarked.mjs'), '--unknown'],
-            {
-              encoding: 'utf8',
-              stdio: 'pipe',
-            },
-          );
-        },
-        (err) => {
-          const stderr = String(/** @type {{ stderr?: unknown }} */ (err).stderr ?? '');
-          assert.match(stderr, /unknown argument: --unknown/);
-          return true;
-        },
-      );
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
+test('an edited chart or generated table fails the drift check', { skip: skipCli }, () => {
+  const dir = checkout();
+  try {
+    assert.deepEqual(checkGenerated(dir), []);
+    for (const [file, from, to] of /** @type {[string, string, string][]} */ ([
+      ['speed-dark.svg', 'fast-s3', 'fast-s4'],
+      ['benchmarks.md', '| fast-s3 | ', '| fast-s3 | 1'],
+    ])) {
+      const path = join(dir, 'docs', file);
+      const text = readFileSync(path, 'utf8');
+      writeFileSync(path, text.replace(from, to));
+      assert.match(checkGenerated(dir).join(), new RegExp(`^docs/${file}: differs`));
+      writeFileSync(path, text);
     }
-  },
-);
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
+});
+
+test('results that do not belong together fail the drift check', { skip: skipCli }, () => {
+  const dir = checkout();
+  try {
+    assert.deepEqual(checkResults(dir), []);
+    for (const [file, from, to, message] of /** @type {[string, RegExp, string, RegExp][]} */ ([
+      ['speed-raw.jsonl', /"nsPerOp":\d/, '"nsPerOp":9', /speed-raw\.jsonl: not the file/],
+      ['run.json', /"memory-raw/, '"other', /memory-raw\.jsonl: not the file/],
+      ['speed-summary.json', /"medianNs": \d/, '"medianNs": 9', /speed-summary\.json: does not/],
+      ['memory-summary.json', /"median": \d/, '"median": 9', /memory-summary\.json: does not/],
+    ])) {
+      const path = join(dir, 'bench', 'results', file);
+      const text = readFileSync(path, 'utf8');
+      writeFileSync(path, text.replace(from, to));
+      assert.match(checkResults(dir).join('\n'), message);
+      writeFileSync(path, text);
+    }
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
+});
 
 test(
-  'CLI default release gate fails on stale README even when benchmarked.json matches',
+  'the CLI records only the measured code, passes on a recorded checkout and exits 1 on a stale README',
   { skip: skipCli },
   () => {
-    const exp = loadExpectedFigures(rootDir);
-    const dir = mkdtempSync(join(tmpdir(), 'sigflint-release-gate-'));
+    const dir = checkout();
+    /** @param {...string} args */
+    const cli = (...args) =>
+      execFileSync(process.execPath, [join(dir, 'bench', 'check-benchmarked.mjs'), ...args], {
+        encoding: 'utf8',
+        stdio: 'pipe',
+      });
     try {
-      mkdirSync(join(dir, 'bench', 'results'), { recursive: true });
-      mkdirSync(join(dir, 'docs'));
-      mkdirSync(join(dir, 'src'));
-      writeFileSync(join(dir, 'src', 'index.js'), 'export const ok = true;\n');
-      writeFileSync(join(dir, 'package.json'), JSON.stringify({ version: '1.0.6' }) + '\n');
-      copyFileSync(
-        join(rootDir, 'bench', 'check-benchmarked.mjs'),
-        join(dir, 'bench', 'check-benchmarked.mjs'),
-      );
-      copyFileSync(join(rootDir, 'bench', 'rate.mjs'), join(dir, 'bench', 'rate.mjs'));
-      for (const f of [
-        'speed-summary.json',
-        'speed-more-summary.json',
-        'memory-summary.json',
-        'sizes.json',
-        'tiers.json',
-      ]) {
-        symlinkSync(join(rootDir, 'bench', 'results', f), join(dir, 'bench', 'results', f));
-      }
-      symlinkSync(join(rootDir, 'test'), join(dir, 'test'));
-      copyFileSync(join(rootDir, 'docs', 'benchmarks.md'), join(dir, 'docs', 'benchmarks.md'));
-      copyFileSync(join(rootDir, 'README.md'), join(dir, 'README.md'));
-
       execFileSync('git', ['init', '-q'], { cwd: dir });
-      execFileSync('git', ['add', 'src/index.js'], { cwd: dir });
+      execFileSync('git', ['add', 'src'], { cwd: dir });
       execFileSync(
         'git',
         ['-c', 'user.name=test', '-c', 'user.email=test@example.com', 'commit', '-q', '-m', 'init'],
         { cwd: dir },
       );
-
-      execFileSync(process.execPath, [join(dir, 'bench', 'check-benchmarked.mjs'), '--record'], {
+      execFileSync('bun', ['run', 'build'], { cwd: dir, stdio: 'pipe' });
+      const runPath = join(dir, 'bench', 'results', 'run.json');
+      const run = JSON.parse(readFileSync(runPath, 'utf8'));
+      const { measured } = run;
+      for (const name of Object.keys(measured)) {
+        const built = readFileSync(join(dir, 'dist', name));
+        measured[name] = createHash('sha256').update(built).digest('hex');
+      }
+      writeFileSync(runPath, JSON.stringify(run));
+      const srcTree = execFileSync('git', ['rev-parse', 'HEAD:src'], {
+        cwd: dir,
         encoding: 'utf8',
       });
-      const passOut = execFileSync(
-        process.execPath,
-        [join(dir, 'bench', 'check-benchmarked.mjs')],
-        { encoding: 'utf8' },
-      );
-      assert.match(passOut, /benchmarks recorded for version 1\.0\.6/);
-      assert.match(passOut, /headline figures match/);
-
-      writeFileSync(join(dir, 'README.md'), makeStaleReadme(exp));
-
-      assert.throws(
-        () => {
-          execFileSync(process.execPath, [join(dir, 'bench', 'check-benchmarked.mjs')], {
-            encoding: 'utf8',
-            stdio: 'pipe',
-          });
-        },
-        (err) => {
-          const stderr = String(/** @type {{ stderr?: unknown }} */ (err).stderr ?? '');
-          assert.match(stderr, /README\.md lead S3 GET headline/);
-          return true;
-        },
-      );
+      for (const file of ['sizes.json', 'tiers.json']) {
+        const path = join(dir, 'bench', 'results', file);
+        const sizes = JSON.parse(readFileSync(path, 'utf8'));
+        writeFileSync(path, JSON.stringify({ ...sizes, srcTree: '0' }));
+        assert.throws(() => cli('--record'), new RegExp(`${file} is of src tree 0`));
+        writeFileSync(path, JSON.stringify({ ...sizes, srcTree: srcTree.trim() }));
+      }
+      const source = join(dir, 'src', 'base.js');
+      const text = readFileSync(source, 'utf8');
+      writeFileSync(source, `${text}\nexport const extra = 1;\n`);
+      assert.throws(() => cli('--record'), /src\/ has uncommitted changes/);
+      writeFileSync(source, text);
+      writeFileSync(runPath, JSON.stringify({ ...run, measured: { ...measured, 'bun.js': '0' } }));
+      assert.throws(() => cli('--record'), /measured another bun\.js/);
+      writeFileSync(runPath, JSON.stringify(run));
+      cli('--record');
+      assert.match(cli(), /benchmarks recorded for version .*\n.*headline figures match/);
+      assert.match(cli('--built'), /dist\/ is the measured build/);
+      writeFileSync(source, `${text}\n`);
+      assert.throws(() => cli(), /src\/ has uncommitted changes/);
+      writeFileSync(source, text);
+      writeFileSync(runPath, JSON.stringify({ ...run, date: '2000-01-01' }));
+      assert.throws(() => cli(), /last recorded for run /);
+      writeFileSync(runPath, JSON.stringify(run));
+      writeFileSync(join(dir, 'dist', 'bun.js'), '');
+      assert.throws(() => cli('--built'), /measured another bun\.js/);
+      writeFileSync(join(dir, 'README.md'), makeStaleReadme(loadExpectedFigures(rootDir)));
+      for (const args of [[], ['--docs-only']]) {
+        assert.throws(() => cli(...args), /README\.md lead S3 GET headline/);
+      }
+      assert.throws(() => cli('--unknown'), /unknown argument: --unknown/);
     } finally {
-      rmSync(dir, { recursive: true, force: true });
+      rmSync(dir, { recursive: true });
     }
   },
 );

@@ -56,7 +56,7 @@ try {
   }
   if (wanted.includes('stream')) {
     if (!existsSync(`${here}streams/node_modules`)) {
-      run('npm', ['ci', '--ignore-scripts'], { cwd: `${here}streams` });
+      run('bun', ['install', '--frozen-lockfile'], { cwd: `${here}streams` });
     }
     node('streams/gen-stream.mjs', join(tmp, 'stream.json'));
     // 60 chains of each kind keep the committed file small; the long ones carry the 64 KiB payloads

@@ -1,10 +1,10 @@
 // Draws the README charts as static SVG (a dark and a light file for each) and fills the Markdown tables of
-// docs/benchmarks.md, all from the files in results/. Usage: node make-assets.mjs  ->  ../docs/*.svg and ../docs/benchmarks.md
+// docs/benchmarks.md, all from the files in results/. Usage: node make-assets.mjs [docs dir=../docs]  ->  its *.svg and the marked blocks of its benchmarks.md
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { compareLibraries, sortBestFirst } from './comparison-order.mjs';
 import { fillBenchmarksDoc } from './fill-benchmarks-doc.mjs';
 import { fillMoreTables } from './fill-more-tables.mjs';
-import { fmtRate } from './rate.mjs';
+import { fmtBands, fmtRate } from './rate.mjs';
 import {
   completeClientComparison,
   clientGroups,
@@ -21,7 +21,7 @@ import {
 } from './make-svg-helpers.mjs';
 
 const here = new URL('.', import.meta.url).pathname;
-const docs = `${here}../docs/`;
+const docs = `${process.argv[2] ?? `${here}../docs`}/`;
 mkdirSync(docs, { recursive: true });
 /** @param {string} f */
 const read = (f) => JSON.parse(readFileSync(`${here}results/${f}`, 'utf8'));
@@ -253,15 +253,7 @@ tables.push(
 
 // ---- speed --------------------------------------------------------------------------------------------------------
 const speed = read('speed-summary.json');
-const speedRounds = Math.max(
-  ...Object.values(speed.cells).flatMap((c) => Object.values(c.arms).map((a) => a.n ?? 0)),
-); // processes per library and runtime in the matrix
-const moreRounds = new Set(
-  readFileSync(`${here}results/speed-more.jsonl`, 'utf8')
-    .trim()
-    .split('\n')
-    .map((l) => JSON.parse(l).round),
-).size; // rounds of the other-services run
+const PROCESS_NOTE = `Median of ${speed.processes} processes per runtime.`;
 /** @type {Record<string, string>} */
 const arm = {
   sigflint: 'sigflint-A',
@@ -312,7 +304,7 @@ out.speed = (t, mode) => {
     plotW = 400;
   let o =
     header(t, 'Plain S3 GET signatures per second, one at a time (longer is better)', [
-      `Median of ${speedRounds} rounds, each a library’s best of 3 processes. Fastest first after Sigflint.`,
+      `${PROCESS_NOTE} Fastest first after Sigflint.`,
       'Measured on the shipped build. Every library here signs this request correctly, checked in each process before timing.',
     ]) + summaryStrip(t, { y: 78, w: panelW + 20, summary: headline.speedMemorySize });
   let y = 132;
@@ -390,28 +382,40 @@ out.speed = (t, mode) => {
     }
     return fmtRate(s.medianNs);
   };
-  let md = `### Speed\n\nSignatures per second, one at a time (higher is better), median of ${speedRounds} rounds, each a library’s best of 3 processes. Sigflint first, then the other libraries alphabetically. “wrong signature” means the library’s result differed from botocore’s for that request, so it was not timed; a blank means the library does not offer that API.\n`;
+  let md = `### Speed\n\nSignatures per second, one at a time (higher is better), median of ${speed.processes} processes. Sigflint first, then the other libraries alphabetically. “URL already parsed” is Sigflint given a \`URL\` object made before the call; every other figure for it includes \`new URL()\`. In “each request in another second”, every call signs one second after the last, so it gets nothing from what Sigflint keeps within a second. “wrong signature” means the library’s result differed from botocore’s for that request, so it was not timed; “cannot sign” means the library does not offer that request.\n`;
   for (const rt of runtimes) {
     md += `\n**${hdr(rt)}**\n\n| Library | ${workloads.map((w) => w[1]).join(' | ')} |\n|---|${workloads.map(() => '--:').join('|')}|\n`;
     md +=
       [...new Set([...libs, ...clientIds])]
         .sort((a, b) => compareLibraries(name(a), name(b)))
-        .map(
-          (l) =>
-            `| ${l === 'sigflint' ? '**sigflint**' : name(l)} | ${workloads.map(([w]) => (l === 'sigflint' ? `**${cellText(rt, w, l)}**` : cellText(rt, w, l))).join(' | ')} |`,
-        )
+        .flatMap((l) => {
+          const own = l === 'sigflint';
+          const cells = workloads.map(([w]) => cellText(rt, w, l));
+          return own
+            ? [
+                `| **sigflint** | ${cells.map((c) => `**${c}**`).join(' | ')} |`,
+                ...[
+                  ['sigflint-parsed', 'URL already parsed'],
+                  ['sigflint-apart', 'each request in another second'],
+                ].map(
+                  ([id, label]) =>
+                    `| sigflint, ${label} | ${workloads.map(([w]) => fmtRate(speed.cells[`${rt}|${w}`].arms[/** @type {string} */ (id)].medianNs)).join(' | ')} |`,
+                ),
+              ]
+            : [`| ${name(l)} | ${cells.join(' | ')} |`];
+        })
         .join('\n') + '\n';
   }
-  const bands = Object.entries(speed.cells)
-    .map(([k, c]) => `${k.replace('|', ' ')}: ${c.bandPct.toFixed(0)}%`)
-    .join('; ');
-  const ties = Object.entries(speed.cells).flatMap(([k, c]) =>
-    Object.entries(c.arms)
-      .filter(([, s]) => s.vsSigflint && !s.vsSigflint.clear)
-      .filter(([arm]) => !arm.startsWith('sigflint'))
-      .map(([arm]) => `${name(arm)} on ${k.replace('|', ' ')}`),
+  const cells = runtimes.flatMap((rt) =>
+    workloads.map(([w, label]) => ({ rt, label, ...speed.cells[`${rt}|${w}`] })),
   );
-  md += `\nReporting band (the larger of 3% and twice the larger run-to-run range of the two Sigflint control arms): ${bands}. ${ties.length === 0 ? 'Every gap between Sigflint and another library is clear: more than twice its band, with ranges that do not overlap.' : `No clear difference from Sigflint (a gap within twice the band, or overlapping ranges): ${ties.join('; ')}. Every other gap is clear.`}\n`;
+  const bands = cells.map((c) => c.bandPct);
+  const ties = cells.flatMap(({ rt, label, arms }) =>
+    Object.entries(arms)
+      .filter(([id, s]) => !id.startsWith('sigflint') && s.clear === false)
+      .map(([id]) => `${name(id)} on ${hdr(rt)}, ${label}`),
+  );
+  md += `\nEach library is compared with Sigflint inside each process. A difference is clear when all ${speed.processes} processes agree on which is faster and the median ratio is outside the band, which is the larger of 3% and the widest gap between two identical copies of Sigflint in any process (here ${fmtBands(bands)}). ${ties.length === 0 ? 'Every difference here is clear.' : `Not clear: ${ties.join('; ')}. Every other difference is.`}\n`;
   tables.push(md);
 }
 
@@ -765,11 +769,7 @@ out['compat-more'] = (t, mode) => {
   });
 };
 
-// ---- other services and presigned URLs: speed (results/speed-more-summary.json) -------------------------------------------
-/** @typedef {{ ns: number, times: number }} MoreTiming */
-/** @typedef {{ runtime: string, workload: string, sigflintNs: number, bandPct: number, libraries: Record<string, MoreTiming | string> }} MoreRow */
-/** @type {{ versions: Record<string, string>, more: MoreRow[], alone: Record<string, { nodeNs: number, bunNs: number }> }} */
-const more = read('speed-more-summary.json');
+// ---- other services and presigned URLs: speed --------------------------------------------------------------------------
 /** @type {[string, string][]} */
 const moreWorkloads = [
   ['any-post-json', 'DynamoDB POST, JSON body'],
@@ -780,24 +780,27 @@ const moreWorkloads = [
 ];
 const moreLibs = ['aws4', 'aws4fetch', 'smithy', 'aws-sig', 'wdl', 'minio'];
 /**
- * The summary row of one runtime and workload.
+ * The measurements of one runtime ('node' or 'bun') and workload.
  * @param {string} runtime
  * @param {string} w
  */
 const findMore = (runtime, w) =>
-  /** @type {MoreRow} */ (more.more.find((x) => x.runtime === runtime && x.workload === w));
+  speed.cells[`${runtimes.find((rt) => rt.startsWith(`${runtime} `))}|${w}`];
+/** @param {string} runtime @param {string} w */
+const ownNs = (runtime, w) => findMore(runtime, w).arms['sigflint-A'].medianNs;
 /**
  * The timed bars of one workload (sigflint first, then fastest first) and the libraries that were not timed.
- * @param {MoreRow} r
+ * @param {string} runtime
+ * @param {string} w
  */
-const moreRows = (r) => {
+const moreRows = (runtime, w) => {
   /** @type {{ label: string, value: number, ours?: boolean, vl: string }[]} */
   const rows = [
     {
       label: 'sigflint',
-      value: 1e9 / r.sigflintNs,
+      value: 1e9 / ownNs(runtime, w),
       ours: true,
-      vl: fmtRate(r.sigflintNs),
+      vl: fmtRate(ownNs(runtime, w)),
     },
   ];
   /** @type {string[]} */
@@ -805,14 +808,14 @@ const moreRows = (r) => {
     /** @type {string[]} */
     cannot = [];
   for (const l of moreLibs) {
-    const v = /** @type {MoreTiming | string} */ (r.libraries[l]);
-    if (typeof v === 'string') {
-      (v === 'wrong-result' ? wrong : cannot).push(name(l));
+    const v = findMore(runtime, w).arms[l];
+    if (v.status !== 'ok') {
+      (v.status === 'wrong-result' ? wrong : cannot).push(name(l));
     } else {
       rows.push({
         label: name(l),
-        value: 1e9 / v.ns,
-        vl: `${fmtRate(v.ns)}${Math.abs(v.times - 1) * 100 > r.bandPct && /** @type {{ settled?: boolean }} */ (v).settled !== false ? '' : ' (no clear change)'}`,
+        value: 1e9 / v.medianNs,
+        vl: `${fmtRate(v.medianNs)}${v.clear ? '' : ' (no clear difference)'}`,
       });
     }
   }
@@ -824,23 +827,22 @@ const speedMore = (runtime) => (/** @type {Theme} */ t, /** @type {string} */ mo
     plotW = 470,
     rowH = 22;
   const max = Math.max(
-    ...moreWorkloads.flatMap(([w]) => moreRows(findMore(runtime, w)).rows.map((r) => r.value)),
+    ...moreWorkloads.flatMap(([w]) => moreRows(runtime, w).rows.map((r) => r.value)),
   );
   /** @param {number} v */
   const gx = (v) => x0 + (plotW * v) / max;
-  const runtimeName = `${runtime === 'node' ? 'Node.js' : 'Bun'} ${/** @type {string} */ (more.versions[runtime]).split(' ')[1]}`;
+  const runtimeName = `${runtime === 'node' ? 'Node.js' : 'Bun'} ${runtimes.find((rt) => rt.startsWith(`${runtime} `))?.split(' ')[1]}`;
   const bands = moreWorkloads.map(([w]) => findMore(runtime, w).bandPct);
-  const sigNs = moreWorkloads.map(([w]) => findMore(runtime, w).sigflintNs);
-  const rtKey = runtime === 'node' ? 'nodeNs' : 'bunNs';
-  const v4aHdr = fmtRate(/** @type {any} */ (more.alone)['sigv4a-header'][rtKey]);
-  const v4aPre = fmtRate(/** @type {any} */ (more.alone)['sigv4a-presign'][rtKey]);
+  const sigNs = moreWorkloads.map(([w]) => ownNs(runtime, w));
+  const v4aHdr = fmtRate(ownNs(runtime, 'sigv4a-header'));
+  const v4aPre = fmtRate(ownNs(runtime, 'sigv4a-presign'));
   const rtGzipKb = runtime === 'bun' ? headline.bunGzipKb : headline.gzipKb;
   const stripText = `Per second, one at a time: ${fmtRate(Math.max(...sigNs))}–${fmtRate(Math.min(...sigNs))} · SigV4a: ${v4aHdr} headers / ${v4aPre} presigned · Headers: ${rtGzipKb} kB gzip`;
   let o = '',
     y = 116;
   const top = y;
   for (const [w, label] of moreWorkloads) {
-    const { rows, wrong, cannot } = moreRows(findMore(runtime, w));
+    const { rows, wrong, cannot } = moreRows(runtime, w);
     o += text(20, y, label, { size: 13, fill: t.text, weight: 600 });
     y += 10;
     for (const row of rows) {
@@ -887,12 +889,14 @@ const speedMore = (runtime) => (/** @type {Theme} */ t, /** @type {string} */ mo
     anchor: 'middle',
   });
   y += 20;
-  const band = `${Math.round(Math.min(...bands))}% to ${Math.round(Math.max(...bands))}%`;
   o += text(
     20,
     y,
-    `Median of ${moreRounds} rounds, each the best of 3 processes, fastest first after Sigflint. Reporting band on ${runtimeName}: ${band}.`,
-    { size: 11, fill: t.muted },
+    `${PROCESS_NOTE} Fastest first after Sigflint. Noise band: ${fmtBands(bands)}.`,
+    {
+      size: 11,
+      fill: t.muted,
+    },
   );
   y += 22;
   return doc(t, mode, `speed-more-${runtime}`, {
@@ -901,10 +905,7 @@ const speedMore = (runtime) => (/** @type {Theme} */ t, /** @type {string} */ mo
     title: `Signatures per second, one at a time: other services and presigned URLs, ${runtimeName}`,
     note: unmeasured,
     desc: moreWorkloads
-      .map(([w, label]) => {
-        const r = findMore(runtime, w);
-        return `${label}: Sigflint ${fmtRate(r.sigflintNs)} signatures per second`;
-      })
+      .map(([w, label]) => `${label}: Sigflint ${fmtRate(ownNs(runtime, w))} signatures per second`)
       .join('; '),
     body:
       header(
@@ -987,8 +988,8 @@ for (const [id, draw] of Object.entries(out)) {
   }
 }
 
-fillBenchmarksDoc(`${here}../docs/benchmarks.md`, tables, moreTable);
-fillMoreTables(`${here}../docs/benchmarks.md`, more);
+fillBenchmarksDoc(`${docs}benchmarks.md`, tables, moreTable);
+fillMoreTables(`${docs}benchmarks.md`, speed);
 console.log(
   'wrote',
   Object.keys(out)

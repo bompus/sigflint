@@ -1,16 +1,24 @@
-// Fills the other-service speed tables and notes of docs/benchmarks.md from results/speed-more-summary.json (called by make-assets.mjs).
+// Fills the other-service speed tables and notes of docs/benchmarks.md from results/speed-summary.json (called by make-assets.mjs).
 import { readFileSync, writeFileSync } from 'node:fs';
-import { fmtRate } from './rate.mjs';
-
-/** @typedef {{ ns: number, times: number, settled?: boolean }} MoreTiming */
-/** @typedef {{ runtime: string, workload: string, sigflintNs: number, bandPct: number, libraries: Record<string, MoreTiming | string> }} MoreRow */
+import { fmtBands, fmtRate } from './rate.mjs';
 
 /**
  * @param {string} docPath docs/benchmarks.md
- * @param {{ more: MoreRow[], alone: Record<string, { nodeNs: number, bunNs: number }> }} summary the saved part B summary
+ * @param {ReturnType<typeof import('./analyze.mjs').summarizeSpeed>} summary
  */
 export function fillMoreTables(docPath, summary) {
-  const { more, alone } = summary;
+  /** @param {string} runtime @param {string} w */
+  const cellOf = (runtime, w) => {
+    const found = Object.entries(summary.cells).find(
+      ([key]) => key.startsWith(`${runtime} `) && key.endsWith(`|${w}`),
+    );
+    if (!found) {
+      throw new Error(`speed-summary.json has no ${runtime} ${w}`);
+    }
+    return found[1];
+  };
+  /** @param {string} runtime @param {string} w */
+  const own = (runtime, w) => fmtRate(cellOf(runtime, w).arms['sigflint-A']?.medianNs ?? NaN);
   /** @type {[string, string][]} */
   const moreColumns = [
     ['aws4', 'aws4'],
@@ -33,7 +41,7 @@ export function fillMoreTables(docPath, summary) {
     'presign-any': 'presigned URL, API Gateway',
     'presign-s3': 'presigned URL, S3',
   };
-  let unsettledMore = 0;
+  let unclear = 0;
   /** @param {string} runtime */
   const speedMoreTable = (runtime) => {
     const lines = [
@@ -41,42 +49,47 @@ export function fillMoreTables(docPath, summary) {
       `| --- | --: |${moreColumns.map(() => ' --: |').join('')}`,
     ];
     for (const w of Object.keys(moreLabels)) {
-      const r = /** @type {MoreRow} */ (
-        more.find((x) => x.runtime === runtime && x.workload === w)
-      );
+      const { arms } = cellOf(runtime, w);
       const cells = moreColumns.map(([id]) => {
-        const v = /** @type {(MoreTiming & { settled?: boolean }) | string | undefined} */ (
-          r.libraries[id]
-        );
+        const v = arms[id];
         if (v === undefined) {
           return 'Not measured';
         }
-        if (typeof v === 'string') {
-          return v === 'wrong-result' ? 'wrong signature' : 'Not measured';
+        if (v.medianNs === undefined || v.times === undefined) {
+          return v.status === 'wrong-result' ? 'wrong signature' : 'cannot sign';
         }
-        if (v.settled === false) {
-          unsettledMore++;
+        if (!v.clear) {
+          unclear++;
         }
-        return `${fmtRate(v.ns)} (${v.times.toFixed(1)}×${v.settled === false ? ', no clear change' : ''})`;
+        return `${fmtRate(v.medianNs)} (${v.times.toFixed(1)}×${v.clear ? '' : ', no clear difference'})`;
       });
       lines.push(
-        `| ${/** @type {string} */ (moreLabels[w])} | **${fmtRate(r.sigflintNs)}** | ${cells.join(' | ')} |`,
+        `| ${/** @type {string} */ (moreLabels[w])} | **${own(runtime, w)}** | ${cells.join(' | ')} |`,
       );
     }
     return lines.join('\n');
   };
   /** @param {string} runtime */
   const bandRange = (runtime) => {
-    const b = more.filter((x) => x.runtime === runtime).map((x) => x.bandPct);
-    return `${Math.min(...b).toFixed(1)}% to ${Math.max(...b).toFixed(1)}%`;
+    const b = Object.keys(moreLabels).map((w) => cellOf(runtime, w).bandPct);
+    return fmtBands(b);
   };
   const nodeMore = speedMoreTable('node'),
     bunMore = speedMoreTable('bun');
-  /** @param {string} k @param {'nodeNs' | 'bunNs'} rt */
-  const rate = (k, rt) => fmtRate(/** @type {any} */ (alone)[k][rt]);
-  const moreNotes = `“Wrong signature” means the result differed from botocore's for that request, so it was not timed; for \`aws4\` that is the headers it adds and signs itself (see above), and \`minio\` signs S3 only. Reporting bands: Node ${bandRange('node')}, Bun ${bandRange('bun')}. ${unsettledMore === 0 ? 'All measured library comparisons are outside their bands and have non-overlapping ranges.' : `${unsettledMore} measured comparisons are unsettled and shown as no clear change.`}
+  /** @param {string} w */
+  const both = (w) => `${own('node', w)} / ${own('bun', w)}`;
+  const wide = ['node', 'bun'].flatMap((runtime) =>
+    Object.entries({
+      'chunk-64k': 'chunks',
+      'chunk-end-trailer': 'last chunks',
+      'event-4k': 'events',
+    })
+      .filter(([w]) => cellOf(runtime, w).bandPct > 10)
+      .map(([, label]) => `${runtime === 'node' ? 'Node' : 'Bun'} ${label}`),
+  );
+  const moreNotes = `“Wrong signature” means the result differed from botocore's for that request, so it was not timed; for \`aws4\` that is the headers it adds and signs itself (see above). “Cannot sign” means the library offers no such call: \`minio\` signs S3 only and \`@wdl-dev/aws-sigv4\` has no presigned URLs. Noise bands: Node ${bandRange('node')}, Bun ${bandRange('bun')}. ${unclear === 0 ? 'Every difference here is clear.' : `${unclear} differences are not clear and are marked.`}
 
-  Only Sigflint offers SigV4a (\`@smithy/signature-v4\` also offers chunked uploads and event streams, which were not timed here). Calls per second, one at a time, Node / Bun: SigV4a headers ${rate('sigv4a-header', 'nodeNs')} / ${rate('sigv4a-header', 'bunNs')}, SigV4a presigned URL ${rate('sigv4a-presign', 'nodeNs')} / ${rate('sigv4a-presign', 'bunNs')}, one 64 KiB chunk ${rate('chunk-64k', 'nodeNs')} / ${rate('chunk-64k', 'bunNs')}, the last chunk with a trailer ${rate('chunk-end-trailer', 'nodeNs')} / ${rate('chunk-end-trailer', 'bunNs')}, a 4 KiB event ${rate('event-4k', 'nodeNs')} / ${rate('event-4k', 'bunNs')}. SigV4a is dominated by the ECDSA signature.`;
+  Only Sigflint offers SigV4a (\`@smithy/signature-v4\` also offers chunked uploads and event streams, which were not timed here). Calls per second, one at a time, Node / Bun: SigV4a headers ${both('sigv4a-header')}, SigV4a presigned URL ${both('sigv4a-presign')}, one 64 KiB chunk ${both('chunk-64k')}, the last chunk with a trailer ${both('chunk-end-trailer')}, a 4 KiB event ${both('event-4k')}. SigV4a is dominated by the ECDSA signature.${wide.length ? ` Two identical copies differ by more than 10% on ${wide.join(' and ')}, because of when the garbage collector runs, so read those figures as approximate.` : ''}`;
   let docText = readFileSync(docPath, 'utf8');
   for (const [key, body] of [
     ['speed-more-node-table', nodeMore],

@@ -1,11 +1,8 @@
+import { CREDS, queryOf } from './adapters.mjs';
 const { SignatureV4 } = await import('@smithy/signature-v4');
 const { HttpRequest } = await import('@smithy/protocol-http');
 const { Hash } = await import('@smithy/hash-node');
 
-const CREDS = {
-  accessKeyId: 'AKIAIOSFODNN7EXAMPLE',
-  secretAccessKey: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY',
-};
 /**
  * A case of test/corpus-general.json (header signing) or test/corpus-presign.json (presigned URLs).
  * @typedef {object} MCase
@@ -23,9 +20,9 @@ const CREDS = {
  * @property {string} [kind]
  * @property {string} [mode]
  * @property {string} sig
- * @property {URL} [url] the parsed href, cached by speed-together.mjs
+ * @property {URL} [url] the parsed href, cached by urlOf()
  */
-/** @typedef {(c: MCase) => string | null | Promise<string | null>} Signer returns the signature, or throws when the library cannot express the case */
+/** @typedef {(c: MCase) => string | null | Promise<string | null>} Signer returns the signature, or throws Unsupported when the library cannot express the case */
 /** @param {MCase} c */
 const creds = (c) => (c.token ? { ...CREDS, sessionToken: c.token } : CREDS);
 /** @param {MCase} c */
@@ -33,17 +30,24 @@ const hdrs = (c) => ({
   ...c.headers,
   ...(c.unsigned ? { 'x-amz-content-sha256': 'UNSIGNED-PAYLOAD' } : {}),
 });
-/** @param {string} u */
-const sigFromUrl = (u) => new URL(u, 'https://x').searchParams.get('X-Amz-Signature');
 /**
- * @param {string} href
- * @param {number | undefined} n
+ * Parsed once per case, for the libraries that take a host and a path.
+ * @param {MCase} c
  */
-const withExpires = (href, n) => {
-  const u = new URL(href);
-  u.searchParams.set('X-Amz-Expires', String(n));
-  return u;
+const urlOf = (c) => (c.url ??= new URL(c.href));
+const signatureName = 'X-Amz-Signature=';
+/** @param {string} url a presigned URL or its path */
+const sigFromUrl = (url) => {
+  const at = url.indexOf(signatureName) + signatureName.length;
+  return url.slice(at, at + 64);
 };
+/**
+ * The lifetime as the query parameter that aws4, aws4fetch and aws-sig read it from.
+ * @param {string} url a URL or a path
+ * @param {number | undefined} seconds
+ */
+const withExpires = (url, seconds) =>
+  `${url}${url.includes('?') ? '&' : '?'}X-Amz-Expires=${seconds}`;
 
 const smithyCache = new Map();
 /** @param {MCase} c */
@@ -66,29 +70,21 @@ const smithyFor = (c) => {
 };
 /**
  * @param {MCase} c
- * @param {URL} u
  * @param {{ headers?: Record<string, string> }} [extra]
  */
-const smithyReq = (c, u, extra = {}) => {
-  /** @type {Record<string, string | string[]>} */
-  const query = {};
-  for (const [k, v] of u.searchParams) {
-    query[k] =
-      k in query
-        ? /** @type {string[]} */ ([]).concat(/** @type {string | string[]} */ (query[k]), v)
-        : v;
-  }
+const smithyReq = (c, extra = {}) => {
+  const u = urlOf(c);
   return new HttpRequest({
     method: c.method,
     protocol: u.protocol,
     hostname: u.hostname,
     port: u.port ? Number(u.port) : undefined,
     path: u.pathname,
-    query,
+    query: { ...queryOf(c) },
     headers: { host: u.host, ...hdrs(c) },
     body: c.body ?? undefined,
     ...extra,
   });
 };
 
-export { CREDS, creds, hdrs, sigFromUrl, withExpires, smithyFor, smithyReq };
+export { creds, hdrs, urlOf, sigFromUrl, withExpires, smithyFor, smithyReq };

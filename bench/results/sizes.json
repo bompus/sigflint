@@ -1,24 +1,25 @@
 {
+ "srcTree": "b3bf22e474e7759d787df8a7af332e62e9094dc3",
  "sigflint-node": {
-  "bundledBytes": 11713,
-  "minifiedBytes": 5526,
-  "gzipBytes": 2670,
-  "brotliBytes": 2462,
+  "bundledBytes": 12946,
+  "minifiedBytes": 6050,
+  "gzipBytes": 2918,
+  "brotliBytes": 2687,
   "source": {
-   "bytes": 44460,
-   "lines": 1228
+   "bytes": 47888,
+   "lines": 1327
   },
   "directDependencies": 0,
   "dependencyNames": []
  },
  "sigflint-bun": {
-  "bundledBytes": 10776,
-  "minifiedBytes": 4989,
-  "gzipBytes": 2461,
-  "brotliBytes": 2268,
+  "bundledBytes": 12181,
+  "minifiedBytes": 5690,
+  "gzipBytes": 2762,
+  "brotliBytes": 2534,
   "source": {
-   "bytes": 42915,
-   "lines": 1191
+   "bytes": 46893,
+   "lines": 1304
   },
   "directDependencies": 0,
   "dependencyNames": []
@@ -107,17 +108,17 @@
  },
  "tiny-oss": {
   "note": "signing core from the pinned source, as compiled by compat/build-clients.mjs",
-  "bundledBytes": 12232,
-  "minifiedBytes": 6685,
-  "gzipBytes": 3098,
-  "brotliBytes": 2683
+  "bundledBytes": 12287,
+  "minifiedBytes": 6736,
+  "gzipBytes": 3116,
+  "brotliBytes": 2698
  },
  "lean-s3": {
   "note": "signing core from the pinned source, as compiled by compat/build-clients.mjs",
-  "bundledBytes": 5313,
-  "minifiedBytes": 2362,
-  "gzipBytes": 1180,
-  "brotliBytes": 1073
+  "bundledBytes": 5552,
+  "minifiedBytes": 2445,
+  "gzipBytes": 1229,
+  "brotliBytes": 1115
  },
  "s3-lite-client": {
   "note": "signing function only, as compiled by compat/build-clients.mjs",

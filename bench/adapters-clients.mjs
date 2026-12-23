@@ -15,22 +15,6 @@ const version = (name) =>
   JSON.parse(readFileSync(new URL(source(`${name}/package.json`)), 'utf8')).version;
 /** @param {CorpusCase} c */
 const stamp = (c) => /** @type {CorpusCase & { stamp?: string }} */ (c).stamp ?? '20130524T000000Z';
-/** @type {WeakMap<object, Date>} */
-const dates = new WeakMap();
-/**
- * The signing time, parsed once per case: a client reads its clock, it does not parse a date.
- * @param {CorpusCase} c
- */
-function date(c) {
-  let got = dates.get(c);
-  if (!got) {
-    got = new Date(
-      stamp(c).replace(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/, '$1-$2-$3T$4:$5:$6Z'),
-    );
-    dates.set(c, got);
-  }
-  return got;
-}
 /**
  * The decoded key and query pairs come from the reference canonical request, which a caller of these clients already holds
  * as a key and options. They are parsed once per case so the timed call holds only each client's own signing work.
@@ -75,10 +59,11 @@ const payload = (c) => (c.unsigned ? 'UNSIGNED-PAYLOAD' : payloadHash(c.body));
 /**
  * @param {CorpusCase} c
  * @param {string} hash the payload hash, computed once per call by the caller
+ * @param {string} date the time the caller signs with
  */
-const headers = (c, hash) => ({
+const headers = (c, hash, date) => ({
   host: input(c).host,
-  'x-amz-date': stamp(c),
+  'x-amz-date': date,
   'x-amz-content-sha256': hash,
   ...(c.token ? { 'x-amz-security-token': c.token } : {}),
   ...c.headers,
@@ -145,6 +130,7 @@ export async function loadClientAdapters(only) {
       sign(c) {
         const { key, pairs } = input(/** @type {CorpusCase} */ (c));
         const hash = payload(/** @type {CorpusCase} */ (c));
+        const date = stamp(/** @type {CorpusCase} */ (c));
         const query = /** @type {Record<string, string | string[]>} */ (Object.create(null));
         for (const [k, v] of pairs) {
           query[k] = k in query ? [...[/** @type {string | string[]} */ (query[k])].flat(), v] : v;
@@ -153,11 +139,11 @@ export async function loadClientAdapters(only) {
           method: c.method,
           pathname: '/' + awsUriEscapePath(key),
           query,
-          headers: headers(/** @type {CorpusCase} */ (c), hash),
+          headers: headers(/** @type {CorpusCase} */ (c), hash, date),
           ...CREDS,
           region: c.region ?? REGION,
           payloadHash: hash,
-          date: stamp(/** @type {CorpusCase} */ (c)),
+          date,
         }).signature;
       },
     });
@@ -168,7 +154,7 @@ export async function loadClientAdapters(only) {
       buildRequestUrl,
       prepareHeadersForSigning,
       encodeURIComponentExtended,
-      getAmzDate,
+      now,
       KeyCache,
     } = await import(compiled('lean-s3'));
     const cache = new KeyCache();
@@ -187,6 +173,7 @@ export async function loadClientAdapters(only) {
           c.region ?? REGION,
           key,
         );
+        const time = now(); // its client's clock, which formats once a second
         // Its core accepts an already sorted, encoded query. This does not test its operation-specific query builders.
         const query = pairs
           .map(([k, v]) => `${encodeURIComponentExtended(k)}=${encodeURIComponentExtended(v)}`)
@@ -196,8 +183,8 @@ export async function loadClientAdapters(only) {
           c.method,
           url.pathname,
           query,
-          getAmzDate(date(/** @type {CorpusCase} */ (c))),
-          prepareHeadersForSigning(headers(/** @type {CorpusCase} */ (c), hash)),
+          time,
+          prepareHeadersForSigning(headers(/** @type {CorpusCase} */ (c), hash, time.dateTime)),
           c.region ?? REGION,
           hash,
           CREDS.accessKeyId,
@@ -208,6 +195,7 @@ export async function loadClientAdapters(only) {
   }
   if (want('s3-lite-client')) {
     const { signV4 } = await import(source('@bradenmacdonald/s3-lite-client/signing.js'));
+    const { makeDateLong } = await import(source('@bradenmacdonald/s3-lite-client/helpers.js'));
     adapters.push({
       id: 's3-lite-client',
       label: 's3-lite-client signing core',
@@ -217,12 +205,13 @@ export async function loadClientAdapters(only) {
       async sign(c) {
         const { key, rawQuery: query } = input(/** @type {CorpusCase} */ (c));
         const hash = payload(/** @type {CorpusCase} */ (c));
+        const date = new Date(); // one time for the header and the signature, as its client does
         return (
           await signV4({
             method: c.method,
             path: '/' + key + (query ? '?' + query : ''),
-            headers: new Headers(headers(/** @type {CorpusCase} */ (c), hash)),
-            date: date(/** @type {CorpusCase} */ (c)),
+            headers: new Headers(headers(/** @type {CorpusCase} */ (c), hash, makeDateLong(date))),
+            date,
             region: c.region ?? REGION,
             accessKey: CREDS.accessKeyId,
             secretKey: CREDS.secretAccessKey,
@@ -264,7 +253,7 @@ export async function loadClientAdapters(only) {
           headers: list,
           payloadHash: payload(/** @type {CorpusCase} */ (c)),
           credentials: c.token ? { ...CREDS, sessionToken: c.token } : CREDS,
-          time: date(/** @type {CorpusCase} */ (c)).getTime(),
+          time: Date.now(),
         });
         return /** @type {string} */ (list.at(-1)).slice(-64);
       },

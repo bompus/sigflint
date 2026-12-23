@@ -4,15 +4,36 @@ This directory holds the benchmark harness, committed results and chart generato
 
 ## Top-level entrypoints
 
-- **Measure:** `bun bench/measure.mjs <artifact dir> <results dir>` runs speed (`speed-together.mjs`, every library in turn in one process), memory (`memory.mjs`, `cache.mjs`) and cold-start import (`import-once.mjs`). It takes about 10 minutes and does not need a quiet machine. The artifact directory holds the built `node.js` and `bun.js`; copy the four result files into `results/` before running the analyzers.
+- **Measure:** `bun bench/measure.mjs <artifact dir> <new results dir>` runs speed (`speed-together.mjs`, every library in turn in one process), memory (`memory.mjs`, `cache.mjs`) and cold-start import (`import-once.mjs`). It does not need a quiet machine. [Hyperfine](https://github.com/sharkdp/hyperfine) 2 must be on the `PATH`.
 - **Correctness and size screens:** `screen.mjs`, `compat-more.mjs`, `compat-clients.mjs`, `sizes.mjs`, `tiers.mjs`.
-- **Analyze results:** `analyze.mjs`, `analyze-more.mjs`, `analyze-memory.mjs`, `pair-node-bun.mjs`.
+- **Analyze results:** `analyze.mjs` (speed), `analyze-memory.mjs`, `pair-node-bun.mjs`.
 - **Render charts and tables:** `make-assets.mjs` and `make-memory-assets.mjs` write `docs/*-{dark,light}.svg` and update the generated blocks in [docs/benchmarks.md](../docs/benchmarks.md).
-- **Release and doc-drift gate:** `check-benchmarked.mjs` checks that `results/benchmarked.json` matches the package version and `src/` tree and that headline figures in [README.md](../README.md) and [docs/benchmarks.md](../docs/benchmarks.md) match `results/*.json` (`bun run check:benchmarked` for the full release gate, `bun run check:docs` for the doc-drift check run by `bun run check` and CI).
+- **Release and doc-drift gate:** `check-benchmarked.mjs`. `bun run check:docs`, part of `bun run check` and CI, checks that the saved results belong to one complete run and that every summary, chart, table and headline figure follows from them. `bun run check:benchmarked` also checks that the recorded version, `src/` tree, run and bundle sizes are the ones being released, and the publish workflow checks that its build is the measured one.
+
+## A release run, in order
+
+`src/` must be final and committed.
+
+```sh
+bun install --frozen-lockfile && bun install --frozen-lockfile --cwd bench
+bun run build
+bun bench/compat/build-clients.mjs          # compiles the client signers
+bun bench/measure.mjs dist <new results dir>  # about 15 minutes
+cp <new results dir>/* bench/results/
+# set the new version in package.json here: the charts and the record name it
+bun bench/screen.mjs "$PWD/dist/bun.js" && node bench/screen.mjs "$PWD/dist/node.js"
+bun bench/compat-clients.mjs
+bun bench/analyze.mjs
+bun bench/analyze-memory.mjs bench/results/memory-raw.jsonl bench/results/memory-summary.json
+bun bench/sizes.mjs && bun bench/tiers.mjs
+bun bench/make-assets.mjs && bun bench/make-memory-assets.mjs
+bun run check:docs                          # names every sentence that no longer matches
+bun bench/check-benchmarked.mjs --record    # refuses if src/ does not build to the measured files
+```
 
 ## Directories and protocols
 
-- `archive/protocol-fast-s3-20261222.md` describes the current method. `protocol.md` and `memory-protocol.md` define the workloads and metrics; their run procedure is the earlier one.
+- `protocol.md` describes the method and `memory-protocol.md` the memory metrics.
 - `results/` stores the committed raw runs, summaries and reports.
 - `compat/` and `size-entries/` hold runtime compatibility probes and bundle-size entry points.
 - `archive/` keeps dated per-run protocol notes (`protocol-*.md`) and historical or one-off scripts so they remain auditable without cluttering the top level.

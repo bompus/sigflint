@@ -4,8 +4,10 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync, statSync, readdirSync } from 'node:fs';
 import { gzipSync, brotliCompressSync, constants } from 'node:zlib';
 import { join } from 'node:path';
+import { srcTree } from './src-tree.mjs';
 
 const here = new URL('.', import.meta.url).pathname;
+const tree = srcTree(join(here, '..'));
 /** @type {Record<string, { entry: string, pkg: string | null, note?: string }>} */
 const entries = {
   'sigflint-node': { entry: 'sigflint-node.mjs', pkg: null },
@@ -145,4 +147,4 @@ bun.source = [...modules, '../src/bun.js']
   .reduce((a, b) => ({ bytes: a.bytes + b.bytes, lines: a.lines + b.lines }));
 bun.directDependencies = 0;
 bun.dependencyNames = [];
-writeFileSync(join(here, 'results/sizes.json'), JSON.stringify(out, null, 1));
+writeFileSync(join(here, 'results/sizes.json'), JSON.stringify({ srcTree: tree, ...out }, null, 1));

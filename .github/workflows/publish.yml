@@ -50,6 +50,9 @@ jobs:
       - run: bun test test/
       - run: bun run types
       - run: bun run check:package
+      # the build above is the one that is published, so it must be the one that was measured
+      - name: The build is the measured one
+        run: node bench/check-benchmarked.mjs --built
       # A rerun after a partial failure must not fail on a version that is already on the registry.
       - name: Publish to npm
         run: |
