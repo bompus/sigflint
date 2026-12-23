@@ -131,6 +131,10 @@ Sigflint signs requests for every AWS service in header form and as presigned UR
 
 Open an issue describing the use case if you need one of them.
 
+## Development
+
+[CONTRIBUTING.md](CONTRIBUTING.md) covers setup, the tests and checks, and how to add a test request.
+
 ## Security
 
 See [SECURITY.md](SECURITY.md). Sigflint never logs credentials or writes them anywhere. Its signing-key caches keep secret keys in process memory: each cached signing key (up to 1,000 per cache) is stored under a lookup string that contains the secret access key it was derived from.
