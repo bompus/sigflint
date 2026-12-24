@@ -24,14 +24,13 @@ import { getAuthHeaders } from 'sigflint';
 const region = 'us-east-1';
 const url = new URL('https://my-bucket.s3.us-east-1.amazonaws.com/hello.txt');
 
-const headers = await getAuthHeaders(
-  { method: 'GET', url, region },
-  {
-    accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-    sessionToken: process.env.AWS_SESSION_TOKEN,
-  },
-);
+const credentials = {
+  accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+  secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+  sessionToken: process.env.AWS_SESSION_TOKEN,
+};
+
+const headers = await getAuthHeaders({ method: 'GET', url, region }, credentials);
 
 const response = await fetch(url, { headers });
 console.log(response.status);
@@ -78,9 +77,10 @@ A presigned URL carries the signature in the address, so a browser can open it w
 import { presign } from 'sigflint';
 
 const link = await presign({ method: 'GET', url, region, expires: 900 }, credentials); // works for 15 minutes
+console.log(link);
 ```
 
-`credentials` is the same object with your keys as above. Anyone who has the link can use it until it expires.
+Add this to the end of `read.mjs`; it uses the same `url`, `region` and `credentials`. Anyone who has the link can use it until it expires.
 
 ## Next
 
