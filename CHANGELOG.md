@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- The documentation has an overview, a first-request page and a troubleshooting page.
+
 ## 1.2.1 - 2026-12-23
 
 Valid requests are signed the same way as in 1.2.0.

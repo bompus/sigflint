@@ -80,6 +80,8 @@ Bun loads its own build directly; run your script with `bun run <file>`.
 
 Node.js 22.12 or newer (it is an ES module; Node 22.12 can also `require()` it). Bun and Deno need no build step.
 
+Then [sign a first request](docs/first-request.md). If a service refuses it, see [Troubleshooting](docs/troubleshooting.md).
+
 ## Usage
 
 Sign a request and send the returned headers with it. The `host` header is signed but not returned; your HTTP client sets it from the URL.
@@ -130,6 +132,10 @@ Sigflint signs requests for every AWS service in header form and as presigned UR
 - anything that is not SigV4 or SigV4a
 
 Open an issue describing the use case if you need one of them.
+
+## Documentation
+
+[The documentation overview](docs/README.md) lists every page: a first request, the guide and API, troubleshooting and the benchmarks.
 
 ## Development
 
