@@ -55,22 +55,27 @@ test('every generated SVG chart and banner has role="img" and unique title/desc 
   }
 });
 
-test('every chart title and subtitle fits the chart width in the wider fallback fonts', () => {
+test('every chart label fits inside the picture in the wider fallback fonts', () => {
   for (const f of readdirSync(docsDir).filter((name) => name.endsWith('.svg'))) {
     const svg = readFileSync(join(docsDir, f), 'utf8');
     const width = Number(svg.match(/<svg [^>]*?width="(\d+)"/)?.[1]);
-    const lines = [
+    const labels = [
       ...svg.matchAll(
-        /<text x="20" y="(\d+)" font-size="(\d+)"[^>]*font-weight="(\d+)"[^>]*>([^<]+)</g,
+        /<text x="([^"]+)" y="[^"]+" font-size="([^"]+)" fill="[^"]+" text-anchor="(\w+)" font-weight="(\d+)"[^>]*>([^<]+)</g,
       ),
-    ].filter((m) => Number(m[1]) <= 65);
-    assert.ok(lines.length > 0, `${f}: no title found`);
-    for (const m of lines) {
-      const [size, weight, line] = /** @type {[string, string, string]} */ (m.slice(2));
+    ];
+    assert.equal(labels.length, svg.split('<text ').length - 1, `${f}: a label was not read`);
+    for (const m of labels) {
+      const [x, size, anchor, weight, label] =
+        /** @type {[string, string, string, string, string]} */ (m.slice(1));
       // average character width of DejaVu Sans, the widest font of the stack, as a share of the font size
       const share = Number(weight) >= 600 ? 0.58 : 0.5;
-      const need = Math.ceil(line.length * Number(size) * share);
-      assert.ok(need <= width - 20, `${f}: "${line}" needs ${need} px and has ${width - 20} px`);
+      const need = Math.ceil(label.length * Number(size) * share);
+      const left = Number(x) - (anchor === 'end' ? need : anchor === 'middle' ? need / 2 : 0);
+      assert.ok(
+        left >= 0 && left + need <= width,
+        `${f}: "${label}" runs from ${left} to ${left + need} in a picture ${width} wide`,
+      );
     }
   }
 });

@@ -56,8 +56,8 @@ It signs requests with the `Authorization` header or as a presigned URL, for S3 
 - **Everywhere.** One import on Node, Bun, Deno and Cloudflare Workers, with or without `nodejs_compat`. See [runtimes](#runtimes).
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bompus/sigflint/HEAD/docs/speed-dark.svg?v=8">
-  <img alt="Bar chart: S3 GET signatures per second, one at a time, on Node.js and Bun, for Sigflint and ten other libraries" src="docs/speed-light.svg?v=8">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bompus/sigflint/HEAD/docs/speed-dark.svg?v=9">
+  <img alt="Bar chart: S3 GET signatures per second, one at a time, on Node.js and Bun, for Sigflint and ten other libraries" src="docs/speed-light.svg?v=9">
 </picture>
 
 Signatures per second, one at a time; longer bars are better. On Node 26.15.1, Sigflint signs 917,000 plain S3 GETs per second and `fast-s3`, the fastest of the other libraries, 798,000. Sigflint's figure includes parsing the URL and signing many requests in the same second; a request alone in its second takes about [1.7 times as long on Node and 1.5 times on Bun](docs/benchmarks.md#methodology-and-limits). `fast-s3` is the signer inside [`@platformatic/fast-s3`](https://github.com/platformatic/fast-s3), a full S3 client that does not export it.

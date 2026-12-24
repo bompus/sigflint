@@ -744,7 +744,7 @@ out['compat-more'] = (t, mode) => {
   }
   y += 24;
   for (const line of [
-    'aws4’s differences are headers it adds and signs itself (content-length, a default content-type), so its signature is valid for what it sends.',
+    'aws4’s differences are headers it adds and signs itself (content-length, default content-type); its signature is valid for what it sends.',
     'Sigflint is not in the comparison run: it signs all of the same cases in its own test suite (npm test).',
     'Payload opt-out outside S3: aws4fetch signs the opt-out header too; aws-sig has no opt-out, so it is counted as unsupported.',
   ]) {
@@ -925,11 +925,11 @@ out['speed-more-bun'] = speedMore('bun');
 const tiers = read('tiers.json');
 out['size-tiers'] = (t, mode) => {
   const x0 = 170,
-    plotW = 440,
+    plotW = 400,
     rowH = 30,
-    top = 112,
-    maxKb = 5;
+    top = 112;
   const rows = Object.entries(tiers.node);
+  const maxKb = Math.ceil(Math.max(...rows.map(([, s]) => s.gzipBytes)) / 1000);
   /** @param {number} kb */
   const gx = (kb) => x0 + (plotW * kb) / maxKb;
   const hdrGzip = (tiers.node.headers.gzipBytes / 1000).toFixed(1);

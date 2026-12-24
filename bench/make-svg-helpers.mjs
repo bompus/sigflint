@@ -31,7 +31,7 @@ export const CHART_THEMES = {
     muted: '#59636e',
     grid: '#d1d9e0',
     ours: '#0f766e',
-    other: '#8c959f',
+    other: '#6e7681',
     pass: '#116329',
     fail: '#a40e26',
     na: '#afb8c1',
