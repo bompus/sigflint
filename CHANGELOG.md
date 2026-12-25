@@ -5,6 +5,7 @@
 ### Added
 
 - The documentation has an overview, a first-request page and a troubleshooting page.
+- The documentation is also a website: [docs.bompus.com/sigflint](https://docs.bompus.com/sigflint/).
 
 ## 1.2.1 - 2026-12-23
 

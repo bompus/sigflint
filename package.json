@@ -15,7 +15,7 @@
     "sigv4",
     "sigv4a"
   ],
-  "homepage": "https://github.com/bompus/sigflint#readme",
+  "homepage": "https://docs.bompus.com/sigflint/",
   "bugs": {
     "url": "https://github.com/bompus/sigflint/issues"
   },

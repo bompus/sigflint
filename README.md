@@ -13,6 +13,7 @@
 </p>
 
 <p align="center">
+  <a href="https://docs.bompus.com/sigflint/">Documentation</a>&nbsp;·
   <a href="docs/guide.md#usage">Headers and presigned URLs</a>&nbsp;·
   <a href="docs/guide.md#sigv4a-multi-region">SigV4a</a>&nbsp;·
   <a href="docs/guide.md#chunked-uploads">Chunked uploads and event streams</a>&nbsp;·
@@ -135,7 +136,7 @@ Open an issue describing the use case if you need one of them.
 
 ## Documentation
 
-[The documentation overview](docs/README.md) lists every page: a first request, the guide and API, troubleshooting and the benchmarks.
+Read it on [docs.bompus.com](https://docs.bompus.com/sigflint/), with search, or here: the [overview](docs/README.md) lists every page: a first request, the guide and API, troubleshooting and the benchmarks.
 
 ## Development
 
