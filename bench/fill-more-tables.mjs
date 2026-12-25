@@ -20,7 +20,7 @@ export function fillMoreTables(docPath, summary) {
   /** @param {string} runtime @param {string} w */
   const own = (runtime, w) => fmtRate(cellOf(runtime, w).arms['sigflint-A']?.medianNs ?? NaN);
   /** @type {[string, string][]} */
-  const moreColumns = [
+  const moreLibraries = [
     ['aws4', 'aws4'],
     ['aws4fetch', 'aws4fetch'],
     ['aws-sig', 'aws-sig'],
@@ -44,14 +44,10 @@ export function fillMoreTables(docPath, summary) {
   let unclear = 0;
   /** @param {string} runtime */
   const speedMoreTable = (runtime) => {
-    const lines = [
-      `| Request | Sigflint | ${moreColumns.map(([, n]) => n).join(' | ')} |`,
-      `| --- | --: |${moreColumns.map(() => ' --: |').join('')}`,
-    ];
-    for (const w of Object.keys(moreLabels)) {
-      const { arms } = cellOf(runtime, w);
-      const cells = moreColumns.map(([id]) => {
-        const v = arms[id];
+    const requests = Object.keys(moreLabels);
+    const rows = moreLibraries.map(([id, name]) => {
+      const cells = requests.map((w) => {
+        const v = cellOf(runtime, w).arms[id];
         if (v === undefined) {
           return 'Not measured';
         }
@@ -63,11 +59,14 @@ export function fillMoreTables(docPath, summary) {
         }
         return `${fmtRate(v.medianNs)} (${v.times.toFixed(1)}×${v.clear ? '' : ', no clear difference'})`;
       });
-      lines.push(
-        `| ${/** @type {string} */ (moreLabels[w])} | **${own(runtime, w)}** | ${cells.join(' | ')} |`,
-      );
-    }
-    return lines.join('\n');
+      return `| ${name} | ${cells.join(' | ')} |`;
+    });
+    return [
+      `| Library | ${Object.values(moreLabels).join(' | ')} |`,
+      `|---|${requests.map(() => '--:|').join('')}`,
+      `| **Sigflint** | ${requests.map((w) => `**${own(runtime, w)}**`).join(' | ')} |`,
+      ...rows,
+    ].join('\n');
   };
   /** @param {string} runtime */
   const bandRange = (runtime) => {

@@ -258,13 +258,20 @@ Other-service and presigned-URL signing run in the same six processes, with the 
 <!-- END pic-speed-more-node -->
 
 <!-- BEGIN speed-more-node-table -->
-| Request | Sigflint | aws4 | aws4fetch | aws-sig | fast-s3 | lean-s3 | minio | s3-lite-client | s3mini | @smithy/signature-v4 | tiny-oss | @wdl-dev/aws-sigv4 |
-| --- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
-| DynamoDB POST, JSON body | **678,000** | wrong signature | 21,400 (32.0×) | 17,900 (37.2×) | Not measured | Not measured | cannot sign | Not measured | Not measured | 101,000 (6.7×) | Not measured | wrong signature |
-| API Gateway GET, session token | **839,000** | 190,000 (4.2×) | 22,100 (37.5×) | wrong signature | Not measured | Not measured | cannot sign | Not measured | Not measured | 116,000 (7.3×) | Not measured | 11,600 (73.0×) |
-| SQS, query parameters | **641,000** | 155,000 (4.1×) | 21,000 (30.0×) | 18,000 (34.5×) | Not measured | Not measured | cannot sign | Not measured | Not measured | 105,000 (5.9×) | Not measured | 10,700 (59.6×) |
-| presigned URL, API Gateway | **536,000** | 108,000 (5.0×) | 16,800 (31.7×) | wrong signature | Not measured | Not measured | cannot sign | Not measured | Not measured | 87,500 (6.0×) | Not measured | cannot sign |
-| presigned URL, S3 | **470,000** | 117,000 (3.9×) | 20,700 (22.1×) | wrong signature | Not measured | Not measured | 103,000 (4.5×) | Not measured | Not measured | 84,700 (5.3×) | Not measured | cannot sign |
+| Library | DynamoDB POST, JSON body | API Gateway GET, session token | SQS, query parameters | presigned URL, API Gateway | presigned URL, S3 |
+|---|--:|--:|--:|--:|--:|
+| **Sigflint** | **678,000** | **839,000** | **641,000** | **536,000** | **470,000** |
+| aws4 | wrong signature | 190,000 (4.2×) | 155,000 (4.1×) | 108,000 (5.0×) | 117,000 (3.9×) |
+| aws4fetch | 21,400 (32.0×) | 22,100 (37.5×) | 21,000 (30.0×) | 16,800 (31.7×) | 20,700 (22.1×) |
+| aws-sig | 17,900 (37.2×) | wrong signature | 18,000 (34.5×) | wrong signature | wrong signature |
+| fast-s3 | Not measured | Not measured | Not measured | Not measured | Not measured |
+| lean-s3 | Not measured | Not measured | Not measured | Not measured | Not measured |
+| minio | cannot sign | cannot sign | cannot sign | cannot sign | 103,000 (4.5×) |
+| s3-lite-client | Not measured | Not measured | Not measured | Not measured | Not measured |
+| s3mini | Not measured | Not measured | Not measured | Not measured | Not measured |
+| @smithy/signature-v4 | 101,000 (6.7×) | 116,000 (7.3×) | 105,000 (5.9×) | 87,500 (6.0×) | 84,700 (5.3×) |
+| tiny-oss | Not measured | Not measured | Not measured | Not measured | Not measured |
+| @wdl-dev/aws-sigv4 | wrong signature | 11,600 (73.0×) | 10,700 (59.6×) | cannot sign | cannot sign |
 <!-- END speed-more-node-table -->
 
 **Bun 1.5.0**, signatures per second, one at a time (in brackets, how many times as fast Sigflint is):
@@ -277,13 +284,20 @@ Other-service and presigned-URL signing run in the same six processes, with the 
 <!-- END pic-speed-more-bun -->
 
 <!-- BEGIN speed-more-bun-table -->
-| Request | Sigflint | aws4 | aws4fetch | aws-sig | fast-s3 | lean-s3 | minio | s3-lite-client | s3mini | @smithy/signature-v4 | tiny-oss | @wdl-dev/aws-sigv4 |
-| --- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
-| DynamoDB POST, JSON body | **988,000** | wrong signature | 46,400 (22.5×) | 29,300 (34.6×) | Not measured | Not measured | cannot sign | Not measured | Not measured | 149,000 (6.7×) | Not measured | wrong signature |
-| API Gateway GET, session token | **1,200,000** | 361,000 (3.3×) | 42,300 (27.0×) | wrong signature | Not measured | Not measured | cannot sign | Not measured | Not measured | 170,000 (7.0×) | Not measured | 19,300 (64.8×) |
-| SQS, query parameters | **796,000** | 247,000 (3.2×) | 38,700 (19.8×) | 28,800 (27.3×) | Not measured | Not measured | cannot sign | Not measured | Not measured | 160,000 (5.0×) | Not measured | 18,300 (42.5×) |
-| presigned URL, API Gateway | **632,000** | 150,000 (4.2×) | 33,900 (17.5×) | wrong signature | Not measured | Not measured | cannot sign | Not measured | Not measured | 122,000 (5.1×) | Not measured | cannot sign |
-| presigned URL, S3 | **532,000** | 162,000 (3.4×) | 38,800 (13.9×) | wrong signature | Not measured | Not measured | 258,000 (2.1×) | Not measured | Not measured | 121,000 (4.4×) | Not measured | cannot sign |
+| Library | DynamoDB POST, JSON body | API Gateway GET, session token | SQS, query parameters | presigned URL, API Gateway | presigned URL, S3 |
+|---|--:|--:|--:|--:|--:|
+| **Sigflint** | **988,000** | **1,200,000** | **796,000** | **632,000** | **532,000** |
+| aws4 | wrong signature | 361,000 (3.3×) | 247,000 (3.2×) | 150,000 (4.2×) | 162,000 (3.4×) |
+| aws4fetch | 46,400 (22.5×) | 42,300 (27.0×) | 38,700 (19.8×) | 33,900 (17.5×) | 38,800 (13.9×) |
+| aws-sig | 29,300 (34.6×) | wrong signature | 28,800 (27.3×) | wrong signature | wrong signature |
+| fast-s3 | Not measured | Not measured | Not measured | Not measured | Not measured |
+| lean-s3 | Not measured | Not measured | Not measured | Not measured | Not measured |
+| minio | cannot sign | cannot sign | cannot sign | cannot sign | 258,000 (2.1×) |
+| s3-lite-client | Not measured | Not measured | Not measured | Not measured | Not measured |
+| s3mini | Not measured | Not measured | Not measured | Not measured | Not measured |
+| @smithy/signature-v4 | 149,000 (6.7×) | 170,000 (7.0×) | 160,000 (5.0×) | 122,000 (5.1×) | 121,000 (4.4×) |
+| tiny-oss | Not measured | Not measured | Not measured | Not measured | Not measured |
+| @wdl-dev/aws-sigv4 | wrong signature | 19,300 (64.8×) | 18,300 (42.5×) | cannot sign | cannot sign |
 <!-- END speed-more-bun-table -->
 
 <!-- BEGIN speed-more-notes -->
