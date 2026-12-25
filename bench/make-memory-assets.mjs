@@ -337,7 +337,7 @@ const FULL = {
 const runtimeLabel = (rt) => `${rt === 'node' ? 'Node' : 'Bun'} ${runtimes[rt]}`;
 let md = '';
 for (const rt of ['node', 'bun']) {
-  md += `\n**${runtimeLabel(rt)}**, plain GET of one key:\n\n| Library | ${COLS.map((c) => c[0]).join(' | ')} |\n|---|${COLS.map(() => '--:').join('|')}|\n`;
+  md += `\n**${runtimeLabel(rt)}**, plain GET of one key:\n\n| Library | ${COLS.map((c) => `${c[0]} ↓`).join(' | ')} |\n|---|${COLS.map(() => '--:').join('|')}|\n`;
   for (const arm of ORDER) {
     md += `| ${FULL[arm] ?? arm} | ${COLS.map(([, m, wl]) => fmtCell(cell(m, rt, wl), arm, m === 'firstMs' ? 'waitMs' : (cell(m, rt, wl)?.unit ?? ''))).join(' | ')} |\n`;
   }

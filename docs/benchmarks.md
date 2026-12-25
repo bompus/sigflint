@@ -185,7 +185,7 @@ Signatures per second, one at a time (higher is better), median of 6 processes. 
 
 **Node 26.15.1**
 
-| Library | GET, plain key | part upload (query, headers) | GET, key and query to encode | PUT, 1 KiB body |
+| Library | GET, plain key ↑ | part upload (query, headers) ↑ | GET, key and query to encode ↑ | PUT, 1 KiB body ↑ |
 |---|--:|--:|--:|--:|
 | **Sigflint** | **917,000** | **705,000** | **497,000** | **531,000** |
 | Sigflint, each request in another second | 550,000 | 463,000 | 358,000 | 376,000 |
@@ -204,7 +204,7 @@ Signatures per second, one at a time (higher is better), median of 6 processes. 
 
 **Bun 1.5.0**
 
-| Library | GET, plain key | part upload (query, headers) | GET, key and query to encode | PUT, 1 KiB body |
+| Library | GET, plain key ↑ | part upload (query, headers) ↑ | GET, key and query to encode ↑ | PUT, 1 KiB body ↑ |
 |---|--:|--:|--:|--:|
 | **Sigflint** | **1,270,000** | **936,000** | **528,000** | **682,000** |
 | Sigflint, each request in another second | 858,000 | 711,000 | 435,000 | 545,000 |
@@ -227,7 +227,7 @@ Each library is compared with Sigflint inside each process. A difference is clea
 
 **Deno 2.9.6**, signatures per second, one at a time (higher is better)
 
-| Library | GET, plain key | part upload (query, headers) | GET, key and query to encode | PUT, 1 KiB body |
+| Library | GET, plain key ↑ | part upload (query, headers) ↑ | GET, key and query to encode ↑ | PUT, 1 KiB body ↑ |
 |---|--:|--:|--:|--:|
 | **sigflint** | **608,000** | **495,000** | **408,000** | **377,000** |
 | aws4 | 160,000 | 125,000 | 105,000 | 129,000 |
@@ -258,7 +258,7 @@ Other-service and presigned-URL signing run in the same six processes, with the 
 <!-- END pic-speed-more-node -->
 
 <!-- BEGIN speed-more-node-table -->
-| Library | DynamoDB POST, JSON body | API Gateway GET, session token | SQS, query parameters | presigned URL, API Gateway | presigned URL, S3 |
+| Library | DynamoDB POST, JSON body ↑ | API Gateway GET, session token ↑ | SQS, query parameters ↑ | presigned URL, API Gateway ↑ | presigned URL, S3 ↑ |
 |---|--:|--:|--:|--:|--:|
 | **Sigflint** | **678,000** | **839,000** | **641,000** | **536,000** | **470,000** |
 | aws4 | wrong signature | 190,000 (4.2×) | 155,000 (4.1×) | 108,000 (5.0×) | 117,000 (3.9×) |
@@ -284,7 +284,7 @@ Other-service and presigned-URL signing run in the same six processes, with the 
 <!-- END pic-speed-more-bun -->
 
 <!-- BEGIN speed-more-bun-table -->
-| Library | DynamoDB POST, JSON body | API Gateway GET, session token | SQS, query parameters | presigned URL, API Gateway | presigned URL, S3 |
+| Library | DynamoDB POST, JSON body ↑ | API Gateway GET, session token ↑ | SQS, query parameters ↑ | presigned URL, API Gateway ↑ | presigned URL, S3 ↑ |
 |---|--:|--:|--:|--:|--:|
 | **Sigflint** | **988,000** | **1,200,000** | **796,000** | **632,000** | **532,000** |
 | aws4 | wrong signature | 361,000 (3.3×) | 247,000 (3.2×) | 150,000 (4.2×) | 162,000 (3.4×) |
@@ -321,7 +321,7 @@ Other-service and presigned-URL signing run in the same six processes, with the 
 
 **Node 26.15.1**, plain GET of one key:
 
-| Library | Heap allocated per call | Collections per 10,000 calls | GC pause per 10,000 calls | Peak memory of the process | Import + first signature |
+| Library | Heap allocated per call ↓ | Collections per 10,000 calls ↓ | GC pause per 10,000 calls ↓ | Peak memory of the process ↓ | Import + first signature ↓ |
 |---|--:|--:|--:|--:|--:|
 | **Sigflint** | **2.4 KiB** | **6** | **0.6 ms** | **81.6 MiB** | **4.55 ms** |
 | aws4 | 9.4 KiB (4.0×) | 23 (3.8×) | 3.4 ms (no clear change) | 80.9 MiB (no clear change) | 5.69 ms (no clear change) |
@@ -338,7 +338,7 @@ Other-service and presigned-URL signing run in the same six processes, with the 
 
 **Bun 1.5.0**, plain GET of one key:
 
-| Library | Heap allocated per call | Collections per 10,000 calls | GC pause per 10,000 calls | Peak memory of the process | Import + first signature |
+| Library | Heap allocated per call ↓ | Collections per 10,000 calls ↓ | GC pause per 10,000 calls ↓ | Peak memory of the process ↓ | Import + first signature ↓ |
 |---|--:|--:|--:|--:|--:|
 | **Sigflint** | **1.1 KiB** | **1** | **0.4 ms** | **81.6 MiB** | **1.45 ms** |
 | aws4 | 5.3 KiB (4.8×) | 6 (6.0×) | 3.6 ms (8.1×) | 90.2 MiB (1.1×) | 3.92 ms (no clear change) |
@@ -372,7 +372,7 @@ All figures use three rounds on the shipped built files, with ten fresh import p
   <img alt="Bar chart: bundled, minified and gzipped size of each library" src="size-light.svg">
 </picture>
 
-| Library | Source, all signers (bytes) | Bundled + minified (bytes) | + gzip | + brotli | Direct dependencies | Installed on disk (bytes) |
+| Library | Source, all signers (bytes) ↓ | Bundled + minified (bytes) ↓ | + gzip ↓ | + brotli ↓ | Direct dependencies ↓ | Installed on disk (bytes) ↓ |
 |---|--:|--:|--:|--:|--:|--:|
 | **Sigflint** | 49,132 | 6,496 | 3,044 | 2,786 | 0 |  |
 | aws4 |  | 9,025 | 3,234 | 2,985 | 0 | 23,399 |

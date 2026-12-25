@@ -62,7 +62,9 @@ export function fillMoreTables(docPath, summary) {
       return `| ${name} | ${cells.join(' | ')} |`;
     });
     return [
-      `| Library | ${Object.values(moreLabels).join(' | ')} |`,
+      `| Library | ${Object.values(moreLabels)
+        .map((label) => `${label} ↑`)
+        .join(' | ')} |`,
       `|---|${requests.map(() => '--:|').join('')}`,
       `| **Sigflint** | ${requests.map((w) => `**${own(runtime, w)}**`).join(' | ')} |`,
       ...rows,

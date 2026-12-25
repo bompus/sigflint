@@ -384,7 +384,7 @@ out.speed = (t, mode) => {
   };
   let md = `### Speed\n\nSignatures per second, one at a time (higher is better), median of ${speed.processes} processes. Sigflint first, then the other libraries alphabetically. “URL already parsed” is Sigflint given a \`URL\` object made before the call; every other figure for it includes \`new URL()\`. In “each request in another second”, every call signs one second after the last, so it gets nothing from what Sigflint keeps within a second. “wrong signature” means the library’s result differed from botocore’s for that request, so it was not timed; “cannot sign” means the library does not offer that request.\n`;
   for (const rt of runtimes) {
-    md += `\n**${hdr(rt)}**\n\n| Library | ${workloads.map((w) => w[1]).join(' | ')} |\n|---|${workloads.map(() => '--:').join('|')}|\n`;
+    md += `\n**${hdr(rt)}**\n\n| Library | ${workloads.map((w) => `${w[1]} ↑`).join(' | ')} |\n|---|${workloads.map(() => '--:').join('|')}|\n`;
     md +=
       [...new Set([...libs, ...clientIds])]
         .sort((a, b) => compareLibraries(name(a), name(b)))
@@ -490,7 +490,7 @@ out.size = (t, mode) => {
   });
 };
 tables.push(
-  '### Size\n\n| Library | Source, all signers (bytes) | Bundled + minified (bytes) | + gzip | + brotli | Direct dependencies | Installed on disk (bytes) |\n|---|--:|--:|--:|--:|--:|--:|\n' +
+  '### Size\n\n| Library | Source, all signers (bytes) ↓ | Bundled + minified (bytes) ↓ | + gzip ↓ | + brotli ↓ | Direct dependencies ↓ | Installed on disk (bytes) ↓ |\n|---|--:|--:|--:|--:|--:|--:|\n' +
     sizeRows
       .map(([id, lib]) => {
         const s = sizes[id];
