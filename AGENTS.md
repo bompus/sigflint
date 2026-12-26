@@ -23,7 +23,7 @@ there, close the pull request with a comment naming the landing commit.
 
 ## Releases
 
-A change users will notice gets a `CHANGELOG.md` entry under `Unreleased` in
+A change users will notice since the last release gets a `CHANGELOG.md` entry under `Unreleased` in
 the same commit. Changelog entries describe completed changes.
 
 Before a release benchmark run, check root, `bench/` and `conformance/streams/`
