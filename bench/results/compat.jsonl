@@ -57,14 +57,14 @@
 {"runtime":"workerd (no-flag)","lib":"sigflint","status":"ok"}
 {"runtime":"workerd (no-flag)","lib":"sigflint-web","status":"ok"}
 {"runtime":"workerd (no-flag)","lib":"aws4fetch","status":"ok"}
-{"runtime":"workerd (no-flag)","lib":"aws4","status":"bundle-or-start-error","detail":"✘ [ERROR] Build failed with 3 errors:"}
+{"runtime":"workerd (no-flag)","lib":"aws4","status":"bundle-or-start-error","detail":"Build failed with 3 errors:"}
 {"runtime":"workerd (no-flag)","lib":"smithy","status":"error","detail":"Hash.bind is not a function"}
 {"runtime":"workerd (no-flag)","lib":"smithy-web","status":"ok"}
 {"runtime":"workerd (no-flag)","lib":"aws-sig","status":"ok"}
 {"runtime":"workerd (no-flag)","lib":"wdl","status":"ok"}
-{"runtime":"workerd (no-flag)","lib":"minio","status":"bundle-or-start-error","detail":"✘ [ERROR] Build failed with 9 errors:"}
+{"runtime":"workerd (no-flag)","lib":"minio","status":"bundle-or-start-error","detail":"Build failed with 9 errors:"}
 {"runtime":"workerd (no-flag)","lib":"s3mini","status":"ok"}
 {"runtime":"workerd (no-flag)","lib":"tiny-oss","status":"ok"}
-{"runtime":"workerd (no-flag)","lib":"lean-s3","status":"bundle-or-start-error","detail":"✘ [ERROR] service core:user:compat-lean-s3: Uncaught Error: No such module \"node:crypto\"."}
+{"runtime":"workerd (no-flag)","lib":"lean-s3","status":"bundle-or-start-error","detail":"service core:user:compat-lean-s3: Uncaught Error: No such module \"node:crypto\"."}
 {"runtime":"workerd (no-flag)","lib":"s3-lite-client","status":"ok"}
-{"runtime":"workerd (no-flag)","lib":"fast-s3","status":"bundle-or-start-error","detail":"✘ [ERROR] service core:user:compat-fast-s3: Uncaught Error: No such module \"node:crypto\"."}
+{"runtime":"workerd (no-flag)","lib":"fast-s3","status":"bundle-or-start-error","detail":"service core:user:compat-fast-s3: Uncaught Error: No such module \"node:crypto\"."}

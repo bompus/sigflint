@@ -10,7 +10,6 @@ DENO=${DENO:-deno}
   node run.mjs
   bun run.mjs
   "$DENO" run --no-prompt --allow-read --node-modules-dir=manual run.mjs
-  rm -rf workers
   bun run-workerd.mjs
 } >"$OUT"
 

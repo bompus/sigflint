@@ -1,7 +1,8 @@
 {
-  "date": "2026-12-22",
+  "date": "2026-12-26",
   "bun": "1.5.0",
-  "wrangler": "4.176.2",
+  "esbuild": "0.28.2",
+  "miniflare": "5.20261217.1",
   "workerd": "1.20261217.1",
   "sourceBuilds": [
     "tiny-oss",

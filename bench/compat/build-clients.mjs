@@ -40,7 +40,8 @@ if (process.argv.includes('--record-environment')) {
       {
         date: new Date().toISOString().slice(0, 10),
         bun: Bun.version,
-        wrangler: version('wrangler'),
+        esbuild: version('esbuild'),
+        miniflare: version('miniflare'),
         workerd: version('workerd'),
         sourceBuilds: ['tiny-oss', 'lean-s3', 's3-lite-client'],
         sourceBuildTarget: 'browser, node:* external, no polyfills',

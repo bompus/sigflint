@@ -621,7 +621,7 @@ tables.push(
           `| ${l.startsWith('sigflint') ? `**${name(l)}**` : name(l)} | ${rtCols.map(([c]) => (status(l, c) === 'ok' ? '✓' : '✗')).join(' | ')} |`,
       )
       .join('\n') +
-    `\n\nRuntimes: ${compatVersions.join(', ')}; Workers run in local workerd through wrangler ${compatEnvironment.wrangler}, workerd ${compatEnvironment.workerd} (run ${compatEnvironment.date}; see bench/results/compat-environment.json). ✗ cells: ` +
+    `\n\nRuntimes: ${compatVersions.join(', ')}; Workers are bundled with esbuild ${compatEnvironment.esbuild} and run in local workerd ${compatEnvironment.workerd} through Miniflare ${compatEnvironment.miniflare} (run ${compatEnvironment.date}; see bench/results/compat-environment.json). ✗ cells: ` +
     compat
       .filter((r) => r.status !== 'ok')
       .map(

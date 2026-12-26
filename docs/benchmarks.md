@@ -31,10 +31,10 @@ Speed is the median of six processes per runtime; memory and import use three ro
 | tiny-oss | ✓ | ✓ | ✓ | ✓ | ✓ |
 | @wdl-dev/aws-sigv4 | ✓ | ✓ | ✓ | ✓ | ✓ |
 
-Runtimes: node 26.15.1, bun 1.5.0, deno 2.9.6; Workers run in local workerd through wrangler 4.176.2, workerd 1.20261217.1 (run 2026-12-22; see bench/results/compat-environment.json). ✗ cells: smithy on Workers + nodejs_compat: Hash.bind is not a function; aws4 on Workers, no flag: does not load (bundle error); smithy on Workers, no flag: Hash.bind is not a function; minio on Workers, no flag: does not load (bundle error); lean-s3 on Workers, no flag: does not load (needs a node: module); fast-s3 on Workers, no flag: does not load (needs a node: module).
+Runtimes: node 26.15.1, bun 1.5.0, deno 2.9.6; Workers are bundled with esbuild 0.28.2 and run in local workerd 1.20261217.1 through Miniflare 5.20261217.1 (run 2026-12-26; see bench/results/compat-environment.json). ✗ cells: smithy on Workers + nodejs_compat: Hash.bind is not a function; aws4 on Workers, no flag: does not load (bundle error); smithy on Workers, no flag: Hash.bind is not a function; minio on Workers, no flag: does not load (bundle error); lean-s3 on Workers, no flag: does not load (needs a node: module); fast-s3 on Workers, no flag: does not load (needs a node: module).
 <!-- END runtimes -->
 
-Each library signed one S3 GET on each runtime and was checked against botocore's signature. These are signing-path checks, not full client integration tests. “Workers” runs in local workerd through wrangler, not on Cloudflare's network. s3mini and tiny-oss use an unsigned payload, checked against a separately computed botocore reference. tiny-oss and lean-s3 use pinned source signing cores; s3-lite-client uses its locked package core. These three are compiled with Bun, with `node:` imports preserved and no polyfills. Other rows use the same entry points as the correctness comparison. The smithy “web hash” row supplies `@aws-crypto/sha256-js`; its default row supplies the Node hash implementation. Sigflint selects Bun's hasher, Node/Deno's `node:crypto`, or Workers' WebCrypto implementation through package export conditions.
+Each library signed one S3 GET on each runtime and was checked against botocore's signature. These are signing-path checks, not full client integration tests. “Workers” runs in local workerd through Miniflare, not on Cloudflare's network. With `nodejs_compat`, Node modules are workerd's own; the extra polyfills that wrangler adds are left out. s3mini and tiny-oss use an unsigned payload, checked against a separately computed botocore reference. tiny-oss and lean-s3 use pinned source signing cores; s3-lite-client uses its locked package core. These three are compiled with Bun, with `node:` imports preserved and no polyfills. Other rows use the same entry points as the correctness comparison. The smithy “web hash” row supplies `@aws-crypto/sha256-js`; its default row supplies the Node hash implementation. Sigflint selects Bun's hasher, Node/Deno's `node:crypto`, or Workers' WebCrypto implementation through package export conditions.
 
 ## Correctness
 
@@ -75,7 +75,7 @@ Some of the other libraries expect the caller to canonicalize the path and query
 
 The table and chart above include both input methods and the decoded-key edge screen. The serialized-URL screen tests
 URL parsing as well as signing. The decoded-key screen ran on Bun 1.5.0 on
-2026-12-23 with `bun bench/compat-clients.mjs` (run `bun bench/compat/build-clients.mjs` first, which compiles the pinned lean-s3 and tiny-oss source cores and s3mini's key escaper). It uses decoded keys and query
+2026-12-26 with `bun bench/compat-clients.mjs` (run `bun bench/compat/build-clients.mjs` first, which compiles the pinned lean-s3 and tiny-oss source cores and s3mini's key escaper). It uses decoded keys and query
 pairs from normalized canonical requests, so it does not test arbitrary URL
 parsing or complete client operations. Both screens use the Sigflint code described above. These
 are distinct input methods, not directly comparable rankings.
