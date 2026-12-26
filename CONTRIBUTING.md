@@ -46,6 +46,17 @@ Sigflint signs requests for every AWS service with SigV4, as headers or presigne
 
 The package has no dependencies and uses only what the runtime provides. A change that adds a dependency, or that makes any workload slower, needs a measurement (`bench/`) that shows why it is worth it. Each signer stays in its own module and export, with no side effects at import time (shared top-level helpers in the WebCrypto entry are marked `/* @__PURE__ */`), so a bundle holds only what it imports.
 
+## Pull requests
+
+- Keep a change to one topic. A bug fix has a test that fails before the fix.
+- A change that users will notice since the last release gets a line under `Unreleased` in [CHANGELOG.md](CHANGELOG.md),
+  or changes the line it belongs to. Before the first release, only a new feature does.
+- Never commit credentials, customer data, or the names or paths of private projects.
+
+## How changes land
+
+The maintainer lands pull requests, and your commits keep you as their author.
+
 ## Releases
 
 [AGENTS.md](AGENTS.md) has the release steps and `bench/README.md` the measurements each release needs. The publish workflow stops when the recorded version or `src/` tree differs from the tag, or when a published figure does not follow from `bench/results/` (`bun run check:docs` checks the figures during `bun run check` and in CI).
