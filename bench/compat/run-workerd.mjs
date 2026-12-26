@@ -33,8 +33,6 @@ const nodeModules = {
  */
 async function run(flag, id) {
   const nodejsCompat = flag === 'nodejs_compat';
-  /** @type {Miniflare | undefined} */
-  let worker;
   let started = false;
   try {
     const { outputFiles } = await build({
@@ -52,7 +50,7 @@ export default { async fetch() { try { return Response.json(signatureResult(awai
       ...(nodejsCompat ? { plugins: [nodeModules] } : { external: ['node:*'] }),
     });
     const contents = /** @type {import('esbuild').OutputFile} */ (outputFiles[0]).text;
-    worker = new Miniflare({
+    const worker = new Miniflare({
       workers: [
         {
           config: {
@@ -69,11 +67,16 @@ export default { async fetch() { try { return Response.json(signatureResult(awai
       ],
       cf: false,
     });
-    const url = await worker.ready;
-    started = true;
-    // not worker.dispatchFetch(), which cannot connect when Miniflare runs in Bun
-    const response = await fetch(url, { signal: AbortSignal.timeout(20_000) });
-    return /** @type {{ status: string, detail?: string }} */ (await response.json());
+    try {
+      const url = await worker.ready;
+      started = true;
+      // not worker.dispatchFetch(), which cannot connect when Miniflare runs in Bun
+      const response = await fetch(url, { signal: AbortSignal.timeout(20_000) });
+      return /** @type {{ status: string, detail?: string }} */ (await response.json());
+    } finally {
+      // after a failed start, dispose() throws the start error again
+      await worker.dispose().catch(() => {});
+    }
   } catch (e) {
     const { message } = /** @type {Error} */ (e);
     // a Worker that does not start has workerd's reason in the error, as a line of JSON
@@ -84,9 +87,6 @@ export default { async fetch() { try { return Response.json(signatureResult(awai
       status: started ? 'no-response' : 'bundle-or-start-error',
       detail: text.replace(/\n[\s\S]*/, '').slice(0, 160),
     };
-  } finally {
-    // after a failed start, dispose() throws the start error again
-    await worker?.dispose().catch(() => {});
   }
 }
 
