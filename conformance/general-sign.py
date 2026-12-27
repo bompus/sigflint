@@ -27,7 +27,8 @@ for c in cases:
         params=[tuple(p) for p in c["pairs"]] or None,
     )
     if c["unsigned"]:
-        req.context["payload_signing_enabled"] = False
+        # as a header: over http://, botocore ignores payload_signing_enabled=False
+        req.headers["X-Amz-Content-SHA256"] = "UNSIGNED-PAYLOAD"
     signer = A.SigV4Auth(cr, c["service"], c["region"])
     cap = {}
     orig = signer.canonical_request
