@@ -1,0 +1,42 @@
+name: Speed
+
+# counts processor instructions, which hardly differ between runs, so a pull request that makes a case slower fails (bench/count.mjs)
+on:
+  pull_request:
+    paths:
+      - src/**
+      - package.json
+      - bench/count*
+      - .github/workflows/speed.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: speed-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  instructions:
+    name: Instructions
+    # GitHub's x64 runners do not let a program read the processor's counters
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # the last release is built from its tag
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.5.0
+      - name: Install perf
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes "linux-tools-$(uname -r)"
+          sudo sysctl kernel.perf_event_paranoid=2
+      - run: bun bench/count.mjs

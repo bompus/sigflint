@@ -5,6 +5,7 @@ This directory holds the benchmark harness, committed results and chart generato
 ## Top-level entrypoints
 
 - **Measure:** `bun bench/measure.mjs <artifact dir> <new results dir>` runs speed (`speed-together.mjs`, every library in turn in one process), memory (`memory.mjs`, `cache.mjs`) and cold-start import (`import-once.mjs`). It does not need a quiet machine. [Hyperfine](https://github.com/sharkdp/hyperfine) 2 must be on the `PATH`.
+- **Compare with the last release:** `bun bench/count.mjs` counts the processor instructions of 10 cases in each entry, and of the first signature of a process in Bun, against a build of the last tag. It fails when a case needs over 3% more. It takes under a minute, and the Speed workflow runs it on pull requests that change `src/`. Linux with `perf` only. It does not show waiting or memory.
 - **Correctness and size screens:** `screen.mjs`, `compat-more.mjs`, `compat-clients.mjs`, `sizes.mjs`, `tiers.mjs`.
 - **Analyze results:** `analyze.mjs` (speed), `analyze-memory.mjs`, `pair-node-bun.mjs`.
 - **Render charts and tables:** `make-assets.mjs` and `make-memory-assets.mjs` write `docs/*-{dark,light}.svg` and update the generated blocks in [docs/benchmarks.md](../docs/benchmarks.md).
