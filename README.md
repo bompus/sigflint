@@ -83,6 +83,9 @@ Node.js 22.12 or newer (it is an ES module; Node 22.12 can also `require()` it).
 
 Then [sign a first request](docs/first-request.md). If a service refuses it, see [Troubleshooting](docs/troubleshooting.md).
 
+If Sigflint is useful to you, please [star it on GitHub](https://github.com/bompus/sigflint). It helps other
+people find it.
+
 ## Usage
 
 Sign a request and send the returned headers with it. The `host` header is signed but not returned; your HTTP client sets it from the URL.
