@@ -37,10 +37,9 @@ the charts and tables, correct every README and CHANGELOG number, and record.
 The publish workflow stops when the recorded version, `src/` tree or build
 differs from what is being tagged, so a change to the code, the build script or
 the pinned Bun version after the run needs a new one. When `bun run build` still
-gives the measured files, as after a change to comments only, skip the
-measurement: set the version, run `bench/sizes.mjs` and `bench/tiers.mjs`,
-regenerate the charts and tables, and record. A change between releases needs no
-run.
+gives the measured files, as after a change to comments only, do the same run
+without `measure.mjs`, the copy of its results, `analyze.mjs` and
+`analyze-memory.mjs`. A change between releases needs no run.
 
 All of that is one release commit, which also moves the `Unreleased` entries
 into a dated version section.
