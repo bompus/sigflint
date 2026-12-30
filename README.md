@@ -14,10 +14,12 @@
 
 <p align="center">
   <a href="https://docs.bompus.com/sigflint/">Documentation</a>&nbsp;·
+  <a href="#install">Install</a>&nbsp;·
+  <a href="docs/benchmarks.md">Benchmarks</a>&nbsp;·
+  <a href="docs/comparison.md">Feature comparison</a>&nbsp;·
   <a href="docs/guide.md#usage">Headers and presigned URLs</a>&nbsp;·
   <a href="docs/guide.md#sigv4a-multi-region">SigV4a</a>&nbsp;·
-  <a href="docs/guide.md#chunked-uploads">Chunked uploads and event streams</a>&nbsp;·
-  <a href="package.json">No dependencies</a>
+  <a href="docs/guide.md#chunked-uploads">Chunked uploads and event streams</a>
 </p>
 
 Fast AWS Signature Version 4 request signing for every AWS service, with no dependencies. It runs on Node.js, Bun, Deno, Cloudflare Workers and browsers.
@@ -125,7 +127,7 @@ For hosting services such as Vercel, Netlify, Supabase and AWS Lambda, see [depl
 
 The [correctness comparison](docs/benchmarks.md#correctness) includes fast-s3, s3mini, tiny-oss, lean-s3 and s3-lite-client, alongside the other libraries, with explicit input methods, supported-request counts and missing measurements.
 
-Correctness, [speed](docs/benchmarks.md#speed), [memory](docs/benchmarks.md#memory) and [size](docs/benchmarks.md#size), the [test corpora](docs/benchmarks.md#how-it-is-tested) and the [methodology and limits](docs/benchmarks.md#methodology-and-limits) are in [docs/benchmarks.md](docs/benchmarks.md). Every figure there comes from raw results committed in `bench/results/`. The speed, memory and import figures on Node and Bun are for the latest release and are measured again before each one; the Deno speeds are from an older run on 2026-10-30.
+Correctness, [speed](docs/benchmarks.md#speed), [memory](docs/benchmarks.md#memory) and [size](docs/benchmarks.md#size), the [test corpora](docs/benchmarks.md#how-it-is-tested) and the [methodology and limits](docs/benchmarks.md#methodology-and-limits) are in [docs/benchmarks.md](docs/benchmarks.md), and [Feature comparison](docs/comparison.md) compares signing features, runtimes, bundle sizes and dependencies across all twelve libraries. Every figure there comes from raw results committed in `bench/results/`. The speed, memory and import figures on Node and Bun are for the latest release and are measured again before each one; the Deno speeds are from an older run on 2026-10-30.
 
 ## Scope
 

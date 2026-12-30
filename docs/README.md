@@ -15,3 +15,4 @@ New to Sigflint? Do these two in order:
 ## Compare and check
 
 - [Benchmarks](benchmarks.md): correctness, speed, memory and size beside other libraries, and how it was measured.
+- [Feature comparison](comparison.md): signing features, runtimes, bundle sizes and dependencies beside eleven other libraries.
