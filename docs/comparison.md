@@ -32,7 +32,7 @@ What each AWS Signature Version 4 library in the benchmark cohort supports, read
 | minio | Internal | Yes | No | No |
 | s3-lite-client | Internal | Yes | No | No |
 | s3mini | Internal | Yes | No | No |
-| @smithy/signature-v4 | Yes | Yes | Companion package | Event streams |
+| @smithy/signature-v4 | Yes | Yes | Wrapper + SigV4a impl | Event streams; chunk signing via private `signEvent` |
 | tiny-oss | Internal | Yes | No | No |
 | @wdl-dev/aws-sigv4 | Yes | No | No | No |
 
@@ -40,7 +40,8 @@ Notes on specific rows:
 
 - `aws-sig` signs query parameters without setting `X-Amz-Expires` by default.
 - `fast-s3` 0.2.0 is the version locked in `bench/bun.lock`. Later releases of `@platformatic/fast-s3` added signed chunked uploads.
-- `@smithy/signature-v4` pairs with `@smithy/signature-v4-multi-region` for SigV4a.
+- `@aws-sdk/signature-v4-multi-region` wraps `@smithy/signature-v4` for SigV4 and delegates SigV4a to a separate implementation: `@aws-sdk/signature-v4-crt` (native CRT, Node.js only) or the AWS SDK's JS SigV4a signer.
+- `@smithy/signature-v4` exposes event-stream signing publicly; `conformance/streams/gen-stream.mjs` also generates chunk signatures by calling its `signEvent` method (marked private in its type declarations) with empty headers, rather than a public chunked-upload helper.
 
 ## Runtimes and bundle size
 
