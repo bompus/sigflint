@@ -1,5 +1,5 @@
-// Signs one case many times, for count.mjs, which counts the instructions of this process: `<entry file> <case> <calls>`, in Node.js and in Bun, with
-// the entry of any version. With 0 calls it does only what comes before them.
+// The cases that count.mjs and metric.mjs measure. Run as a program it signs one of them many times, for count.mjs, which counts the instructions of this
+// process: `<entry file> <case> <calls>`, in Node.js and in Bun, with the entry of any version. With 0 calls it does only what comes before them.
 // The cases are what callers run most, and what has a path of its own in the code. Each must also run on the last release, so a new export gets its case
 // after the release that adds it.
 
@@ -35,7 +35,8 @@ const headers =
       { method: 'GET', url: object(call), region, now: NOW, ...change(call) },
       keys(call),
     );
-const get = headers(() => ({}));
+/** The first case, which is also the first signature of a process. */
+export const get = headers(() => ({}));
 const list =
   'https://my-bucket.s3.us-west-2.amazonaws.com/?list-type=2&prefix=photos%2F2026%2F&delimiter=%2F&max-keys=100&start-after=cat%20';
 const dynamodb = {
@@ -55,7 +56,7 @@ const put = {
 };
 
 /** @type {Record<string, (api: Api) => Sign | Promise<Sign>>} */
-const CASES = {
+export const CASES = {
   'S3 GET': get,
   // what is kept within a second is made again
   'S3 GET, a second later each': headers((call) => ({ now: NOW + (call % 40_000) * 1000 })),
@@ -79,6 +80,11 @@ const CASES = {
       { method: 'GET', url: object(call), regionSet: '*', now: NOW },
       credentials,
     ),
+  'SigV4a presigned URL': (api) => (call) =>
+    api.presignV4a(
+      { method: 'GET', url: object(call), regionSet: '*', now: NOW, expires: 900 },
+      credentials,
+    ),
   'upload chunk, 8 KB': async (api) => {
     const signer = api.chunkSigner(await opened(api), credentials);
     return () => signer.chunk(piece);
@@ -98,36 +104,42 @@ const opened = async (api) =>
     }))(api)(0)
   );
 
-const [entry = '', name = '', count = '0'] = process.argv.slice(2);
-const calls = Number(count);
-if (entry.endsWith('web.js')) {
-  // browsers do not have it, and with it the checksum of an event would come from node:zlib
-  Object.defineProperty(process, 'getBuiltinModule', { value: undefined });
-}
-/** @type {() => Promise<Api>} */
-const load = () => import(entry);
-/** @type {Sign} */
-let sign;
-if (name === 'first signature') {
-  // loading Sigflint is part of the call
-  sign = async (call) => get(await load())(call);
-} else {
-  const make = CASES[name];
-  if (make === undefined) {
-    throw new Error(`there is no case "${name}"`);
+/** @param {string} entry the file @returns {Promise<Api>} */
+export function load(entry) {
+  if (entry.endsWith('web.js')) {
+    // browsers do not have it, and with it the checksum of an event would come from node:zlib
+    Object.defineProperty(process, 'getBuiltinModule', { value: undefined });
   }
-  sign = await make(await load());
+  return import(entry);
 }
-let call = 0;
-// in 100 parts, so that the runtime can compile the code between them
-for (let part = 1; part <= 100; part++) {
-  while (call < (calls * part) / 100) {
-    const signed = sign(call++);
-    if (!(signed instanceof Promise ? await signed : signed)) {
-      throw new Error('a call gave nothing');
+
+// not import.meta.main, which Node.js 22.12 does not have
+if (process.argv[1] === import.meta.filename) {
+  const [entry = '', name = '', count = '0'] = process.argv.slice(2);
+  const calls = Number(count);
+  /** @type {Sign} */
+  let sign;
+  if (name === 'first signature') {
+    // loading Sigflint is part of the call
+    sign = async (call) => get(await load(entry))(call);
+  } else {
+    const make = CASES[name];
+    if (make === undefined) {
+      throw new Error(`there is no case "${name}"`);
     }
+    sign = await make(await load(entry));
   }
-  await new Promise((resolve) => {
-    setTimeout(resolve, 0);
-  });
+  let call = 0;
+  // in 100 parts, so that the runtime can compile the code between them
+  for (let part = 1; part <= 100; part++) {
+    while (call < (calls * part) / 100) {
+      const signed = sign(call++);
+      if (!(signed instanceof Promise ? await signed : signed)) {
+        throw new Error('a call gave nothing');
+      }
+    }
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
+  }
 }

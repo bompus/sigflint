@@ -1,8 +1,9 @@
 // Counts the processor instructions of each case of count-case.mjs and compares them with the last release: `bun bench/count.mjs [tag]`. Unlike a time, the
 // count hardly depends on what else the computer does, so it shows a loss of a few percent. It does not show waiting or memory: measure.mjs does.
 // Needs Linux with perf and taskset, and a processor whose counters a program can read.
-import { cpSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
+import { allowedCores } from './cores.mjs';
 
 /** A case may take this much more than in the last release. Runs of the same code differ by up to 2%. */
 const LIMIT = 0.03;
@@ -34,6 +35,7 @@ const CALLS = {
   'DynamoDB POST': 40_000,
   'S3 presigned URL': 40_000,
   'SigV4a GET': 4000,
+  'SigV4a presigned URL': 4000,
   'upload chunk, 8 KB': 40_000,
   'event, 1 KB': 40_000,
 };
@@ -60,16 +62,7 @@ const tag = process.argv[2] ?? run(['git', 'describe', '--tags', '--abbrev=0', '
 // here, and not in the system's temporary folder: Bun reads the folders above a file it loads, and a large one hides the first signature
 const work = mkdtempSync(join(root, '.count-'));
 
-/** Up to 8 of the cores that this process may use: "0-3,8" is 0, 1, 2, 3 and 8. */
-const cores = (
-  /^Cpus_allowed_list:\s*(.+)$/m.exec(readFileSync('/proc/self/status', 'utf8'))?.[1] ?? '0'
-)
-  .split(',')
-  .flatMap((range) => {
-    const [first = 0, last = first] = range.split('-').map(Number);
-    return Array.from({ length: last - first + 1 }, (_, i) => first + i);
-  })
-  .slice(0, 8);
+const cores = allowedCores().slice(0, 8);
 
 /** The instructions of one process. @param {string[]} command @param {number} core */
 async function count(command, core) {
